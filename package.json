@@ -1,0 +1,27 @@
+{
+  "name": "cyberpunk2048data",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.3",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/graph-core && tsc -p packages/graph-core/tsconfig.test.json && tsc -p packages/cli && tsc -p packages/web && tsc -p packages/web/tsconfig.node.json",
+    "cli": "tsx packages/cli/src/main.ts",
+    "web:dev": "pnpm --filter @cyberpunk2048data/web dev",
+    "web:build": "pnpm --filter @cyberpunk2048data/web build"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

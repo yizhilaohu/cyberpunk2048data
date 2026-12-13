@@ -1,0 +1,57 @@
+{
+  "description": "工作簿布局：导出 Excel 时表的先后，以及平台不认识的栏放在哪里。kind 为 archive 的表原样存档在同目录的文件里。",
+  "sheets": [
+    {
+      "name": "节点",
+      "kind": "node"
+    },
+    {
+      "name": "连线",
+      "kind": "edge"
+    },
+    {
+      "name": "已删或已合并",
+      "kind": "tombstone"
+    },
+    {
+      "name": "待接清单",
+      "kind": "archive",
+      "file": "待接清单.jsonl"
+    },
+    {
+      "name": "合并记录",
+      "kind": "archive",
+      "file": "合并记录.jsonl"
+    },
+    {
+      "name": "运行记录",
+      "kind": "archive",
+      "file": "运行记录.jsonl"
+    },
+    {
+      "name": "检查总览",
+      "kind": "archive",
+      "file": "检查总览.jsonl"
+    },
+    {
+      "name": "每年节点数",
+      "kind": "archive",
+      "file": "每年节点数.jsonl"
+    },
+    {
+      "name": "格式问题",
+      "kind": "archive",
+      "file": "格式问题.jsonl"
+    },
+    {
+      "name": "说明",
+      "kind": "archive",
+      "file": "说明.jsonl"
+    }
+  ],
+  "extra_columns": {
+    "node": [],
+    "edge": [],
+    "tombstone": []
+  }
+}

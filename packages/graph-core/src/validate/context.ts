@@ -1,0 +1,86 @@
+import { GraphIndex } from '../graph.ts';
+import { getInt, getStr, type Dataset, type Rec } from '../model.ts';
+import type { EntityName, Schema } from '../schema.ts';
+import type { TaxonomyIndex } from '../taxonomy.ts';
+import { RULE_BY_ID } from './rules.ts';
+import type { Issue, ValidateOptions } from './types.ts';
+
+export interface ResolvedOptions {
+  yearRange: [number, number];
+  now: number;
+  startedCutoff: number;
+  strictStartedYear: number;
+  longSpan: number;
+  stepInterval: number;
+  yearlyTarget: number;
+  duplicateNameThreshold: number;
+  duplicateCriteriaThreshold: number;
+  duplicates: boolean;
+}
+
+export function resolveOptions(o: ValidateOptions): ResolvedOptions {
+  return {
+    yearRange: o.yearRange ?? [2026, 2055],
+    now: o.now ?? 2026,
+    startedCutoff: o.startedCutoff ?? 2028,
+    strictStartedYear: o.strictStartedYear ?? 2040,
+    longSpan: o.longSpan ?? 5,
+    stepInterval: o.stepInterval ?? 3,
+    yearlyTarget: o.yearlyTarget ?? 150,
+    duplicateNameThreshold: o.duplicateNameThreshold ?? 0.6,
+    duplicateCriteriaThreshold: o.duplicateCriteriaThreshold ?? 0.7,
+    duplicates: o.duplicates ?? true,
+  };
+}
+
+/** 关系为前提或促进的线算“推动来路”。 */
+export const PUSH_RELATIONS: ReadonlySet<string> = new Set(['前提', '促进']);
+export const PREREQUISITE = '前提';
+export const INHIBIT = '抑制';
+export const STARTED: ReadonlySet<string> = new Set(['已起步', '已达成']);
+export const UNSTARTED = '尚无迹象';
+export const REVERSED_MARK = '年份颠倒';
+export const BY_DEFINITION = '按定义';
+/** 原表规矩：没填节点类型的旧节点按“门槛”算。 */
+export const DEFAULT_NODE_TYPE = '门槛';
+
+export class Ctx {
+  readonly issues: Issue[] = [];
+  readonly index: GraphIndex;
+
+  constructor(
+    readonly ds: Dataset,
+    readonly schema: Schema,
+    readonly opts: ResolvedOptions,
+    readonly taxonomy: TaxonomyIndex | undefined,
+  ) {
+    this.index = new GraphIndex(ds);
+  }
+
+  add(rule: string, entity: EntityName | undefined, id: string | undefined, message: string): void {
+    const r = RULE_BY_ID.get(rule);
+    if (!r) throw new Error(`未登记的规则：${rule}`);
+    this.issues.push({ rule, level: r.level, entity, id, message });
+  }
+
+  year(nodeId: string): number | undefined {
+    const n = this.index.nodeById.get(nodeId);
+    return n ? getInt(n, 'year') : undefined;
+  }
+
+  nodeType(n: Rec): string {
+    return getStr(n, 'node_type') ?? DEFAULT_NODE_TYPE;
+  }
+
+  /** 连线跨度 = 终点粗略年份 − 起点粗略年份；任一端没有年份时为 undefined。 */
+  span(e: Rec): number | undefined {
+    const a = this.year(getStr(e, 'from') ?? '');
+    const b = this.year(getStr(e, 'to') ?? '');
+    return a === undefined || b === undefined ? undefined : b - a;
+  }
+
+  /** 从 a 年到 b 年之间每隔 interval 年可补的阶段成就数：⌊(跨度 − 1) / 间隔⌋，跨度不足 1 年为 0。 */
+  slots(span: number): number {
+    return span < 1 ? 0 : Math.floor((span - 1) / this.opts.stepInterval);
+  }
+}

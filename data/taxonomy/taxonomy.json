@@ -1,0 +1,2231 @@
+{
+ "version": 2,
+ "lines": [
+  {
+   "id": "industry",
+   "title": "产业线",
+   "level1": "产业主线",
+   "level2": "技术方向"
+  },
+  {
+   "id": "society",
+   "title": "社会议题线",
+   "level1": "议题大类",
+   "level2": "社会议题"
+  },
+  {
+   "id": "discipline",
+   "title": "学科线",
+   "level1": "一级学科",
+   "level2": "二级技能"
+  }
+ ],
+ "sectors": [
+  {
+   "id": "SECTORC",
+   "title": "计算与物理基础设施",
+   "title_en": "Compute and physical infrastructure",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORD",
+   "title": "数据与知识工程",
+   "title_en": "Data and knowledge engineering",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORP",
+   "title": "系统与平台软件",
+   "title_en": "Systems and platform software",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORM",
+   "title": "模型与学习系统",
+   "title_en": "Models and learning systems",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORT",
+   "title": "智能体与运行系统",
+   "title_en": "Agents and runtime systems",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORR",
+   "title": "机器人与具身系统",
+   "title_en": "Robotics and embodied systems",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORS",
+   "title": "社会智能",
+   "title_en": "Social intelligence",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORG",
+   "title": "智能社会与治理",
+   "title_en": "AI society and governance",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORF",
+   "title": "科学智能",
+   "title_en": "AI for science",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORE",
+   "title": "工程智能",
+   "title_en": "AI for engineering",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "SECTORA",
+   "title": "AI应用与行业交付",
+   "title_en": "AI applications and industry delivery",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "ZA",
+   "title": "经济与分配",
+   "title_en": "",
+   "line": "society",
+   "source": "platform"
+  },
+  {
+   "id": "ZB",
+   "title": "生命与人",
+   "title_en": "",
+   "line": "society",
+   "source": "platform"
+  },
+  {
+   "id": "ZC",
+   "title": "资源与环境",
+   "title_en": "",
+   "line": "society",
+   "source": "platform"
+  },
+  {
+   "id": "ZD",
+   "title": "世界格局",
+   "title_en": "",
+   "line": "society",
+   "source": "platform"
+  },
+  {
+   "id": "ZE",
+   "title": "政治与社会秩序",
+   "title_en": "",
+   "line": "society",
+   "source": "platform"
+  }
+ ],
+ "directions": [
+  {
+   "id": "A01",
+   "title": "AI搜索与研究助手",
+   "title_en": "AI search and research assistants",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A02",
+   "title": "办公与企业知识应用",
+   "title_en": "Office and enterprise knowledge applications",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A03",
+   "title": "客服与营销销售",
+   "title_en": "Customer service, marketing and sales",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A04",
+   "title": "金融风控与投研",
+   "title_en": "Financial risk control and investment research",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A05",
+   "title": "医疗辅助与临床工作流",
+   "title_en": "Clinical assistance and clinical workflows",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A06",
+   "title": "AI药物研发产品",
+   "title_en": "AI drug discovery products",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A07",
+   "title": "AI游戏与交互内容",
+   "title_en": "AI games and interactive content",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A08",
+   "title": "教育与个性化学习",
+   "title_en": "Education and personalised learning",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream",
+   "skills_extra": [
+    "KX13",
+    "KX14"
+   ],
+   "skills_extra_why": "Z04 的教育类节点并入 A08"
+  },
+  {
+   "id": "A09",
+   "title": "法律与专业服务",
+   "title_en": "Legal and professional services",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "A10",
+   "title": "农业物流与环境应用",
+   "title_en": "Agriculture, logistics and environmental applications",
+   "sector": "SECTORA",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C01",
+   "title": "芯片架构与设计",
+   "title_en": "Chip architecture and design",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C02",
+   "title": "先进制程与制造设备材料",
+   "title_en": "Advanced process nodes, fab equipment and materials",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C03",
+   "title": "先进封装与芯粒互连",
+   "title_en": "Advanced packaging and chiplet interconnect",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C04",
+   "title": "HBM与内存子系统",
+   "title_en": "HBM and memory subsystems",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C05",
+   "title": "SSD与分层存储硬件",
+   "title_en": "SSD and tiered storage hardware",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C06",
+   "title": "光通信与光模块",
+   "title_en": "Optical communication and optical modules",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C07",
+   "title": "交换芯片与高速网络",
+   "title_en": "Switch silicon and high-speed networking",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C08",
+   "title": "AI服务器与机架集成",
+   "title_en": "AI servers and rack integration",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C09",
+   "title": "液冷与散热系统",
+   "title_en": "Liquid cooling and thermal systems",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C10",
+   "title": "供配电与储能设施",
+   "title_en": "Power delivery and energy storage facilities",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream",
+   "skills_extra": [
+    "K28"
+   ],
+   "skills_extra_why": "Z05 的电力与能源类节点并入 C10"
+  },
+  {
+   "id": "C11",
+   "title": "土地电力与园区许可",
+   "title_en": "Land, power and campus permitting",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C12",
+   "title": "算力中心集群",
+   "title_en": "Compute-centre clusters",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C13",
+   "title": "边缘与端侧计算",
+   "title_en": "Edge and on-device computing",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "C14",
+   "title": "太空计算与轨道数据中心",
+   "title_en": "Space computing and orbital data centres",
+   "sector": "SECTORC",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D01",
+   "title": "数据权利与获取",
+   "title_en": "Data rights and acquisition",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D02",
+   "title": "数据工程与清洗",
+   "title_en": "Data engineering and cleaning",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D03",
+   "title": "标注与人类反馈",
+   "title_en": "Annotation and human feedback",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D04",
+   "title": "合成数据与生成管线",
+   "title_en": "Synthetic data and generation pipelines",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D05",
+   "title": "知识工程与本体图谱",
+   "title_en": "Knowledge engineering and ontology graphs",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D06",
+   "title": "向量检索与混合检索",
+   "title_en": "Vector and hybrid retrieval",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D07",
+   "title": "数据版本与血缘",
+   "title_en": "Data versioning and lineage",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "D08",
+   "title": "评测数据与基准设计",
+   "title_en": "Evaluation data and benchmark design",
+   "sector": "SECTORD",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E01",
+   "title": "AI软件工程与Vibe Coding",
+   "title_en": "AI software engineering and vibe coding",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E02",
+   "title": "AI辅助芯片设计",
+   "title_en": "AI-assisted chip design",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E03",
+   "title": "AI算子移植与系统优化",
+   "title_en": "AI operator porting and systems optimisation",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E04",
+   "title": "工业设计制造与数字孪生",
+   "title_en": "Industrial design, manufacturing and digital twins",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E05",
+   "title": "自动驾驶与移动自主系统",
+   "title_en": "Autonomous driving and mobile autonomy",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E06",
+   "title": "商业航天与自主任务",
+   "title_en": "Commercial space and autonomous missions",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream",
+   "skills_extra": [
+    "K47"
+   ],
+   "skills_extra_why": "Z10 的太空类节点并入 E06"
+  },
+  {
+   "id": "E07",
+   "title": "脑机接口与神经工程",
+   "title_en": "Brain-computer interfaces and neural engineering",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "E08",
+   "title": "通信网络与基础设施优化",
+   "title_en": "Telecom network and infrastructure optimisation",
+   "sector": "SECTORE",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F01",
+   "title": "数学推理与形式验证",
+   "title_en": "Mathematical reasoning and formal verification",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F02",
+   "title": "物理与工程代理模型",
+   "title_en": "Physics and engineering surrogate models",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F03",
+   "title": "生物序列与结构模型",
+   "title_en": "Biological sequence and structure models",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F04",
+   "title": "分子生成与药物设计",
+   "title_en": "Molecule generation and drug design",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F05",
+   "title": "化学材料逆向设计",
+   "title_en": "Inverse design of chemicals and materials",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F06",
+   "title": "干湿闭环自动实验室",
+   "title_en": "Closed-loop dry/wet autonomous laboratories",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F07",
+   "title": "组学与细胞系统模型",
+   "title_en": "Omics and cellular system models",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "F08",
+   "title": "能源气候与聚变智能",
+   "title_en": "AI for energy, climate and fusion",
+   "sector": "SECTORF",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G01",
+   "title": "算力市场与容量交易",
+   "title_en": "Compute markets and capacity trading",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G02",
+   "title": "算力租赁金融与衍生品",
+   "title_en": "Compute leasing finance and derivatives",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G03",
+   "title": "Token聚合与模型路由",
+   "title_en": "Token aggregation and model routing",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G04",
+   "title": "Token标准化资产与金融化",
+   "title_en": "Standardised token assets and financialisation",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G05",
+   "title": "AI安全与对齐保障",
+   "title_en": "AI safety and alignment assurance",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G06",
+   "title": "AI治理伦理与组织制度",
+   "title_en": "AI governance, ethics and organisational rules",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G07",
+   "title": "人类监督与交互反馈",
+   "title_en": "Human oversight and interactive feedback",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "G08",
+   "title": "内容溯源与社会信任",
+   "title_en": "Content provenance and social trust",
+   "sector": "SECTORG",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M01",
+   "title": "大语言与代码基础模型",
+   "title_en": "Large language and code foundation models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M02",
+   "title": "视觉理解与图像生成",
+   "title_en": "Visual understanding and image generation",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M03",
+   "title": "语音识别ASR",
+   "title_en": "Speech recognition (ASR)",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M04",
+   "title": "语音合成TTS",
+   "title_en": "Speech synthesis (TTS)",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M05",
+   "title": "音频音乐与实时语音模型",
+   "title_en": "Audio, music and real-time voice models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M06",
+   "title": "视频与多模态基础模型",
+   "title_en": "Video and multimodal foundation models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M07",
+   "title": "嵌入与表征模型",
+   "title_en": "Embedding and representation models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M08",
+   "title": "重排与相关性模型",
+   "title_en": "Reranking and relevance models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M09",
+   "title": "世界模型与可交互环境",
+   "title_en": "World models and interactive environments",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M10",
+   "title": "决策与强化学习模型",
+   "title_en": "Decision-making and reinforcement learning models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M11",
+   "title": "个性化与持续学习模型",
+   "title_en": "Personalisation and continual learning models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M12",
+   "title": "通用智能与递归自改进研究",
+   "title_en": "General intelligence and recursive self-improvement research",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M13",
+   "title": "传统机器学习与时序预测",
+   "title_en": "Classical machine learning and time-series forecasting",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "M14",
+   "title": "图学习与关系模型",
+   "title_en": "Graph learning and relational models",
+   "sector": "SECTORM",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P01",
+   "title": "云与资源虚拟化",
+   "title_en": "Cloud and resource virtualisation",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P02",
+   "title": "容器与集群编排",
+   "title_en": "Containers and cluster orchestration",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P03",
+   "title": "数据库与事务系统",
+   "title_en": "Databases and transactional systems",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P04",
+   "title": "对象存储与数据湖",
+   "title_en": "Object storage and data lakes",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P05",
+   "title": "分布式训练平台",
+   "title_en": "Distributed training platforms",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P06",
+   "title": "编译器算子与加速运行时",
+   "title_en": "Compilers, operators and accelerated runtimes",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P07",
+   "title": "模型推理服务",
+   "title_en": "Model inference serving",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P08",
+   "title": "可观测性与可靠性",
+   "title_en": "Observability and reliability",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P09",
+   "title": "安全与隐私平台",
+   "title_en": "Security and privacy platforms",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "P10",
+   "title": "MLOps与模型生命周期",
+   "title_en": "MLOps and the model lifecycle",
+   "sector": "SECTORP",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R01",
+   "title": "人形与通用机器人本体",
+   "title_en": "Humanoid and general-purpose robot bodies",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R02",
+   "title": "执行器与灵巧操作硬件",
+   "title_en": "Actuators and dexterous manipulation hardware",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R03",
+   "title": "传感器与实时嵌入式",
+   "title_en": "Sensors and real-time embedded systems",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R04",
+   "title": "运动控制与安全控制",
+   "title_en": "Motion control and safety control",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R05",
+   "title": "定位导航与空间感知",
+   "title_en": "Localisation, navigation and spatial perception",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R06",
+   "title": "仿真数字孪生与Sim2Real",
+   "title_en": "Simulation, digital twins and sim-to-real",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R07",
+   "title": "VLA与动作基础模型",
+   "title_en": "Vision-language-action and action foundation models",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R08",
+   "title": "机器人群体与部署运维",
+   "title_en": "Robot fleets, deployment and operations",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "R09",
+   "title": "工业机械臂与移动空中本体",
+   "title_en": "Industrial arms and mobile and aerial platforms",
+   "sector": "SECTORR",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S01",
+   "title": "访谈与人类行为数据",
+   "title_en": "Interviews and human behaviour data",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S02",
+   "title": "心理贝叶斯与因果推断",
+   "title_en": "Psychological, Bayesian and causal inference",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S03",
+   "title": "心智与意图模型",
+   "title_en": "Models of mind and intent",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S04",
+   "title": "多智能体社会仿真",
+   "title_en": "Multi-agent social simulation",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S05",
+   "title": "经济与市场模拟",
+   "title_en": "Economic and market simulation",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S06",
+   "title": "博弈论与机制设计",
+   "title_en": "Game theory and mechanism design",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "S07",
+   "title": "社会智能基础模型",
+   "title_en": "Social intelligence foundation models",
+   "sector": "SECTORS",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T01",
+   "title": "工具调用与连接协议",
+   "title_en": "Tool calling and connection protocols",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T02",
+   "title": "上下文与长期记忆",
+   "title_en": "Context and long-term memory",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T03",
+   "title": "提示工程与确定性工作流",
+   "title_en": "Prompt engineering and deterministic workflows",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T04",
+   "title": "Harness与Loop工程",
+   "title_en": "Harness and loop engineering",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T05",
+   "title": "单智能体与计算机操作",
+   "title_en": "Single agents and computer use",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T06",
+   "title": "多智能体编排与协同",
+   "title_en": "Multi-agent orchestration and collaboration",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T07",
+   "title": "智能体评测与红队",
+   "title_en": "Agent evaluation and red-teaming",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "T08",
+   "title": "自动研究与自我改进闭环",
+   "title_en": "Automated research and self-improvement loops",
+   "sector": "SECTORT",
+   "line": "industry",
+   "source": "upstream"
+  },
+  {
+   "id": "ZA1",
+   "title": "就业与收入分配",
+   "title_en": "",
+   "sector": "ZA",
+   "line": "society",
+   "source": "platform",
+   "scope": "就业与岗位结构、工资与收入差距、财富集中与代际流动、劳动关系与罢工。判据：以岗位、工资、劳动条件为诉求的罢工、破坏和封锁归本议题，反对技术本身的抗议归 ZE2；财富集中作为分配结果归本议题，用来调节它的税收归 ZA2；无业者的就业岗位与收入归本议题，他们的社会角色与意义感归 ZB5。",
+   "legacy": [
+    "Z01"
+   ],
+   "skills": [
+    "KX15",
+    "K35",
+    "K41"
+   ]
+  },
+  {
+   "id": "ZA2",
+   "title": "社会保障与再分配",
+   "title_en": "",
+   "sector": "ZA",
+   "line": "society",
+   "source": "platform",
+   "scope": "基本收入与全民分红、社会保险与救济、税收与转移支付、公共服务的供给制度。判据：一国国内的税收（含财富税、继承税、AI 专门税）、分红和转移支付归本议题，国家之间的税收协定与收益转移归 ZD2；给某个产业的税收优惠归受惠产业所在的方向；公共照护、长期照护保险的制度与给付归本议题，老龄化这一人口事实归 ZB3，照护中的人际陪伴归 ZB5；基本保障写入宪法等保障制度归本议题，政策评估之类的元治理制度归 ZE1。",
+   "legacy": [
+    "Z02"
+   ],
+   "skills": [
+    "KX16",
+    "KX12",
+    "K36"
+   ]
+  },
+  {
+   "id": "ZA3",
+   "title": "宏观经济与金融",
+   "title_en": "",
+   "sector": "ZA",
+   "line": "society",
+   "source": "platform",
+   "scope": "增长与生产率、通胀通缩与利率、债务与金融危机、房价与资产价格。判据：房价指数、房贷违约、托房价等资产价格与住房金融归本议题，住房供给、建造方式、租金和可负担性归 ZC4；化石能源的价格与供给冲击本身归 ZC5，由它引起的通胀、衰退归本议题。",
+   "legacy": [
+    "Z12"
+   ],
+   "skills": [
+    "K34",
+    "K35"
+   ]
+  },
+  {
+   "id": "ZB1",
+   "title": "医疗体系与药物可及",
+   "title_en": "",
+   "sector": "ZB",
+   "line": "society",
+   "source": "platform",
+   "scope": "疾病治疗与医疗可及、医保与医疗体系、药物可及与专利许可、非 AI 的药品监管。判据：针对具体疾病的治疗及其可及、支付和监管归本议题；以延缓衰老、延长健康寿命为目的的归 ZB6，以超出正常水平的增强为目的的归 ZB4；医保或监管\"排除非疾病用途\"的规则，节点点名延寿的归 ZB6、点名增强的归 ZB4；AI 药物研发产品归 A06，非 AI 的药品监管、试验和制备设施归本议题；抗菌药耐药归 ZB2。",
+   "legacy": [
+    "Z03"
+   ],
+   "skills": [
+    "K43",
+    "KX06"
+   ]
+  },
+  {
+   "id": "ZB2",
+   "title": "疫情与公共卫生",
+   "title_en": "",
+   "sector": "ZB",
+   "line": "society",
+   "source": "platform",
+   "scope": "新发传染病与大流行、疫苗与应急响应、病原体监测、国际卫生规则、抗菌药耐药。判据：抗菌药耐药归本议题；动物疫病出现人传人或在猪群等持续传播、有大流行风险的归本议题，畜牧防疫、接种和扑杀归 ZC2；疫情期间的疫苗出口限制、疫苗分配和全球卫生融资归本议题，与卫生无关的贸易与援助归 ZD2。",
+   "legacy": [
+    "Z03"
+   ],
+   "skills": [
+    "KX04",
+    "KX06"
+   ]
+  },
+  {
+   "id": "ZB3",
+   "title": "人口与生育",
+   "title_en": "",
+   "sector": "ZB",
+   "line": "society",
+   "source": "platform",
+   "scope": "出生率与人口规模、老龄化、移民与劳动力供给。判据：移民本身（流动规模、移民政策、接收与安置）归本议题，不论起因是不是气候或战争；人口下降作为人口事实归本议题，被写成人类灭绝或文明崩溃的终局归 ZE3；养老金、照护等应对老龄化的保障制度归 ZA2。",
+   "legacy": [
+    "Z03"
+   ],
+   "skills": [
+    "KX05",
+    "KX12"
+   ]
+  },
+  {
+   "id": "ZB4",
+   "title": "人体增强与基因干预",
+   "title_en": "",
+   "sector": "ZB",
+   "line": "society",
+   "source": "platform",
+   "scope": "认知增强、胚胎筛选与基因编辑、对增强的监管与公平问题。判据：以增强为目的的干预归本议题，以延寿为目的的归 ZB6，以治疗疾病为目的的基因治疗归 ZB1；阶层差距固化为身体或认知能力的差距归本议题，只是寿命差距的归 ZB6；脑机接口的技术与产品归 E07。",
+   "legacy": [
+    "Z03",
+    "Z04"
+   ],
+   "skills": [
+    "KX20",
+    "K39",
+    "K43"
+   ]
+  },
+  {
+   "id": "ZB5",
+   "title": "身份认同与亲密关系",
+   "title_en": "",
+   "sector": "ZB",
+   "line": "society",
+   "source": "platform",
+   "scope": "工作与身份、意义感与主观福祉、AI 陪伴与亲密关系、社区与社会参与。判据：无业者的社会角色、意义感和社区参与归本议题，岗位与收入归 ZA1，基本保障制度归 ZA2；AI 陪伴对人际关系和福祉的影响归本议题，陪伴类产品与内容本身归 A07；用户为 AI 伴侣集体维权归 ZE2。",
+   "legacy": [
+    "Z11"
+   ],
+   "skills": [
+    "K37",
+    "K38",
+    "KX18"
+   ]
+  },
+  {
+   "id": "ZB6",
+   "title": "衰老干预与延寿",
+   "title_en": "",
+   "sector": "ZB",
+   "line": "society",
+   "source": "platform",
+   "scope": "衰老机制与延缓衰老的干预、健康寿命、延寿干预的监管、付费与公平。判据：节点陈述的目的是延缓衰老或延长健康寿命的归本议题，治疗具体疾病的归 ZB1，增强能力的归 ZB4；延寿只属于少数人这类寿命差距与公平问题归本议题；全人口平均预期寿命作为健康结果，没有点名延寿干预时归 ZB1。",
+   "legacy": [
+    "Z03"
+   ],
+   "skills": [
+    "KX19",
+    "K43",
+    "KX06"
+   ]
+  },
+  {
+   "id": "ZC1",
+   "title": "气候与生态",
+   "title_en": "",
+   "sector": "ZC",
+   "line": "society",
+   "source": "platform",
+   "scope": "升温与排放、极端天气与宜居性、生态系统与生物多样性、碳定价与气候政策、空气污染。判据：空气污染归本议题；排放总量、碳定价、气候协定归本议题，化石能源的退出、能源结构转型和工业深度脱碳的产业过程归 ZC5；气候引起的移民归 ZB3，粮食减产归 ZC2，缺水归 ZC3，节点陈述的是哪件事就归哪个议题。",
+   "legacy": [
+    "Z06"
+   ],
+   "skills": [
+    "KX01",
+    "KX02"
+   ]
+  },
+  {
+   "id": "ZC2",
+   "title": "粮食与农业",
+   "title_en": "",
+   "sector": "ZC",
+   "line": "society",
+   "source": "platform",
+   "scope": "粮食产量与价格、农业政策与补贴、替代蛋白与作物技术、粮食贸易与储备。判据：一国国内的粮食生产、储备和出口限制归本议题，多边层面的农业贸易规则与国际储备机制归 ZD2；畜牧防疫、接种和扑杀归本议题，有大流行风险的动物疫病归 ZB2；大战大灾之后靠地方社群维持粮食的社会存续归 ZE3。",
+   "legacy": [
+    "Z07"
+   ],
+   "skills": [
+    "KX07",
+    "KX08",
+    "KX09"
+   ]
+  },
+  {
+   "id": "ZC3",
+   "title": "水",
+   "title_en": "",
+   "sector": "ZC",
+   "line": "society",
+   "source": "platform",
+   "scope": "饮用水与水处理、水资源分配与地下水、再生水与供水管网。判据：数据中心用水的许可与配额归本议题，居民反对数据中心用水的抗议归 ZE2。",
+   "legacy": [
+    "Z07"
+   ],
+   "skills": [
+    "KX03"
+   ]
+  },
+  {
+   "id": "ZC4",
+   "title": "住房与城市",
+   "title_en": "",
+   "sector": "ZC",
+   "line": "society",
+   "source": "platform",
+   "scope": "住房供给与成本、建造方式、城市规划与基础服务。判据：住房供给、建造方式、租金和可负担性归本议题，房价指数、房贷与住房金融归 ZA3。",
+   "legacy": [
+    "Z07"
+   ],
+   "skills": [
+    "KX17"
+   ]
+  },
+  {
+   "id": "ZC5",
+   "title": "能源与工业转型",
+   "title_en": "",
+   "sector": "ZC",
+   "line": "society",
+   "source": "platform",
+   "scope": "化石能源价格与供给、能源税与补贴、能源转型、工业深度脱碳。判据：石油、天然气、煤的价格、供给、税收与补贴归本议题；清洁电源占比、煤电退出等能源结构的转型归本议题，电网、电厂、储能、核电等电力设施本身以及发电成本、电价、通电率归 C10；排放总量与碳定价归 ZC1；能源价格冲击引起的通胀、衰退归 ZA3，作为冲突手段的能源封锁、对能源设施的打击归 ZD1。",
+   "legacy": [
+    "Z05"
+   ],
+   "skills": [
+    "K28",
+    "KX22",
+    "KX01"
+   ]
+  },
+  {
+   "id": "ZD1",
+   "title": "大国冲突与战争",
+   "title_en": "",
+   "sector": "ZD",
+   "line": "society",
+   "source": "platform",
+   "scope": "大国对抗与武装冲突、核风险与军控、封锁与出口管制、停火与危机管控。判据：节点陈述的是战争行为本身（打击设施、摧毁卫星、封锁）归本议题，战争引起的粮食、能源、移民后果归后果所在的议题，战后的社会存续与重建归 ZE3；作为国家对抗手段的出口管制归本议题，管制对芯片产业本身的影响归 C01、C02，专门针对 AI 的国际治理规则归 G06；太空军事行动与反卫星军控归本议题，太空产业与发射任务归 E06。",
+   "legacy": [
+    "Z08"
+   ],
+   "skills": [
+    "KX10"
+   ]
+  },
+  {
+   "id": "ZD2",
+   "title": "国际经贸与南北关系",
+   "title_en": "",
+   "sector": "ZD",
+   "line": "society",
+   "source": "platform",
+   "scope": "贸易与关税、发展援助与债务、全球南方的资源与收益分配、国际税收与多边机制。判据：国家之间的税收协定与收益转移归本议题，一国国内的税收归 ZA2；多边的农业贸易规则与国际粮食储备机制归本议题，一国国内的粮食政策归 ZC2；疫苗出口限制与全球卫生融资归 ZB2；联合国等全球治理机制本身的存废归 ZE1。",
+   "legacy": [
+    "Z09"
+   ],
+   "skills": [
+    "KX11",
+    "K34"
+   ]
+  },
+  {
+   "id": "ZE1",
+   "title": "政治制度与国家能力",
+   "title_en": "",
+   "sector": "ZE",
+   "line": "society",
+   "source": "platform",
+   "scope": "民主质量与选举、公民协商与参与、国家治理能力与政府失能、全球治理机制的存续。判据：专门针对 AI 的治理规则不在这里，归 G06 和治理线；不涉及 AI 的民主质量、选举、宪政和政府能力归本议题；政策评估制度之类的元治理节点归本议题；联合国等全球治理机制本身的存废归本议题，具体的贸易、卫生、军控机制归各自议题；政府失能被写成文明崩溃终局的归 ZE3；以某项政策为头号议题的选举归该政策所在的议题，选举制度与民主质量本身归本议题。",
+   "legacy": [],
+   "skills": [
+    "KX12",
+    "K41"
+   ]
+  },
+  {
+   "id": "ZE2",
+   "title": "社会运动与公众抗争",
+   "title_en": "",
+   "sector": "ZE",
+   "line": "society",
+   "source": "platform",
+   "scope": "反技术、反数据中心的抗议和破坏，要求暂停或限制 AI 的集体行动，用户与消费者维权。判据：以劳动条件、岗位为诉求的罢工留在 ZA1；节点陈述的是集体行动本身（抗议、游行、破坏、集体停用、维权）归本议题，行动之后出台的规则归规则所在的方向；以某个议题的政策为诉求、不反对技术本身的游行和抗议（要求基本收入、反对削减社会支出、农民要求补贴、要求延寿药降价、反战）留在诉求所在的议题，诉求里有限制 AI 或反对强制推行某项技术的归本议题；数据中心园区的许可、用电与用地的行政决定归 C11。",
+   "legacy": [
+    "Z05",
+    "Z07"
+   ],
+   "skills": [
+    "KX18",
+    "KX12",
+    "K41"
+   ]
+  },
+  {
+   "id": "ZE3",
+   "title": "文明存续与灾后社会",
+   "title_en": "",
+   "sector": "ZE",
+   "line": "society",
+   "source": "platform",
+   "scope": "人类灭绝与文明崩溃类终局、大战或大灾之后的社会存续与重建、避难设施与不依赖 AI 的恢复能力。判据：被写成人类灭绝、文明崩溃的终局归本议题，不论起因是 AI、战争还是疫情，起因留给副方向；AI 失控本身的事件归 G05，战争本身归 ZD1，大流行本身归 ZB2，之后的社会存续、地方自治、离线医疗与粮食自给归本议题。",
+   "legacy": [
+    "Z03",
+    "Z07"
+   ],
+   "skills": [
+    "KX21",
+    "KX10",
+    "KX05"
+   ]
+  }
+ ],
+ "disciplines": [
+  {
+   "id": "DISC01",
+   "title": "数学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC02",
+   "title": "统计学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC03",
+   "title": "计算机科学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC04",
+   "title": "人工智能",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC05",
+   "title": "物理学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC06",
+   "title": "电子与能源工程",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC07",
+   "title": "机械与控制工程",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC08",
+   "title": "经济学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC09",
+   "title": "心理与认知科学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC10",
+   "title": "社会科学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC11",
+   "title": "生物医学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC12",
+   "title": "化学与材料科学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC13",
+   "title": "航天与系统工程",
+   "source": "upstream"
+  },
+  {
+   "id": "DISC14",
+   "title": "治理与组织科学",
+   "source": "upstream"
+  },
+  {
+   "id": "DISCX1",
+   "title": "环境与地球科学",
+   "source": "platform"
+  },
+  {
+   "id": "DISCX2",
+   "title": "公共卫生与人口学",
+   "source": "platform"
+  },
+  {
+   "id": "DISCX3",
+   "title": "农业与食品科学",
+   "source": "platform"
+  },
+  {
+   "id": "DISCX4",
+   "title": "政治学与国际关系",
+   "source": "platform"
+  },
+  {
+   "id": "DISCX5",
+   "title": "教育学",
+   "source": "platform"
+  }
+ ],
+ "skills": [
+  {
+   "id": "K01",
+   "title": "应用数学",
+   "discipline": "DISC01",
+   "source": "upstream"
+  },
+  {
+   "id": "K02",
+   "title": "理论数学",
+   "discipline": "DISC01",
+   "source": "upstream"
+  },
+  {
+   "id": "K03",
+   "title": "优化学",
+   "discipline": "DISC01",
+   "source": "upstream"
+  },
+  {
+   "id": "K04",
+   "title": "数值分析与科学计算",
+   "discipline": "DISC01",
+   "source": "upstream"
+  },
+  {
+   "id": "K05",
+   "title": "概率与统计推断",
+   "discipline": "DISC02",
+   "source": "upstream"
+  },
+  {
+   "id": "K06",
+   "title": "统计学习",
+   "discipline": "DISC02",
+   "source": "upstream"
+  },
+  {
+   "id": "K07",
+   "title": "实验设计与测量",
+   "discipline": "DISC02",
+   "source": "upstream"
+  },
+  {
+   "id": "K08",
+   "title": "算法与计算理论",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K09",
+   "title": "分布式系统与云工程",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K10",
+   "title": "数据工程与数据库",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K11",
+   "title": "编译器与性能工程",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K12",
+   "title": "安全与隐私工程",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K13",
+   "title": "软件工程与验证测试",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K14",
+   "title": "人机交互与人类监督",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K15",
+   "title": "模型架构与表征",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K16",
+   "title": "预训练与后训练",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K17",
+   "title": "强化学习与决策规划",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K18",
+   "title": "信息检索与知识表示",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K19",
+   "title": "视觉与多模态学习",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K20",
+   "title": "语音与音频学习",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K21",
+   "title": "智能体与闭环工程",
+   "discipline": "DISC04",
+   "source": "upstream"
+  },
+  {
+   "id": "K22",
+   "title": "经典力学与动力学",
+   "discipline": "DISC05",
+   "source": "upstream"
+  },
+  {
+   "id": "K23",
+   "title": "热力学与流体力学",
+   "discipline": "DISC05",
+   "source": "upstream"
+  },
+  {
+   "id": "K24",
+   "title": "电磁学与光学",
+   "discipline": "DISC05",
+   "source": "upstream"
+  },
+  {
+   "id": "K25",
+   "title": "量子物理与固体物理",
+   "discipline": "DISC05",
+   "source": "upstream"
+  },
+  {
+   "id": "K26",
+   "title": "数字芯片与存储架构",
+   "discipline": "DISC06",
+   "source": "upstream"
+  },
+  {
+   "id": "K27",
+   "title": "半导体制程与封装",
+   "discipline": "DISC06",
+   "source": "upstream"
+  },
+  {
+   "id": "K28",
+   "title": "电力与能源系统",
+   "discipline": "DISC06",
+   "source": "upstream"
+  },
+  {
+   "id": "K29",
+   "title": "通信与网络工程",
+   "discipline": "DISC06",
+   "source": "upstream"
+  },
+  {
+   "id": "K30",
+   "title": "机械设计与制造",
+   "discipline": "DISC07",
+   "source": "upstream"
+  },
+  {
+   "id": "K31",
+   "title": "控制理论与机器人控制",
+   "discipline": "DISC07",
+   "source": "upstream"
+  },
+  {
+   "id": "K32",
+   "title": "嵌入式与传感融合",
+   "discipline": "DISC07",
+   "source": "upstream"
+  },
+  {
+   "id": "K33",
+   "title": "仿真与数字孪生",
+   "discipline": "DISC07",
+   "source": "upstream"
+  },
+  {
+   "id": "K34",
+   "title": "经济与金融系统",
+   "discipline": "DISC08",
+   "source": "upstream"
+  },
+  {
+   "id": "K35",
+   "title": "计量经济学与因果识别",
+   "discipline": "DISC08",
+   "source": "upstream"
+  },
+  {
+   "id": "K36",
+   "title": "博弈论与机制设计",
+   "discipline": "DISC08",
+   "source": "upstream"
+  },
+  {
+   "id": "K37",
+   "title": "计算心理学",
+   "discipline": "DISC09",
+   "source": "upstream"
+  },
+  {
+   "id": "K38",
+   "title": "心理测量与访谈",
+   "discipline": "DISC09",
+   "source": "upstream"
+  },
+  {
+   "id": "K39",
+   "title": "认知与神经科学",
+   "discipline": "DISC09",
+   "source": "upstream"
+  },
+  {
+   "id": "K40",
+   "title": "社会仿真与主体建模",
+   "discipline": "DISC10",
+   "source": "upstream"
+  },
+  {
+   "id": "K41",
+   "title": "社会网络与制度研究",
+   "discipline": "DISC10",
+   "source": "upstream"
+  },
+  {
+   "id": "K42",
+   "title": "生物信息与结构生物学",
+   "discipline": "DISC11",
+   "source": "upstream"
+  },
+  {
+   "id": "K43",
+   "title": "临床与神经工程",
+   "discipline": "DISC11",
+   "source": "upstream"
+  },
+  {
+   "id": "K44",
+   "title": "实验自动化与仪器",
+   "discipline": "DISC11",
+   "source": "upstream"
+  },
+  {
+   "id": "K45",
+   "title": "计算化学与药物设计",
+   "discipline": "DISC12",
+   "source": "upstream"
+  },
+  {
+   "id": "K46",
+   "title": "材料科学与量化模拟",
+   "discipline": "DISC12",
+   "source": "upstream"
+  },
+  {
+   "id": "K47",
+   "title": "火箭科学与航天工程",
+   "discipline": "DISC13",
+   "source": "upstream"
+  },
+  {
+   "id": "K48",
+   "title": "系统可靠性与工程确认",
+   "discipline": "DISC13",
+   "source": "upstream"
+  },
+  {
+   "id": "K49",
+   "title": "形式化方法与证明工程",
+   "discipline": "DISC03",
+   "source": "upstream"
+  },
+  {
+   "id": "K50",
+   "title": "AI治理伦理与合规",
+   "discipline": "DISC14",
+   "source": "upstream"
+  },
+  {
+   "id": "K51",
+   "title": "组织运营与行业交付",
+   "discipline": "DISC14",
+   "source": "upstream"
+  },
+  {
+   "id": "KX01",
+   "title": "气候科学与地球系统",
+   "discipline": "DISCX1",
+   "source": "platform",
+   "scope": "气候变化的归因与预测、碳循环、极端天气"
+  },
+  {
+   "id": "KX02",
+   "title": "生态学与生物多样性",
+   "discipline": "DISCX1",
+   "source": "platform",
+   "scope": "生态系统退化与恢复、物种与种群、渔业与森林"
+  },
+  {
+   "id": "KX03",
+   "title": "水文与水资源",
+   "discipline": "DISCX1",
+   "source": "platform",
+   "scope": "水资源评估与分配、地下水、水处理与回用"
+  },
+  {
+   "id": "KX04",
+   "title": "流行病学与公共卫生",
+   "discipline": "DISCX2",
+   "source": "platform",
+   "scope": "传染病监测与防控、大流行应对、疫苗策略"
+  },
+  {
+   "id": "KX05",
+   "title": "人口学与老龄化研究",
+   "discipline": "DISCX2",
+   "source": "platform",
+   "scope": "生育率、人口结构、迁移、老龄化的社会经济影响"
+  },
+  {
+   "id": "KX06",
+   "title": "卫生政策与医疗体系",
+   "discipline": "DISCX2",
+   "source": "platform",
+   "scope": "医保与支付、医疗可及与公平、卫生技术评估"
+  },
+  {
+   "id": "KX07",
+   "title": "作物科学与育种",
+   "discipline": "DISCX3",
+   "source": "platform",
+   "scope": "作物改良、基因编辑作物、单产与抗逆"
+  },
+  {
+   "id": "KX08",
+   "title": "食品科学与替代蛋白",
+   "discipline": "DISCX3",
+   "source": "platform",
+   "scope": "发酵与细胞培养蛋白、食品加工与营养"
+  },
+  {
+   "id": "KX09",
+   "title": "农业经济与粮食安全",
+   "discipline": "DISCX3",
+   "source": "platform",
+   "scope": "农业补贴与支持价格、粮食储备与贸易、饥饿与营养成本"
+  },
+  {
+   "id": "KX10",
+   "title": "国际安全与军控",
+   "discipline": "DISCX4",
+   "source": "platform",
+   "scope": "大国冲突、核威慑与军控、出口管制、危机管控"
+  },
+  {
+   "id": "KX11",
+   "title": "国际政治经济与发展",
+   "discipline": "DISCX4",
+   "source": "platform",
+   "scope": "贸易体制、发展援助、南北关系、国际税收"
+  },
+  {
+   "id": "KX12",
+   "title": "比较政治与公共政策",
+   "discipline": "DISCX4",
+   "source": "platform",
+   "scope": "制度比较、立法与政策过程、福利国家、移民政策"
+  },
+  {
+   "id": "KX13",
+   "title": "学习科学与教育测量",
+   "discipline": "DISCX5",
+   "source": "platform",
+   "scope": "学习效果评估、测评与考试、辅导与教学法"
+  },
+  {
+   "id": "KX14",
+   "title": "教育政策与教育公平",
+   "discipline": "DISCX5",
+   "source": "platform",
+   "scope": "教育资源分配、阶层与国家间的教育差距"
+  },
+  {
+   "id": "KX15",
+   "title": "劳动经济学与收入分配",
+   "discipline": "DISC08",
+   "source": "platform",
+   "scope": "就业、工资、技能溢价、不平等与代际流动"
+  },
+  {
+   "id": "KX16",
+   "title": "公共财政与社会保障",
+   "discipline": "DISC08",
+   "source": "platform",
+   "scope": "税收与转移支付、社会保险、基本收入、财政可持续性"
+  },
+  {
+   "id": "KX17",
+   "title": "城市研究与住房",
+   "discipline": "DISC10",
+   "source": "platform",
+   "scope": "住房市场与政策、城市规划、建造成本"
+  },
+  {
+   "id": "KX18",
+   "title": "社会学与家庭社区研究",
+   "discipline": "DISC10",
+   "source": "platform",
+   "scope": "身份与阶层、家庭与亲密关系、社区与社会参与"
+  },
+  {
+   "id": "KX19",
+   "title": "衰老生物学与延寿医学",
+   "discipline": "DISC11",
+   "source": "platform",
+   "scope": "衰老机制、延缓衰老的干预、健康寿命"
+  },
+  {
+   "id": "KX20",
+   "title": "遗传学与生殖医学",
+   "discipline": "DISC11",
+   "source": "platform",
+   "scope": "胚胎筛选、多基因评分、基因编辑的临床与伦理"
+  },
+  {
+   "id": "KX21",
+   "title": "灾难风险与社会韧性",
+   "discipline": "DISC10",
+   "source": "platform",
+   "scope": "全球灾难性风险、灾后恢复与重建、关键系统的冗余"
+  },
+  {
+   "id": "KX22",
+   "title": "能源经济与政策",
+   "discipline": "DISC08",
+   "source": "platform",
+   "scope": "能源价格与市场、能源税与补贴、能源安全"
+  }
+ ],
+ "governance": {
+  "families": [
+   {
+    "id": "X01",
+    "title": "前沿通用模型",
+    "title_en": "Frontier general-purpose models"
+   },
+   {
+    "id": "X02",
+    "title": "开放权重扩散",
+    "title_en": "Open-weight proliferation"
+   },
+   {
+    "id": "X03",
+    "title": "生成内容与深度伪造",
+    "title_en": "Generated content and deepfakes"
+   },
+   {
+    "id": "X04",
+    "title": "训练数据与版权",
+    "title_en": "Training data and copyright"
+   },
+   {
+    "id": "X05",
+    "title": "算力芯片与能源",
+    "title_en": "Compute, chips and energy"
+   },
+   {
+    "id": "X06",
+    "title": "自主智能体与网络安全",
+    "title_en": "Autonomous agents and cybersecurity"
+   },
+   {
+    "id": "X07",
+    "title": "生化双用途",
+    "title_en": "Biological and chemical dual use"
+   },
+   {
+    "id": "X08",
+    "title": "算法决策与歧视",
+    "title_en": "Algorithmic decisions and discrimination"
+   },
+   {
+    "id": "X09",
+    "title": "生物识别与监控",
+    "title_en": "Biometrics and surveillance"
+   },
+   {
+    "id": "X10",
+    "title": "自动驾驶与机器人",
+    "title_en": "Autonomous driving and robots"
+   },
+   {
+    "id": "X11",
+    "title": "医疗与科学 AI",
+    "title_en": "Medical and scientific AI"
+   },
+   {
+    "id": "X12",
+    "title": "劳动与就业",
+    "title_en": "Labour and employment"
+   },
+   {
+    "id": "X13",
+    "title": "未成年人与陪伴聊天",
+    "title_en": "Minors and companion chatbots"
+   },
+   {
+    "id": "X14",
+    "title": "军事与自主武器",
+    "title_en": "Military and autonomous weapons"
+   },
+   {
+    "id": "X15",
+    "title": "选举与信息生态",
+    "title_en": "Elections and the information ecosystem"
+   },
+   {
+    "id": "X16",
+    "title": "平台推荐与内容治理",
+    "title_en": "Platform recommendation and content governance"
+   },
+   {
+    "id": "X17",
+    "title": "AI 夸大宣传与消费者保护",
+    "title_en": "AI hype and consumer protection"
+   }
+  ],
+  "levels": [
+   {
+    "id": "POL",
+    "title": "政府政策"
+   },
+   {
+    "id": "CIV",
+    "title": "社会制度"
+   }
+  ],
+  "routes": [
+   {
+    "id": "CG1",
+    "title": "安全伦理"
+   },
+   {
+    "id": "CG2",
+    "title": "福利责任"
+   },
+   {
+    "id": "CG3",
+    "title": "组织AI化"
+   },
+   {
+    "id": "CG4",
+    "title": "科研业务AI化"
+   }
+  ],
+  "capabilities": [
+   {
+    "id": "I11",
+    "title": "伦理准则",
+    "route": "CG1"
+   },
+   {
+    "id": "I12",
+    "title": "安全评测",
+    "route": "CG1"
+   },
+   {
+    "id": "I13",
+    "title": "伦理委员会",
+    "route": "CG1"
+   },
+   {
+    "id": "I14",
+    "title": "科学委员会",
+    "route": "CG1"
+   },
+   {
+    "id": "I15",
+    "title": "AI监督员工",
+    "route": "CG1"
+   },
+   {
+    "id": "I16",
+    "title": "AI监督AI",
+    "route": "CG1"
+   },
+   {
+    "id": "I21",
+    "title": "透明薪酬",
+    "route": "CG2"
+   },
+   {
+    "id": "I22",
+    "title": "员工福利",
+    "route": "CG2"
+   },
+   {
+    "id": "I23",
+    "title": "持续教育",
+    "route": "CG2"
+   },
+   {
+    "id": "I24",
+    "title": "社会责任",
+    "route": "CG2"
+   },
+   {
+    "id": "I25",
+    "title": "公共可及性",
+    "route": "CG2"
+   },
+   {
+    "id": "I26",
+    "title": "社会契约",
+    "route": "CG2"
+   },
+   {
+    "id": "I31",
+    "title": "组织知识库",
+    "route": "CG3"
+   },
+   {
+    "id": "I32",
+    "title": "组织工作流",
+    "route": "CG3"
+   },
+   {
+    "id": "I33",
+    "title": "组织图谱",
+    "route": "CG3"
+   },
+   {
+    "id": "I34",
+    "title": "组织大脑",
+    "route": "CG3"
+   },
+   {
+    "id": "I35",
+    "title": "Nexus神经链接",
+    "route": "CG3"
+   },
+   {
+    "id": "I36",
+    "title": "AI蜂巢红后",
+    "route": "CG3"
+   },
+   {
+    "id": "I41",
+    "title": "代码协作",
+    "route": "CG4"
+   },
+   {
+    "id": "I42",
+    "title": "自动评测",
+    "route": "CG4"
+   },
+   {
+    "id": "I43",
+    "title": "自动科研",
+    "route": "CG4"
+   },
+   {
+    "id": "I44",
+    "title": "AI产品设计",
+    "route": "CG4"
+   },
+   {
+    "id": "I45",
+    "title": "智能营销",
+    "route": "CG4"
+   },
+   {
+    "id": "I46",
+    "title": "自治实验企业",
+    "route": "CG4"
+   }
+  ]
+ },
+ "principles": [
+  "按节点本身陈述的事归类，不按起因、不按后果，也不按邻居节点。起因和后果由连线表达，或者留给副方向。",
+  "复合指标的门槛（达成标准同时考核几个指标），主方向取达成标准里最主要的那个指标，其余指标所在的方向留给副方向。",
+  "社会议题线管\"社会上发生了什么\"，产业线管\"技术和产业本身\"。同一件事两边都说得通时，节点陈述的是技术能力或产品的归技术方向，陈述的是制度、市场、人群反应的归社会议题。",
+  "专门针对 AI 的治理规则归 G06 和治理线，不进 ZE1；不涉及 AI 的政治制度归 ZE1。"
+ ],
+ "legacy_map": [
+  {
+   "legacy": "Z01",
+   "nodes": 139,
+   "rule": "all",
+   "to": [
+    "ZA1"
+   ]
+  },
+  {
+   "legacy": "Z02",
+   "nodes": 180,
+   "rule": "all",
+   "to": [
+    "ZA2"
+   ]
+  },
+  {
+   "legacy": "Z03",
+   "nodes": 330,
+   "rule": "per_node",
+   "to": [
+    "ZB1",
+    "ZB2",
+    "ZB3",
+    "ZB4",
+    "ZB6",
+    "ZE3"
+   ]
+  },
+  {
+   "legacy": "Z04",
+   "nodes": 22,
+   "rule": "per_node",
+   "to": [
+    "A08",
+    "ZB4"
+   ]
+  },
+  {
+   "legacy": "Z05",
+   "nodes": 43,
+   "rule": "per_node",
+   "to": [
+    "C10",
+    "ZC5",
+    "ZE2"
+   ]
+  },
+  {
+   "legacy": "Z06",
+   "nodes": 91,
+   "rule": "all",
+   "to": [
+    "ZC1"
+   ]
+  },
+  {
+   "legacy": "Z07",
+   "nodes": 243,
+   "rule": "per_node",
+   "to": [
+    "ZC2",
+    "ZC3",
+    "ZC4",
+    "ZE2",
+    "ZE3"
+   ]
+  },
+  {
+   "legacy": "Z08",
+   "nodes": 74,
+   "rule": "all",
+   "to": [
+    "ZD1"
+   ]
+  },
+  {
+   "legacy": "Z09",
+   "nodes": 72,
+   "rule": "all",
+   "to": [
+    "ZD2"
+   ]
+  },
+  {
+   "legacy": "Z10",
+   "nodes": 47,
+   "rule": "all",
+   "to": [
+    "E06"
+   ]
+  },
+  {
+   "legacy": "Z11",
+   "nodes": 40,
+   "rule": "all",
+   "to": [
+    "ZB5"
+   ]
+  },
+  {
+   "legacy": "Z12",
+   "nodes": 66,
+   "rule": "all",
+   "to": [
+    "ZA3"
+   ]
+  }
+ ],
+ "legacy_map_note": "nodes 是 2026-12-12 版 Excel 里该编号下的节点数。rule=all：默认整组改到目标；rule=per_node：逐个节点判定去向。无论哪种，明显放错的节点可以改到任何更合适的方向，但必须写明理由。第 2 版：逐个判定的原编号（Z03、Z04、Z05、Z07）把实际接收了节点的第 2 版新议题（ZB6、ZC5、ZE2、ZE3）列进去向；整组改的原编号仍只有一个默认目标，移到第 2 版新议题（如 ZE1、ZE2、ZC5）的节点和其它没去默认目标的节点一样记为“纠错”。所以 reclass_z.csv 里“纠错”的意思是“没有去该原编号的默认去向”，理由写明去向的依据。",
+ "provenance": {
+  "upstream": {
+   "repository": "https://github.com/ShuKK777/cyberpunk2048",
+   "file": "data/timeline/history.json",
+   "section": "descriptors",
+   "branch": "main",
+   "read_on": "2026-12-12",
+   "method": "从上游已发布的文件转录。学科与技能两次独立读取结果一致（编号、名称、所属学科）。治理路线与治理能力只读取了一次，使用前需对照上游文件复核。",
+   "licence": "CC BY-NC 4.0"
+  },
+  "timeline": {
+   "repository": "https://github.com/ShuKK777/cyberpunk2048",
+   "commit": "0e78ab18ff5a15684368d8d070a0fd2ae34a7726",
+   "file": "data/timeline/history.json",
+   "as_of": "2026-12-04",
+   "events": 1182,
+   "licence": "CC BY-NC 4.0",
+   "copyright": "Copyright (c) 2026 Yike Wang",
+   "changes": "Field names and code values translated to English; event text unchanged; a 'bloc' and a 'counts' flag derived for governance events; a content hash added to each record."
+  }
+ }
+}

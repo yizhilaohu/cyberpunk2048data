@@ -1,0 +1,138 @@
+/*
+ * 设计变量。配色沿用之前那个数据管理平台（scenario-graph-poc）的按角色命名的变量（浅色一套，原值）。
+ * 只做浅色界面：系统是深色时也按浅色显示（color-scheme: light 让原生控件也保持浅色）。
+ *
+ * 只有一处在原值之外另加：原配色里 --ink-3 和三种关系色作文字时对比度不够 4.5:1，
+ * 所以它们只用在线、点、边框、图标上；需要写成文字的地方用下面另加的 *-text 变量（同色相、更深/更亮）。
+ */
+:root {
+  color-scheme: light;
+  --plane: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f1f1ee;
+  --ink: #191919;
+  --ink-2: #5f5f5f;
+  --ink-3: #8a8a8a;
+  --line: #e4e4e0;
+  --line-2: #c9c9c4;
+  --accent: #1b64be;
+  --accent-ink: #ffffff;
+  --accent-wash: #e8f1fc;
+  --good: #0aac23;
+  --good-ink: #006c10;
+  --good-wash: #e6f6e9;
+  --warn: #fbb315;
+  --warn-ink: #7a5200;
+  --warn-wash: #fff4d6;
+  --serious: #f18a59;
+  --serious-ink: #8a3a10;
+  --serious-wash: #fdeee6;
+  --crit: #dc3c3d;
+  --crit-ink: #a31d1e;
+  --crit-wash: #fdeaea;
+  --sim: #6a4ce2;
+  --sim-ink: #4b32b3;
+  --sim-wash: #efeafd;
+  --neutral-wash: #ededea;
+  --rel-pre: #257de0;
+  --rel-inh: #f47230;
+  --rel-fac: #00b894;
+  --rel-ink: #5f5f5f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  /* 另加：关系色作文字用（对比度 ≥ 4.5:1），以及几层阴影和遮罩 */
+  --rel-pre-text: #1a5fb0;
+  --rel-inh-text: #ad4310;
+  --rel-fac-text: #00735c;
+  /* 另加：第四种关系「互斥」（两件事不能同时成立），和前三种的色相都分开 */
+  --rel-mut: #c43b8f;
+  --rel-mut-text: #9c2470;
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.07);
+  --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --scrim: rgba(20, 20, 20, 0.38);
+  --mark: #fff1a8;
+  --mark-ink: #191919;
+}
+
+:root {
+  /* 字体 */
+  --sans: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC',
+    sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
+
+  /* 字号阶梯和字重 */
+  --fs-11: 11.5px;
+  --fs-12: 12.5px;
+  --fs-13: 13.5px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-21: 21px;
+  --fs-26: 26px;
+  --fs-32: 32px;
+  --fw-regular: 400;
+  --fw-medium: 520;
+  --fw-semibold: 620;
+  --fw-bold: 680;
+  --lh-tight: 1.3;
+  --lh-ui: 1.55;
+  --lh-read: 1.78;
+  --measure: 38em;
+
+  /* 4/8 的间距节奏 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* 圆角 */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+  --r-pill: 999px;
+
+  /* 动效：120–200 毫秒 */
+  --dur-1: 120ms;
+  --dur-2: 160ms;
+  --dur-3: 200ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --topbar-h: 52px;
+  --page-max: 1200px;
+  --page-pad: var(--sp-6);
+  --peek-w: 440px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --page-pad: var(--sp-4);
+    --fs-26: 23px;
+    --fs-32: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0.01ms;
+    --dur-2: 0.01ms;
+    --dur-3: 0.01ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

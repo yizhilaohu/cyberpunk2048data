@@ -1,0 +1,10 @@
+{
+  "name": "@cyberpunk2048data/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "命令行入口：读写磁盘上的数据文件和 xlsx，调用 graph-core。只在 Node 里运行。",
+  "dependencies": {
+    "@cyberpunk2048data/graph-core": "workspace:*"
+  }
+}

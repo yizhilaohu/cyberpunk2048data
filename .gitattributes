@@ -1,0 +1,5 @@
+# 数据和字段表一律用 LF 换行：数据文件要求逐字节确定，换行被转换会让规范写法检查失败
+data/** text eol=lf
+schema/** text eol=lf
+*.jsonl text eol=lf
+*.xlsx binary

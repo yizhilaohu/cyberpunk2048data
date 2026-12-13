@@ -1,0 +1,26 @@
+# 开发文档、设计和计划文档、交付物、生成的报告：只留在本机，不进仓库
+docs/
+CLAUDE.md
+deliverables/
+reports/
+.claude/
+
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.vite/
+# 网站的数据打包输出（由 packages/web/scripts/build-data.ts 生成）
+packages/web/public/data/
+*.tsbuildinfo
+*.log
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+~$*.xlsx
+__pycache__/
+*.pyc

@@ -1,0 +1,10 @@
+{
+ "repository": "https://github.com/ShuKK777/cyberpunk2048",
+ "commit": "0e78ab18ff5a15684368d8d070a0fd2ae34a7726",
+ "file": "data/timeline/history.json",
+ "as_of": "2026-12-04",
+ "events": 1182,
+ "licence": "CC BY-NC 4.0",
+ "copyright": "Copyright (c) 2026 Yike Wang",
+ "changes": "Field names and code values translated to English; event text unchanged; a 'bloc' and a 'counts' flag derived for governance events; a content hash added to each record."
+}

@@ -1,0 +1,1410 @@
+{"kind":"节点","id":"N351","content":"前沿 AI 的综合能力增速明显放缓","action":"合并","merged_into":"N342","change_log":"候选号 A2-a01；接线查重：并入 N342 前沿 AI 的进步速度明显放缓（接线代理指出为同一道门槛（只差草稿取值或认定口径）；按编号小者保留）","source":"主表"}
+{"kind":"节点","id":"N358","content":"电网对新建大型数据中心并网实行暂停或配额","action":"合并","merged_into":"N347","change_log":"候选号 A2-a13；接线查重：并入 N347 多地限制新数据中心并网或审批（接线代理指出为同一道门槛（只差草稿取值或认定口径）；按编号小者保留）","source":"主表"}
+{"kind":"节点","id":"N360","content":"AI 智能体在少量人类介入下执行网络入侵被多次确认","action":"合并","merged_into":"N379","change_log":"候选号 A2-a16；审阅后修改删去（第4组快审 y-R21 必须改：与 N379 是同一道门槛（只差草稿次数，现状依据同一事件），并入 N379）","source":"主表"}
+{"kind":"节点","id":"N373","content":"前沿 AI 系统造成大规模伤亡或重大经济损失的事件","action":"合并","merged_into":"N356","change_log":"候选号 A6-a17；接线查重：并入 N356 AI 造成重大伤亡或损失的事故（接线代理指出为同一道门槛（只差草稿取值或认定口径）；按编号小者保留）","source":"主表"}
+{"kind":"节点","id":"N376","content":"主要经济体多数公众支持在证明安全前禁止开发超级智能","action":"合并","merged_into":"N355","change_log":"代理改动：年表技术方向原为“G08”；代理改动：注意原为“tdir 挂 G08（内容溯源与社会信任）：属公众对 AI 的信任和态度。”；候选号 A6-a22；接线查重：并入 N355 主要经济体多数公众支持在证实安全前不开发超级智能（接线代理指出为同一道门槛（只差草稿取值或认定口径）；按编号小者保留）","source":"主表"}
+{"kind":"节点","id":"N386","content":"前沿 AI 能力的提升连续数年明显放缓","action":"合并","merged_into":"N342","change_log":"候选号 A1-a04；接线查重：并入 N342 前沿 AI 的进步速度明显放缓（接线代理指出为同一道门槛（只差草稿取值或认定口径）；按编号小者保留）","source":"主表"}
+{"kind":"节点","id":"N388","content":"前沿模型发布前普遍交政府 AI 安全机构测试","action":"合并","merged_into":"N357","change_log":"候选号 A1-a06；接线查重：并入 N357 政府 AI 安全评估机构在最强一档模型发布前常规测试（接线代理指出为同一道门槛（只差草稿取值或认定口径）；按编号小者保留）","source":"主表"}
+{"kind":"连线","id":"E149","content":"N073 促进 N015","action":"删除","change_log":"无人值守运行（选择代理）：删掉（年份颠倒处理）；用户原决定“✓ 留”保留未动","source":"主表"}
+{"kind":"连线","id":"E151","content":"N074 促进 N007","action":"删除","change_log":"无人值守运行（选择代理）：删掉（年份颠倒处理）；用户原决定“✓ 留”保留未动","source":"主表"}
+{"kind":"连线","id":"E153","content":"N073 促进 N021","action":"删除","change_log":"无人值守运行（选择代理）：删掉（年份颠倒处理）；用户原决定“✓ 留”保留未动","source":"主表"}
+{"kind":"连线","id":"E154","content":"N068 促进 N021","action":"删除","change_log":"无人值守运行（选择代理）：删掉（年份颠倒处理）；用户原决定“✓ 留”保留未动","source":"主表"}
+{"kind":"连线","id":"E155","content":"N069 促进 N051","action":"删除","change_log":"无人值守运行（选择代理）：删掉（年份颠倒处理）；用户原决定“✓ 留”保留未动","source":"主表"}
+{"kind":"连线","id":"E158","content":"N073 促进 N027","action":"删除","change_log":"无人值守运行（选择代理）：删掉（年份颠倒处理）；用户原决定“✓ 留”保留未动","source":"主表"}
+{"kind":"连线","id":"E161","content":"N056 抑制 N068","action":"删除","source":"主表"}
+{"kind":"连线","id":"E174","content":"N118 促进 N115","action":"删除","change_log":"审阅后修改删去（R14 建议改（起点由 N118 改挂 X6））","source":"主表"}
+{"kind":"连线","id":"E180","content":"N124 促进 N117","action":"删除","change_log":"审阅后修改删去（R21 建议改（起点由 N124 改挂 N124b））","source":"主表"}
+{"kind":"连线","id":"E196","content":"N103 促进 N105","action":"删除","source":"主表"}
+{"kind":"连线","id":"E198","content":"N102 促进 N104","action":"删除","source":"主表"}
+{"kind":"连线","id":"E199","content":"N103 促进 N104","action":"删除","source":"主表"}
+{"kind":"连线","id":"E201","content":"N105 促进 N104","action":"删除","source":"主表"}
+{"kind":"连线","id":"E202","content":"N079 促进 N101","action":"删除","change_log":"代理改动：why原为“衰老相关试验周期长、费用高，监管接受生物标志物或替代终点后，延缓衰老的干预才有可行的获批路径，“经证实有效的延寿干预”才会出现，这是 N101 得以计数的前提（没有使用者时 N101 不算达成）。”；note原为“依据不足（终点为社会类，依据种类不是历史先例、同类事件的统计、实证研究）。本线只经“有效延寿干预出现”这一步起作用；获批后是否只属少数人取决于价格和医保（见 W11、W12、W13）。对别的终局：N079 在 H2 科学爆发的来路上，这条线表示 H2 来路同时为 D4 节点提供条件；同一批获批干预若被广泛覆盖，则转而促进 E2 健康长寿。”；审阅后修改删去（R18 建议改）","source":"主表"}
+{"kind":"连线","id":"E203","content":"N080 促进 N101","action":"删除","source":"主表"}
+{"kind":"连线","id":"E205","content":"N037 抑制 N101","action":"删除","source":"主表"}
+{"kind":"连线","id":"E208","content":"N027 促进 N101","action":"删除","source":"主表"}
+{"kind":"连线","id":"E213","content":"N027 促进 N104","action":"删除","source":"主表"}
+{"kind":"连线","id":"E218","content":"N065 抑制 N103","action":"删除","source":"主表"}
+{"kind":"连线","id":"E220","content":"N041 抑制 N105","action":"删除","source":"主表"}
+{"kind":"连线","id":"E225","content":"N106 促进 N108","action":"删除","source":"主表"}
+{"kind":"连线","id":"E230","content":"N107 促进 N108","action":"删除","source":"主表"}
+{"kind":"连线","id":"E232","content":"N109 促进 N013","action":"删除","source":"主表"}
+{"kind":"连线","id":"E233","content":"N109 促进 N067","action":"删除","source":"主表"}
+{"kind":"连线","id":"E239","content":"N114 抑制 N113","action":"删除","source":"主表"}
+{"kind":"连线","id":"E246","content":"N115 促进 N010","action":"删除","change_log":"审阅后修改删去（R02 必须改）","source":"主表"}
+{"kind":"连线","id":"E251","content":"N116 促进 N045","action":"删除","source":"主表"}
+{"kind":"连线","id":"E252","content":"N117 促进 N037","action":"删除","change_log":"审阅后修改删去（R03 建议改）","source":"主表"}
+{"kind":"连线","id":"E253","content":"N117 促进 N010","action":"删除","change_log":"审阅后修改删去（R02 必须改）","source":"主表"}
+{"kind":"连线","id":"E255","content":"N118 促进 N046","action":"删除","change_log":"审阅后修改删去（R14 建议改（起点由 N118 改挂 X6））","source":"主表"}
+{"kind":"连线","id":"E263","content":"N126 促进 N115","action":"删除","source":"主表"}
+{"kind":"连线","id":"E268","content":"N129 抑制 N127","action":"删除","source":"主表"}
+{"kind":"连线","id":"E272","content":"N130 抑制 N072","action":"删除","source":"主表"}
+{"kind":"连线","id":"E273","content":"N130 抑制 N037","action":"删除","source":"主表"}
+{"kind":"连线","id":"E274","content":"N062 促进 N130","action":"删除","source":"主表"}
+{"kind":"连线","id":"E321","content":"N033 促进 N136","action":"删除","source":"主表"}
+{"kind":"连线","id":"E322","content":"N106 促进 N136","action":"删除","source":"主表"}
+{"kind":"连线","id":"E328","content":"N138 抑制 N137","action":"删除","source":"主表"}
+{"kind":"连线","id":"E330","content":"N002 抑制 N140","action":"删除","source":"主表"}
+{"kind":"连线","id":"E332","content":"N142 抑制 N144","action":"删除","source":"主表"}
+{"kind":"连线","id":"E335","content":"N144 抑制 N145","action":"删除","source":"主表"}
+{"kind":"连线","id":"E336","content":"N033 抑制 N145","action":"删除","source":"主表"}
+{"kind":"连线","id":"E339","content":"N145 促进 N142","action":"删除","source":"主表"}
+{"kind":"连线","id":"E347","content":"N033 促进 N149","action":"删除","source":"主表"}
+{"kind":"连线","id":"E348","content":"N130 促进 N149","action":"删除","source":"主表"}
+{"kind":"连线","id":"E350","content":"N150 促进 N136","action":"删除","source":"主表"}
+{"kind":"连线","id":"E351","content":"N151 促进 N136","action":"删除","source":"主表"}
+{"kind":"连线","id":"E352","content":"N151 促进 N152","action":"删除","source":"主表"}
+{"kind":"连线","id":"E354","content":"N152 抑制 N136","action":"删除","source":"主表"}
+{"kind":"连线","id":"E356","content":"N156 促进 N115","action":"删除","source":"主表"}
+{"kind":"连线","id":"E357","content":"N156 抑制 N053","action":"删除","source":"主表"}
+{"kind":"连线","id":"E359","content":"N156 促进 N037","action":"删除","source":"主表"}
+{"kind":"连线","id":"E360","content":"N014 促进 N156","action":"删除","source":"主表"}
+{"kind":"连线","id":"E361","content":"N121 促进 N157","action":"删除","change_log":"审阅后修改删去（R01 必须改）","source":"主表"}
+{"kind":"连线","id":"E362","content":"N157 促进 N117","action":"删除","source":"主表"}
+{"kind":"连线","id":"E363","content":"N159 促进 N163","action":"删除","source":"主表"}
+{"kind":"连线","id":"E364","content":"N132 促进 N163","action":"删除","source":"主表"}
+{"kind":"连线","id":"E365","content":"N163 抑制 N131","action":"删除","source":"主表"}
+{"kind":"连线","id":"E367","content":"N160 促进 N052","action":"删除","source":"主表"}
+{"kind":"连线","id":"E369","content":"N164 促进 N161","action":"删除","source":"主表"}
+{"kind":"连线","id":"E370","content":"N161 抑制 N164","action":"删除","source":"主表"}
+{"kind":"连线","id":"E371","content":"N161 抑制 N046","action":"删除","source":"主表"}
+{"kind":"连线","id":"E372","content":"N121 促进 N161","action":"删除","change_log":"代理改动：ev原为“半岛电视台（2025-07-21）报道 Kotz（巴塞罗那超级计算中心）等六家欧洲研究机构与欧洲央行合作的研究：2024 年 4 月加纳和科特迪瓦热浪后全球可可价格上涨 280%，2024 年 9 月热浪后日本大米价格上涨 48%、韩国白菜上涨 70%，2023 年巴西干旱后次年全球咖啡价格上涨 55%。”；evk原为“同类事件的统计”；note原为“年份颠倒（起点 2045，终点 2030）；机制在升温越过 2°C 之前已起作用。所列例子多为单一品种或单个国家的价格，未达到粮农组织总指数一年上涨三成。跨终局：N121 通向 D8；N161 抑制 D2、D7 的 N131（E306）。”；审阅后修改删去（R01 必须改（起点由 N121 改挂 X1））","source":"主表"}
+{"kind":"连线","id":"E373","content":"N162 促进 N044","action":"删除","source":"主表"}
+{"kind":"连线","id":"E393","content":"N018 抑制 N155","action":"删除","source":"主表"}
+{"kind":"连线","id":"E396","content":"N165 促进 N166","action":"删除","source":"主表"}
+{"kind":"连线","id":"E398","content":"N031 抑制 N166","action":"删除","source":"主表"}
+{"kind":"连线","id":"E400","content":"N173 促进 N170","action":"删除","source":"主表"}
+{"kind":"连线","id":"E401","content":"N170 抑制 N173","action":"删除","source":"主表"}
+{"kind":"连线","id":"E403","content":"N170 抑制 N159","action":"删除","source":"主表"}
+{"kind":"连线","id":"E404","content":"N171 促进 N170","action":"删除","source":"主表"}
+{"kind":"连线","id":"E407","content":"N172 促进 N164","action":"删除","source":"主表"}
+{"kind":"连线","id":"E414","content":"N173 促进 N132","action":"删除","source":"主表"}
+{"kind":"连线","id":"E416","content":"N168 促进 N151","action":"删除","source":"主表"}
+{"kind":"连线","id":"E417","content":"N030 促进 N175","action":"删除","source":"主表"}
+{"kind":"连线","id":"E422","content":"N178 抑制 N109","action":"删除","source":"主表"}
+{"kind":"连线","id":"E424","content":"N137 促进 N176","action":"删除","source":"主表"}
+{"kind":"连线","id":"E428","content":"N027 促进 N177","action":"删除","source":"主表"}
+{"kind":"连线","id":"E430","content":"N177 促进 N042","action":"删除","source":"主表"}
+{"kind":"连线","id":"E443","content":"N179 促进 N181","action":"删除","source":"主表"}
+{"kind":"连线","id":"E444","content":"N179 促进 N057","action":"删除","source":"主表"}
+{"kind":"连线","id":"E445","content":"N179 促进 N180","action":"删除","source":"主表"}
+{"kind":"连线","id":"E449","content":"N181 促进 N058","action":"删除","source":"主表"}
+{"kind":"连线","id":"E450","content":"N055 促进 N182","action":"删除","source":"主表"}
+{"kind":"连线","id":"E451","content":"N043 促进 N182","action":"删除","source":"主表"}
+{"kind":"连线","id":"E458","content":"N050 促进 N183","action":"删除","source":"主表"}
+{"kind":"连线","id":"E459","content":"N183 抑制 N058","action":"删除","source":"主表"}
+{"kind":"连线","id":"E477","content":"N184 促进 N005","action":"删除","source":"主表"}
+{"kind":"连线","id":"E478","content":"N184 抑制 N046","action":"删除","source":"主表"}
+{"kind":"连线","id":"E479","content":"N184 抑制 N115","action":"删除","source":"主表"}
+{"kind":"连线","id":"E480","content":"N184 抑制 N116","action":"删除","source":"主表"}
+{"kind":"连线","id":"E482","content":"N054 抑制 N186","action":"删除","source":"主表"}
+{"kind":"连线","id":"E487","content":"N187 促进 N033","action":"删除","source":"主表"}
+{"kind":"连线","id":"E489","content":"N188 促进 N161","action":"删除","source":"主表"}
+{"kind":"连线","id":"E490","content":"N188 抑制 N120","action":"删除","source":"主表"}
+{"kind":"连线","id":"E492","content":"N191 抑制 N189","action":"删除","source":"主表"}
+{"kind":"连线","id":"E494","content":"N163 促进 N189","action":"删除","source":"主表"}
+{"kind":"连线","id":"E495","content":"N189 抑制 N119","action":"删除","source":"主表"}
+{"kind":"连线","id":"E496","content":"N189 抑制 N121","action":"删除","source":"主表"}
+{"kind":"连线","id":"E499","content":"N184 促进 N192","action":"删除","source":"主表"}
+{"kind":"连线","id":"E501","content":"N193 促进 N037","action":"删除","source":"主表"}
+{"kind":"连线","id":"E509","content":"N194 促进 N195","action":"删除","source":"主表"}
+{"kind":"连线","id":"E510","content":"N194 促进 N055","action":"删除","source":"主表"}
+{"kind":"连线","id":"E517","content":"N181 促进 N195","action":"删除","source":"主表"}
+{"kind":"连线","id":"E520","content":"N182 促进 N196","action":"删除","source":"主表"}
+{"kind":"连线","id":"E522","content":"N197 抑制 N199","action":"删除","source":"主表"}
+{"kind":"连线","id":"E523","content":"N198 促进 N199","action":"删除","source":"主表"}
+{"kind":"连线","id":"E548","content":"N200 促进 N104","action":"删除","source":"主表"}
+{"kind":"连线","id":"E551","content":"N200 抑制 N187","action":"删除","source":"主表"}
+{"kind":"连线","id":"E553","content":"N187 促进 N201","action":"删除","source":"主表"}
+{"kind":"连线","id":"E556","content":"N202 抑制 N186","action":"删除","source":"主表"}
+{"kind":"连线","id":"E557","content":"N015 抑制 N202","action":"删除","source":"主表"}
+{"kind":"连线","id":"E560","content":"N203 促进 N157","action":"删除","source":"主表"}
+{"kind":"连线","id":"E561","content":"N203 促进 N210","action":"删除","change_log":"审阅后修改删去（R02 复审必须改）","source":"主表"}
+{"kind":"连线","id":"E562","content":"N203 促进 N204","action":"删除","source":"主表"}
+{"kind":"连线","id":"E563","content":"N203 抑制 N115","action":"删除","source":"主表"}
+{"kind":"连线","id":"E570","content":"N205 促进 N209","action":"删除","source":"主表"}
+{"kind":"连线","id":"E574","content":"N014 抑制 N208","action":"删除","source":"主表"}
+{"kind":"连线","id":"E577","content":"N211 抑制 N209","action":"删除","source":"主表"}
+{"kind":"连线","id":"E579","content":"N157 抑制 N210","action":"删除","source":"主表"}
+{"kind":"连线","id":"E580","content":"N210 促进 N211","action":"删除","source":"主表"}
+{"kind":"连线","id":"E581","content":"N210 抑制 N209","action":"删除","source":"主表"}
+{"kind":"连线","id":"E582","content":"N210 抑制 N116","action":"删除","source":"主表"}
+{"kind":"连线","id":"E584","content":"N213 抑制 N212","action":"删除","source":"主表"}
+{"kind":"连线","id":"E588","content":"N200 促进 N213","action":"删除","source":"主表"}
+{"kind":"连线","id":"E589","content":"N033 抑制 N214","action":"删除","change_log":"审阅后修改删去（R01 复审必须改）","source":"主表"}
+{"kind":"连线","id":"E590","content":"N215 促进 N119","action":"删除","source":"主表"}
+{"kind":"连线","id":"E592","content":"N216 抑制 N218","action":"删除","source":"主表"}
+{"kind":"连线","id":"E593","content":"N033 促进 N218","action":"删除","source":"主表"}
+{"kind":"连线","id":"E595","content":"N194 促进 N219","action":"删除","source":"主表"}
+{"kind":"连线","id":"E597","content":"N183 促进 N219","action":"删除","source":"主表"}
+{"kind":"连线","id":"E600","content":"N219 促进 N054","action":"删除","source":"主表"}
+{"kind":"连线","id":"E672","content":"N229 促进 N231","action":"删除","source":"主表"}
+{"kind":"连线","id":"E689","content":"N250 抑制 N153","action":"删除","source":"主表"}
+{"kind":"连线","id":"E712","content":"N260 抑制 N221","action":"删除","source":"主表"}
+{"kind":"连线","id":"E717","content":"N261 促进 N230","action":"删除","source":"主表"}
+{"kind":"连线","id":"E719","content":"N261 促进 N235","action":"删除","source":"主表"}
+{"kind":"连线","id":"E815","content":"N292 抑制 N332","action":"删除","source":"主表"}
+{"kind":"连线","id":"E821","content":"N152 促进 N296","action":"删除","source":"主表"}
+{"kind":"连线","id":"E823","content":"N136 抑制 N296","action":"删除","source":"主表"}
+{"kind":"连线","id":"E825","content":"N296 抑制 N101","action":"删除","source":"主表"}
+{"kind":"连线","id":"E826","content":"N294 抑制 N105","action":"删除","source":"主表"}
+{"kind":"连线","id":"E827","content":"N297 促进 N296","action":"删除","source":"主表"}
+{"kind":"连线","id":"E828","content":"N297 促进 N298","action":"删除","source":"主表"}
+{"kind":"连线","id":"E835","content":"N306 抑制 N298","action":"删除","source":"主表"}
+{"kind":"连线","id":"E838","content":"N303 促进 N291","action":"删除","source":"主表"}
+{"kind":"连线","id":"E841","content":"N265 抑制 N331","action":"删除","source":"主表"}
+{"kind":"连线","id":"E850","content":"N332 促进 N331","action":"删除","source":"主表"}
+{"kind":"连线","id":"E851","content":"N332 促进 N316","action":"删除","change_log":"审阅后修改删去（第3组快审 R07 必须改：起点 N332（2050，带病年数统计）晚终点 N316（2035）15 年，时序讲不通；N316 已有来路 N124）","source":"主表"}
+{"kind":"连线","id":"E852","content":"N331 抑制 N037","action":"删除","source":"主表"}
+{"kind":"连线","id":"E857","content":"N249 促进 N262","action":"删除","source":"主表"}
+{"kind":"连线","id":"E859","content":"N268 抑制 N270","action":"删除","source":"主表"}
+{"kind":"连线","id":"E865","content":"N264 促进 N275","action":"删除","source":"主表"}
+{"kind":"连线","id":"E866","content":"N274 促进 N264","action":"删除","source":"主表"}
+{"kind":"连线","id":"E871","content":"N264 抑制 N331","action":"删除","source":"主表"}
+{"kind":"连线","id":"E872","content":"N265 抑制 N332","action":"删除","source":"主表"}
+{"kind":"连线","id":"E875","content":"N308 抑制 N265","action":"删除","source":"主表"}
+{"kind":"连线","id":"E876","content":"N053 抑制 N265","action":"删除","source":"主表"}
+{"kind":"连线","id":"E880","content":"N327 促进 N319","action":"删除","source":"主表"}
+{"kind":"连线","id":"E883","content":"N124 促进 N319","action":"删除","source":"主表"}
+{"kind":"连线","id":"E884","content":"N319 促进 N102","action":"删除","source":"主表"}
+{"kind":"连线","id":"E887","content":"N328 抑制 N324","action":"删除","source":"主表"}
+{"kind":"连线","id":"E890","content":"N246 促进 N328","action":"删除","source":"主表"}
+{"kind":"连线","id":"E891","content":"N150 促进 N320","action":"删除","source":"主表"}
+{"kind":"连线","id":"E893","content":"N276 抑制 N304","action":"删除","source":"主表"}
+{"kind":"连线","id":"E895","content":"N287 促进 N276","action":"删除","source":"主表"}
+{"kind":"连线","id":"E897","content":"N277 抑制 N304","action":"删除","source":"主表"}
+{"kind":"连线","id":"E898","content":"N080 促进 N277","action":"删除","source":"主表"}
+{"kind":"连线","id":"E901","content":"N278 促进 N330","action":"删除","source":"主表"}
+{"kind":"连线","id":"E903","content":"N308 抑制 N278","action":"删除","source":"主表"}
+{"kind":"连线","id":"E904","content":"N306 抑制 N278","action":"删除","source":"主表"}
+{"kind":"连线","id":"E907","content":"N279 促进 N318","action":"删除","source":"主表"}
+{"kind":"连线","id":"E909","content":"N280 促进 N277","action":"删除","source":"主表"}
+{"kind":"连线","id":"E911","content":"N310 促进 N280","action":"删除","source":"主表"}
+{"kind":"连线","id":"E914","content":"N218 抑制 N281","action":"删除","source":"主表"}
+{"kind":"连线","id":"E916","content":"N288 促进 N310","action":"删除","source":"主表"}
+{"kind":"连线","id":"E918","content":"N282 抑制 N312","action":"删除","source":"主表"}
+{"kind":"连线","id":"E919","content":"N282 促进 N310","action":"删除","source":"主表"}
+{"kind":"连线","id":"E922","content":"N076 促进 N282","action":"删除","source":"主表"}
+{"kind":"连线","id":"E926","content":"N284 抑制 N305","action":"删除","source":"主表"}
+{"kind":"连线","id":"E927","content":"N284 促进 N096","action":"删除","source":"主表"}
+{"kind":"连线","id":"E930","content":"N285 抑制 N305","action":"删除","source":"主表"}
+{"kind":"连线","id":"E931","content":"N285 抑制 N317","action":"删除","source":"主表"}
+{"kind":"连线","id":"E933","content":"N160 抑制 N285","action":"删除","source":"主表"}
+{"kind":"连线","id":"E934","content":"N286 抑制 N304","action":"删除","source":"主表"}
+{"kind":"连线","id":"E939","content":"N289 促进 N330","action":"删除","source":"主表"}
+{"kind":"连线","id":"E941","content":"N291 抑制 N304","action":"删除","source":"主表"}
+{"kind":"连线","id":"E946","content":"N304 促进 N308","action":"删除","change_log":"代理改动：why原为“疫情高峰期卫生工作者的死亡、感染和离职集中发生，而培养周期以年计，2030 年代基准年的全球缺口更难缩小。”；note原为“年份颠倒；依据待补（快速生成）”；审阅后修改删去（第3组快审 R08 必须改：N304 须在事件后数年才能判定，难在 N308 的 2030 年代判定窗口内起作用）","source":"主表"}
+{"kind":"连线","id":"E947","content":"N304 促进 N255","action":"删除","source":"主表"}
+{"kind":"连线","id":"E953","content":"N307 促进 N305","action":"删除","source":"主表"}
+{"kind":"连线","id":"E956","content":"N308 促进 N313","action":"删除","source":"主表"}
+{"kind":"连线","id":"E960","content":"N310 抑制 N304","action":"删除","source":"主表"}
+{"kind":"连线","id":"E961","content":"N310 抑制 N320","action":"删除","source":"主表"}
+{"kind":"连线","id":"E965","content":"N311 促进 N313","action":"删除","source":"主表"}
+{"kind":"连线","id":"E971","content":"N079 抑制 N312","action":"删除","source":"主表"}
+{"kind":"连线","id":"E972","content":"N317 促进 N312","action":"删除","source":"主表"}
+{"kind":"连线","id":"E973","content":"N313 抑制 N330","action":"删除","source":"主表"}
+{"kind":"连线","id":"E981","content":"N318 抑制 N311","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1007","content":"N257 促进 N356","action":"删除","change_log":"复用公共池节点；审阅后修改删去（第4组快审 x-R09 必须改：合并后与 E1035 重复，保留有历史先例依据的 E1035）","source":"主表"}
+{"kind":"连线","id":"E1008","content":"N360 促进 N356","action":"删除","change_log":"审阅后修改删去（第4组快审 y-R21 必须改：N360 并入 N379（同一道门槛），本线合并后成自环或与已有线重复）","source":"主表"}
+{"kind":"连线","id":"E1079","content":"N013 抑制 N337","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1081","content":"N016 抑制 N337","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1082","content":"N020 抑制 N337","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1087","content":"N022 抑制 N338","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1088","content":"N025 抑制 N338","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1090","content":"N026 抑制 N338","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1091","content":"N060 抑制 N338","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1092","content":"N031 促进 N338","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1094","content":"N270 促进 N339","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1095","content":"N037 抑制 N339","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1104","content":"N340 抑制 N015","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1116","content":"N377 促进 N344","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1120","content":"N346 促进 N030","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1121","content":"N347 抑制 N385","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1138","content":"N367 促进 N352","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1140","content":"N196 抑制 N352","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1146","content":"N195 抑制 N354","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1147","content":"N356 促进 N355","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1148","content":"N410 促进 N355","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1150","content":"N356 促进 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1155","content":"N359 抑制 N385","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1156","content":"N359 促进 N342","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1158","content":"N360 促进 N379","action":"删除","change_log":"审阅后修改删去（第4组快审 y-R21 必须改：N360 并入 N379（同一道门槛），本线合并后成自环或与已有线重复）","source":"主表"}
+{"kind":"连线","id":"E1159","content":"N050 促进 N360","action":"删除","change_log":"审阅后修改删去（第4组快审 y-R21 必须改：N360 并入 N379（同一道门槛），本线合并后成自环或与已有线重复）","source":"主表"}
+{"kind":"连线","id":"E1170","content":"N408 促进 N381","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1172","content":"N380 前提 N382","action":"删除","change_log":"审阅后修改删去（第4组快审 x-R04 必须改：N382 改后不再以 N380 为前提）","source":"主表"}
+{"kind":"连线","id":"E1173","content":"N369 促进 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1174","content":"N410 促进 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1176","content":"N196 抑制 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1177","content":"N372 促进 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1188","content":"N342 抑制 N384","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1189","content":"N195 促进 N385","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1191","content":"N342 抑制 N013","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1192","content":"N398 抑制 N342","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1195","content":"N387 促进 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1211","content":"N362 促进 N371","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1215","content":"N401 抑制 N363","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1217","content":"N364 促进 N350","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1218","content":"N417 促进 N364","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1220","content":"N343 促进 N365","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1221","content":"N365 促进 N403","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1222","content":"N366 促进 N363","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1223","content":"N366 促进 N364","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1224","content":"N366 抑制 N380","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1225","content":"N366 促进 N342","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1228","content":"N367 促进 N341","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1229","content":"N367 促进 N406","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1231","content":"N410 促进 N367","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1233","content":"N412 抑制 N367","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1237","content":"N369 促进 N366","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1239","content":"N410 促进 N366","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1240","content":"N368 促进 N402","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1241","content":"N368 促进 N382","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1245","content":"N371 抑制 N030","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1246","content":"N347 促进 N371","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1247","content":"N372 促进 N402","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1248","content":"N372 抑制 N106","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1257","content":"N406 抑制 N401","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1260","content":"N402 促进 N400","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1270","content":"N236 促进 N405","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1275","content":"N407 促进 N405","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1277","content":"N409 促进 N400","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1279","content":"N342 抑制 N410","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1280","content":"N410 促进 N406","action":"删除","source":"主表"}
+{"kind":"连线","id":"E1286","content":"N412 促进 N414","action":"删除","source":"主表"}
+{"kind":"节点","id":"N2054","content":"AI 在多数认知领域超过最优秀的人类专家","action":"合并","merged_into":"N380","change_log":"合并第 1–10 组时判为同一道门槛：达成标准都查“至少一个 AI 系统在多数认知领域（不少于 10 个领域的过半）超过最优秀的人类专家，由与开发方无隶属关系的机构评测”，只差草稿取值和措辞；出入线全部改接 N380","source":"合并"}
+{"kind":"节点","id":"N2058","content":"AI 能力进步明显放缓","action":"合并","merged_into":"N342","change_log":"合并第 1–10 组时判为同一道门槛：都查前沿 AI 在公认综合能力指数上的年进步幅度连续数年低于 2020–2025 年平均水平的一定比例，只差草稿取值（三代、四分之一 / 五年、一半）；主表此前已把同一道门槛的 N351、N386 并入 N342；出入线全部改接 N342","source":"合并"}
+{"kind":"节点","id":"N2008","content":"AI 造成重大灾难性事件","action":"合并","merged_into":"N356","change_log":"合并第 1–10 组时判为同一道门槛：都查 2026 年以后一起经官方调查认定、主要由 AI 自主行为或被滥用造成的事件达到死亡人数或经济损失门槛，只差草稿取值（1000 人 / 100 人；同为 1000 亿美元）；出入线全部改接 N356","source":"合并"}
+{"kind":"节点","id":"N2005","content":"联合国设立 AI 国际科学小组和全球治理对话","action":"合并","merged_into":"N374","change_log":"合并第 1–10 组时判为同一道门槛：都查联合国设立的 AI 独立国际科学小组和全球治理对话开始运作，只差草稿取值（首份报告、首次会议 / 两份、两次）；出入线全部改接 N374","source":"合并"}
+{"kind":"节点","id":"N2014","content":"主要经济体监管机构以违法为由叫停 AI 产品","action":"合并","merged_into":"N368","change_log":"合并第 1–10 组时判为同一道门槛：都查主要经济体监管机构依法命令停止或限制 AI 服务并已执行，只差草稿取值（一个 / 两个主要经济体）和措辞；出入线全部改接 N368","source":"合并"}
+{"kind":"节点","id":"N2186","content":"多数成年人与 AI 伴侣有经常性的情感交流","action":"合并","merged_into":"N412","change_log":"合并第 1–10 组时判为同一道门槛：达成标准几乎逐字相同：至少三个主要经济体过半成年人过去一个月与以陪伴为主要用途的 AI 交流过；出入线全部改接 N412","source":"合并"}
+{"kind":"节点","id":"N2165","content":"地方政府暂停新建数据中心","action":"合并","merged_into":"N347","change_log":"合并第 1–10 组时判为同一道门槛：都查算力集中的国家或城市中至少三处暂停或限制新数据中心审批或并网并持续一段时间，只差草稿取值（一年 / 两年）和措辞；出入线全部改接 N347","source":"合并"}
+{"kind":"节点","id":"N2191","content":"立法规范陪伴类 AI 的未成年人保护和提醒义务","action":"合并","merged_into":"N414","change_log":"合并第 1–10 组时判为同一道门槛：都查主要经济体法律要求陪伴类 AI 告知并定期提醒用户对方是 AI 且已开始适用，依据是同一类法律；只差草稿取值（两个 / 三个主要经济体）和措辞（N2191 另提未成年人保护，属同一法律的附带条款）；出入线全部改接 N414","source":"合并"}
+{"kind":"连线","id":"E5025","content":"N257 促进 N356：公开可用的 AI 显著帮助非专业人员获得生物威胁制造能力后，有意滥用者能做成的事增多，一次释放就可能造成上千人死亡","action":"删除","change_log":"合并第 1–10 组时删去：改接后与 E1035 起点终点相同、关系相同，保留依据更好的一条","source":"合并"}
+{"kind":"连线","id":"E5124","content":"N018 促进 N380：AI 在靠判断、没有标准答案的工作上追平人类专家，是在法律、战略、写作等领域超过最优秀专家的前一步","action":"删除","change_log":"合并第 1–10 组时删去：改接后与 E1037 起点终点相同、关系相同，保留依据更好的一条","source":"合并"}
+{"kind":"连线","id":"E5126","content":"N342 抑制 N380：能力进步放缓到以前的四分之一时，原本预计十年内实现的超越会推迟到 2055 年以后","action":"删除","change_log":"合并第 1–10 组时删去：改接后与 E1040 起点终点相同、关系相同，保留依据更好的一条","source":"合并"}
+{"kind":"连线","id":"E5027","content":"N175 促进 N356：最强一档权重公开流传后，任何人都能去掉安全限制后使用，滥用者获得与开发方同等的能力","action":"删除","change_log":"合并第 1–10 组时删去：改接后与 E1151 起点终点相同、关系相同，保留依据更好的一条","source":"合并"}
+{"kind":"连线","id":"E5147","content":"N380 促进 N068：AI 在多数认知领域超过最优秀专家后，科研机构把主要研究工作交给 AI 才有充分理由","action":"删除","change_log":"合并第 1–10 组时删去：改接后与 E1161 起点终点相同、关系相同，保留依据更好的一条","source":"合并"}
+{"kind":"连线","id":"E10240","content":"N3049 促进 N3051","action":"删除","change_log":"审阅 R101","source":"加密度"}
+{"kind":"连线","id":"E10081","content":"N2126 促进 N207","action":"删除","change_log":"审阅 R102","source":"加密度"}
+{"kind":"连线","id":"E10092","content":"N082 促进 N080","action":"删除","change_log":"审阅 R102","source":"加密度"}
+{"kind":"连线","id":"E10464","content":"N2152 促进 N3096","action":"删除","change_log":"审阅 R103","source":"加密度"}
+{"kind":"连线","id":"E10421","content":"N2145 促进 N091","action":"删除","change_log":"审阅 R103","source":"加密度"}
+{"kind":"连线","id":"E10335","content":"N020 促进 N3068","action":"删除","change_log":"审阅 R103：N3069 并入 N3068 后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N3069","content":"主要经济体多数成年人支持无条件定期发钱","action":"合并","merged_into":"N3068","change_log":"审阅 R103：与 N3068 查的是同一件事（多数公众支持无条件发钱），保留编号小的","source":"加密度"}
+{"kind":"连线","id":"E10459","content":"N246 促进 N3093","action":"删除","change_log":"审阅 R103：N3077 并入 N3093 后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N3077","content":"认知增强产品致严重伤害后被召回或禁售","action":"合并","merged_into":"N3093","change_log":"审阅 R103：与 N3093 是同一道门槛，N3093 口径更全，按审阅意见并入","source":"加密度"}
+{"kind":"连线","id":"E10168","content":"N3035 促进 N306","action":"删除","change_log":"审阅 R102：端点 N3035 删除","source":"加密度"}
+{"kind":"连线","id":"E10184","content":"N2109 促进 N3035","action":"删除","change_log":"审阅 R102：端点 N3035 删除","source":"加密度"}
+{"kind":"连线","id":"E10185","content":"N2027 促进 N3035","action":"删除","change_log":"审阅 R102：端点 N3035 删除","source":"加密度"}
+{"kind":"节点","id":"N3035","content":"卫生主管部门把儿童常规疫苗降为非全民推荐","action":"删除","change_log":"审阅 R102：现状可能已部分达成，需上网核实才能改，按“改不好的删”删除；想法记入待接清单","source":"加密度"}
+{"kind":"连线","id":"E10085","content":"N208 促进 N3015","action":"删除","change_log":"审阅 R102b","source":"加密度"}
+{"kind":"连线","id":"E10067","content":"N253 促进 N244","action":"删除","change_log":"审阅 R102b","source":"加密度"}
+{"kind":"连线","id":"E10135","content":"N031 促进 N3026","action":"删除","change_log":"审阅 R102b","source":"加密度"}
+{"kind":"连线","id":"E10082","content":"N2092 促进 N207","action":"删除","change_log":"审阅 R102b","source":"加密度"}
+{"kind":"节点","id":"N3187","content":"主要经济体以数据中心负荷为由推迟燃煤电厂退役","action":"删除","change_log":"审阅 R104 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E10588","content":"N3187 促进 N184","action":"删除","change_log":"审阅 R104","source":"加密度"}
+{"kind":"连线","id":"E10590","content":"N2152 促进 N3187","action":"删除","change_log":"审阅 R104","source":"加密度"}
+{"kind":"连线","id":"E10586","content":"N2182 促进 N184","action":"删除","change_log":"审阅 R104","source":"加密度"}
+{"kind":"连线","id":"E10589","content":"N2043 促进 N3187","action":"删除","change_log":"审阅 R104","source":"加密度"}
+{"kind":"连线","id":"E10587","content":"N2171 促进 N184","action":"删除","change_log":"审阅 R104","source":"加密度"}
+{"kind":"节点","id":"N3244","content":"三成以上消费者为真人服务支付额外费用","action":"删除","change_log":"审阅 R301 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E10719","content":"N3244 促进 N104","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"连线","id":"E10683","content":"N3224 抑制 N008","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"连线","id":"E10684","content":"N3224 促进 N001","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"连线","id":"E10705","content":"N3243 促进 N3244","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"连线","id":"E10663","content":"N3219 抑制 N108","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"连线","id":"E10686","content":"N3226 促进 N012","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"连线","id":"E10712","content":"N3239 抑制 N104","action":"删除","change_log":"审阅 R301","source":"加密度"}
+{"kind":"节点","id":"N3211","content":"带来源引用的 AI 研究代理已向公众开放","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3212","content":"首个主要经济体规定 AI 搜索须为使用的新闻内容付费","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3213","content":"首个主要经济体要求 AI 助手回答选举程序问题时给出官方来源","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3214","content":"AI 研究代理的引用准确率在独立评测中达到 95%","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3215","content":"AI 助手的查询量超过传统网页搜索","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3216","content":"过半成年人信任 AI 助手提供的公共事务信息","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3217","content":"过半系统综述由 AI 研究代理完成","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3218","content":"AI 助手承担九成以上的在线信息查询","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3219","content":"第三个主要经济体对占主导的 AI 助手入口采取竞争执法","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3220","content":"过半主要经济体要求重大立法附带 AI 生成的证据综述","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3221","content":"AI 深度调研报告的成本降到 2026 年的百分之一","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3222","content":"主流办公协作软件已内置基于企业内部资料的 AI 检索和摘要","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3223","content":"首次有大型企业披露一个职能部门过半工作量由 AI 代理完成","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3224","content":"第三个主要经济体签订覆盖办公室岗位的全国性 AI 劳资协议","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3225","content":"办公室和行政支持类岗位就业降到 2026 年的一半","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3226","content":"过半主要经济体规定 AI 代理的企业决定须有指定的人类责任人","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3227","content":"十人以下小企业的营收占比翻倍","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3228","content":"就业者平均工作时间比 2026 年减少两成","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3229","content":"过半主要经济体对 AI 替代人工的收益开征专门税费","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3230","content":"企业客服和政务热线已用大模型承担一线对话","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3231","content":"首次有万人以上企业披露 AI 客服独立解决八成客服联络","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3232","content":"首个主要经济体的全国政务服务热线由 AI 承担首轮应答","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3233","content":"AI 客服误导消费者的单案罚款或赔偿首次达到 1 亿美元","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3234","content":"第三个主要经济体立法保障消费者在 AI 客服中转接人工","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3235","content":"大型企业过半客服联络由 AI 独立解决","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3236","content":"全球南方客服外包出口收入比峰值下降三成","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3237","content":"过半消费者更愿意由 AI 处理常规售后问题","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3238","content":"过半网购者让 AI 代理代为比价下单","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3239","content":"过半主要经济体禁止 AI 按个人画像对同一商品差别定价","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3240","content":"过半网络广告支出投向 AI 助手和代理内的推荐位","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3241","content":"人工客服和电话销售就业降到 2026 年的四分之一","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3242","content":"过半主要经济体禁止 AI 销售代理针对个人心理弱点进行说服","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3243","content":"九成以上客服和销售交互在企业 AI 与消费者 AI 之间完成","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3245","content":"金融监管机构已通过生成式 AI 沙盒成批测试风控和反欺诈用例","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3246","content":"首次有大型银行披露 AI 代理独立完成反欺诈或反洗钱调查全流程","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3247","content":"过半新增住房按揭由 AI 自动审批","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3248","content":"第三个主要经济体要求信贷和保险 AI 模型通过独立歧视审计","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3249","content":"过半银行的核心风控模型来自五家以内的外部供应商","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3250","content":"官方调查首次认定 AI 模型同向操作造成主要股指单日暴跌","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3251","content":"过半主要经济体对关键金融 AI 模型供应商实施直接监管","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3252","content":"AI 自主决策管理过半公募基金资产","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3253","content":"金融和保险业就业比 2026 年减少四成","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3254","content":"AI 顾问管理过半家庭可投资金融资产","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3255","content":"过半成年人更信任 AI 作出的贷款和理赔决定","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"节点","id":"N3256","content":"全球南方成年人从正规金融机构借款的比例翻倍","action":"删除","change_log":"B301 整批作废：R301 抽查不合格率 20%，整批重审 R301b 不合格率 51%（超过 25%），按规定作废重做一次（重做批 B351）","source":"加密度"}
+{"kind":"连线","id":"E10642","content":"N3211 促进 N2111","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10643","content":"N2111 促进 N3212","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10644","content":"N3212 促进 N2023","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10645","content":"N2023 促进 N3213","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10646","content":"N3213 促进 N3214","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10647","content":"N3214 促进 N3215","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10648","content":"N3215 促进 N3216","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10649","content":"N3216 促进 N2016","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10650","content":"N2016 促进 N3217","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10651","content":"N3217 促进 N3218","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10652","content":"N3218 促进 N2041","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10653","content":"N2041 促进 N3219","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10654","content":"N3219 促进 N3220","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10655","content":"N3220 促进 N3221","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10656","content":"N3212 促进 N2041","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10657","content":"N3213 促进 N2016","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10658","content":"N3214 促进 N067","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10659","content":"N3215 促进 N2041","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10660","content":"N3215 促进 N2074","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10661","content":"N3217 促进 N068","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10662","content":"N3218 促进 N106","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10664","content":"N3219 促进 N012","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10665","content":"N3220 促进 N012","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10666","content":"N3220 促进 N222","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10667","content":"N3221 促进 N069","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10668","content":"N3222 促进 N361","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10669","content":"N361 促进 N3223","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10670","content":"N2047 促进 N3223","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10671","content":"N3223 促进 N013","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10672","content":"N3223 促进 N112","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10673","content":"N3223 促进 N348","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10674","content":"N013 促进 N3224","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10675","content":"N340 促进 N3224","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10676","content":"N348 促进 N3224","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10677","content":"N3224 促进 N3225","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10678","content":"N3225 促进 N2073","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10679","content":"N2073 促进 N3226","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10680","content":"N3226 促进 N3227","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10681","content":"N3227 促进 N3228","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10682","content":"N3228 促进 N3229","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10685","content":"N3225 促进 N007","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10687","content":"N3226 抑制 N106","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10688","content":"N3227 抑制 N107","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10689","content":"N3228 促进 N011","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10690","content":"N3229 促进 N010","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10691","content":"N3229 抑制 N008","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10692","content":"N3230 促进 N3231","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10693","content":"N3231 促进 N3232","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10694","content":"N3232 促进 N3233","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10695","content":"N3233 促进 N3234","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10696","content":"N3234 促进 N3235","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10697","content":"N3235 促进 N3236","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10698","content":"N3236 促进 N3237","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10699","content":"N3237 促进 N3238","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10700","content":"N3238 促进 N3239","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10701","content":"N3239 促进 N3240","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10702","content":"N3240 促进 N3241","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10703","content":"N3241 促进 N3242","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10704","content":"N3242 促进 N3243","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10706","content":"N3233 促进 N340","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10707","content":"N3234 抑制 N106","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10708","content":"N3235 促进 N348","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10709","content":"N3235 抑制 N340","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10710","content":"N3236 促进 N005","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10711","content":"N3238 促进 N2041","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10713","content":"N3240 促进 N2041","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10714","content":"N3240 促进 N2074","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10715","content":"N3241 促进 N007","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10716","content":"N3241 促进 N009","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10717","content":"N3242 抑制 N108","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10718","content":"N3243 促进 N2073","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10720","content":"N3245 促进 N3246","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10721","content":"N3246 促进 N3247","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10722","content":"N3247 促进 N111","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10723","content":"N111 促进 N3248","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10724","content":"N2089 促进 N3248","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10725","content":"N3248 促进 N3249","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10726","content":"N3249 促进 N3250","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10727","content":"N2077 促进 N3250","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10728","content":"N3250 促进 N3251","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10729","content":"N3251 促进 N3252","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10730","content":"N3252 促进 N3253","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10731","content":"N3253 促进 N3254","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10732","content":"N3254 促进 N3255","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10733","content":"N3255 促进 N3256","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10734","content":"N3248 抑制 N104","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10735","content":"N3249 促进 N006","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10736","content":"N3250 抑制 N2073","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10737","content":"N3252 促进 N2073","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10738","content":"N3253 促进 N007","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10739","content":"N3254 抑制 N104","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10740","content":"N3255 促进 N106","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10741","content":"N3256 抑制 N005","action":"删除","change_log":"B301 整批作废（见同批节点）","source":"加密度"}
+{"kind":"连线","id":"E10496","content":"N083 促进 N3117","action":"删除","change_log":"审阅 R202","source":"加密度"}
+{"kind":"连线","id":"E10510","content":"N345 促进 N3128","action":"删除","change_log":"审阅 R202","source":"加密度"}
+{"kind":"连线","id":"E10493","content":"N301 促进 N3115","action":"删除","change_log":"审阅 R202","source":"加密度"}
+{"kind":"连线","id":"E10486","content":"N271 促进 N3111","action":"删除","change_log":"审阅 R202","source":"加密度"}
+{"kind":"连线","id":"E10674","content":"N3225 促进 N3227","action":"删除","change_log":"审阅 R351 不合格（机制对不上终点达成标准），没有可照做的补丁，按“改不好的删”删除","source":"加密度"}
+{"kind":"连线","id":"E10705","content":"N3243 促进 N012","action":"删除","change_log":"审阅 R351 不合格（机制对不上终点达成标准），没有可照做的补丁，按“改不好的删”删除","source":"加密度"}
+{"kind":"节点","id":"N3243","content":"过半主要经济体限制单一 AI 购物代理的订单份额","action":"删除","change_log":"审阅 R351 后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E10693","content":"N3241 促进 N3243","action":"删除","change_log":"审阅 R351 后收尾：端点删除","source":"加密度"}
+{"kind":"节点","id":"N3241","content":"前两家 AI 购物代理提供方经手过半代理订单","action":"删除","change_log":"审阅 R351 后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E10692","content":"N3239 促进 N3241","action":"删除","change_log":"审阅 R351 后收尾：端点删除","source":"加密度"}
+{"kind":"节点","id":"N3347","content":"独立机构首次核对条约下的前沿研发是否持续","action":"删除","change_log":"审阅 R231 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E10856","content":"N3347 促进 N2004","action":"删除","change_log":"审阅 R231","source":"加密度"}
+{"kind":"连线","id":"E10855","content":"N2002 促进 N3347","action":"删除","change_log":"审阅 R231","source":"加密度"}
+{"kind":"连线","id":"E10842","content":"N3340 促进 N002","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E10844","content":"N3341 促进 N001","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E10846","content":"N3342 促进 N002","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11073","content":"N3491 促进 N2029","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11075","content":"N3492 促进 N2030","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11077","content":"N3493 促进 N2029","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11080","content":"N3494 促进 N2029","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11082","content":"N3495 促进 N2031","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11088","content":"N3498 促进 N010","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11090","content":"N3499 促进 N007","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11092","content":"N3500 促进 N010","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11094","content":"N3501 促进 N011","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11097","content":"N3502 促进 N011","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11103","content":"N3505 促进 N363","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11112","content":"N3509 促进 N001","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11114","content":"N3510 促进 N005","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11116","content":"N3511 促进 N002","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11118","content":"N3512 促进 N006","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11121","content":"N3513 促进 N006","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11130","content":"N3517 促进 N007","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11132","content":"N3518 促进 N009","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"连线","id":"E11136","content":"N3520 促进 N009","action":"删除","change_log":"2C 落定期事件连向更早达成、又不是持续型的终点节点：后发生的事推不动先达成的终点（审阅 R231 指出的同类问题，统一删除）","source":"加密度"}
+{"kind":"节点","id":"N3341","content":"全球衰退期间多数富国的全民分红照常发放","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3342","content":"削减 AI 收益税的提案在主要经济体被表决否决","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3492","content":"最后一次跨阵营 AI 服务开放在三年内被撤回","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3493","content":"独立机构首次按阵营口径核对芯片供应链分裂","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3494","content":"一个阵营芯片产能骤降两成后仍未恢复跨阵营进口","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3495","content":"禁止跨阵营数据传输的国家人口达到全球四分之三","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3498","content":"三个主要经济体把不看就业的基本保障写进宪法或基本法","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3499","content":"国际组织首次按统一口径核对就业率和产出","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3500","content":"以恢复工作义务为诉求的最后一次大规模运动未能改法","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3502","content":"跨国调查首次用同一问卷核对“缺少意义”的排名","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3505","content":"五个禁令辖区确认禁令前的超门槛系统已全部删除","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3509","content":"四分之三高收入国家设立自动化收益分享常设机制","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3510","content":"全球南方要求 AI 技术转让的多边议案最终落空","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3511","content":"国际组织首次按统一口径核对富国基尼系数","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3513","content":"全球南方九成人口所在国的政务系统用境外前沿 AI","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3517","content":"三个主要经济体的医疗护理和教育就业减半","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3518","content":"国际组织首次核对主要经济体家庭实际收入相对 2025 年的变化","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3520","content":"以缩短工时分摊就业的立法五年内被废止","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E10843","content":"N3340 促进 N3341","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E10845","content":"N001 促进 N3342","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11074","content":"N196 促进 N3492","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11076","content":"N3491 促进 N3493","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11078","content":"N100 促进 N3494","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11079","content":"N3491 促进 N3494","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11081","content":"N2037 促进 N3495","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11087","content":"N022 促进 N3498","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11089","content":"N075 促进 N3499","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11091","content":"N039 促进 N3500","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11095","content":"N040 促进 N3502","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11096","content":"N3501 促进 N3502","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11102","content":"N368 促进 N3505","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11111","content":"N026 促进 N3509","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11113","content":"N054 促进 N3510","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11115","content":"N042 促进 N3511","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11119","content":"N057 促进 N3513","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11120","content":"N3512 促进 N3513","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11129","content":"N014 促进 N3517","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11131","content":"N035 促进 N3518","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11135","content":"N033 促进 N3520","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"节点","id":"N3340","content":"过半富国把收益分享写进难以修改的法律","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3491","content":"首个技术阵营以多边条约固定芯片互供和对外管制","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3501","content":"第五个国家为“无事可做”设立国家级机构","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N3512","content":"全球南方联合自建算力投运三年后份额仍不足","action":"删除","change_log":"2C 删倒挂线后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E10841","content":"N026 促进 N3340","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11072","content":"N055 促进 N3491","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11093","content":"N038 促进 N3501","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E11117","content":"N056 促进 N3512","action":"删除","change_log":"2C 删倒挂线后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E10898","content":"N314 促进 N3371","action":"删除","change_log":"审阅 R203","source":"加密度"}
+{"kind":"节点","id":"N3337","content":"国际组织首次按统一口径核算各国 AI 收益去向","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3338","content":"AI 收益跨国转移写入有约束力的多边条约","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3339","content":"人口过亿的中等收入国家过半把分享渠道覆盖到八成成年人","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3343","content":"最后一批拥有大型算力的国家加入 AI 条约","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3344","content":"多数缔约方让国际 AI 机构的处罚决定在国内直接执行","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3345","content":"一个算力大国通知退出 AI 条约后撤回","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3346","content":"国际 AI 机构首次在一年内核查全部大型数据中心","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3348","content":"首批国家把 AI 辅助公民协商写入宪法","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3349","content":"过半国家的最高审计机关用 AI 全量审查公共支出","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3350","content":"首批中低收入国家把 AI 辅助公民协商写入法律","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3351","content":"独立机构首次逐国统计协商结论被采纳的比例","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3352","content":"AI 虚假信息行动未能推迟主要民主国家的选举认证","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3353","content":"过半主要经济体规定议会表决不得委托 AI 代行","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3354","content":"AI 使用率最低的行业门类也过半企业在用","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3355","content":"以超级智能为目标的训练项目被主管机关依法叫停","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3356","content":"AI 投资回落三成后三年内恢复","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3357","content":"主要经济体多数公众反对让 AI 自主决定法律和预算","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3358","content":"竞争主管机关阻止一项使单一公司控制三成全球算力的并购","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3359","content":"过半主要经济体把平台劳动者纳入强制社会保险","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3360","content":"过半主要经济体立法要求因 AI 裁员前先协商并报备","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3361","content":"以 AI 替代为由削减医学院招生的计划被撤回","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3362","content":"一个主要经济体的就业率下滑后数年内收复","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3363","content":"AI 单独诊断试点因误诊致害被全国叫停","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3496","content":"各阵营人口过五千万的成员国都把政务和支付系统迁入境内","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3497","content":"三个主要经济体立法规定法律和预算只能由人类机构表决","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3503","content":"禁令辖区公共服务中依赖超门槛 AI 的环节全部替换完毕","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3504","content":"五个禁令辖区签约互认检查结果并交换芯片登记","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3506","content":"最后一次撤销禁令的大规模动员未获通过","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3507","content":"已知最大一起违禁训练案被查处","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3508","content":"国际组织首次逐辖区核对禁令前后的医疗和教育指标","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3514","content":"独立机构首次核对全球算力和产出的集中度","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3515","content":"三个主要经济体以扩大经审查救助代替全民保障","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3516","content":"以全民保障为诉求的最后一次大规模运动未能改法","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"节点","id":"N3519","content":"绕过议会的紧急预算被法院或议会推翻","action":"删除","change_log":"B251、B252 整批作废：重审 R251 不合格率 26%（超过 25%），按规定作废重做一次（重做批 B262、B263）","source":"加密度"}
+{"kind":"连线","id":"E10834","content":"N048 促进 N3337","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10835","content":"N3337 促进 N004","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10836","content":"N048 促进 N3338","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10837","content":"N3337 促进 N3338","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10838","content":"N3338 促进 N004","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10839","content":"N044 促进 N3339","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10840","content":"N3339 促进 N003","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10847","content":"N055 促进 N3343","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10848","content":"N3343 促进 N2002","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10849","content":"N368 促进 N3344","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10850","content":"N3344 促进 N2003","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10851","content":"N2003 促进 N3345","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10852","content":"N3345 促进 N2004","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10853","content":"N2011 促进 N3346","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10854","content":"N3346 促进 N2004","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10857","content":"N2015 促进 N3348","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10858","content":"N3348 促进 N2018","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10859","content":"N2017 促进 N3349","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10860","content":"N3349 促进 N2018","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10861","content":"N2015 促进 N3350","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10862","content":"N3350 促进 N2018","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10863","content":"N3348 促进 N3351","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10864","content":"N3351 促进 N2018","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10865","content":"N3215 促进 N3352","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10866","content":"N3352 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10867","content":"N2015 促进 N3353","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10868","content":"N3353 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10869","content":"N050 促进 N3354","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10870","content":"N3354 促进 N348","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10871","content":"N352 促进 N3355","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10872","content":"N3355 促进 N350","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10873","content":"N348 促进 N3356","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10874","content":"N3356 促进 N349","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10875","content":"N348 促进 N3357","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10876","content":"N3357 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10877","content":"N059 促进 N3358","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10878","content":"N3358 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10879","content":"N039 促进 N3359","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10880","content":"N3359 促进 N338","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10881","content":"N341 促进 N3360","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10882","content":"N3360 促进 N337","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10883","content":"N344 促进 N3361","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10884","content":"N3361 促进 N339","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10885","content":"N340 促进 N3362","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10886","content":"N3362 促进 N337","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10887","content":"N345 促进 N3363","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E10888","content":"N3363 促进 N339","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11083","content":"N2038 促进 N3496","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11084","content":"N3496 促进 N2032","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11085","content":"N402 促进 N3497","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11086","content":"N3497 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11098","content":"N155 促进 N3503","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11099","content":"N3503 促进 N365","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11100","content":"N369 促进 N3504","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11101","content":"N3504 促进 N364","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11104","content":"N367 促进 N3506","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11105","content":"N3506 促进 N362","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11106","content":"N370 促进 N3507","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11107","content":"N3504 促进 N3507","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11108","content":"N3507 促进 N364","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11109","content":"N3506 促进 N3508","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11110","content":"N3508 促进 N365","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11122","content":"N059 促进 N3514","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11123","content":"N3514 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11124","content":"N034 促进 N3515","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11125","content":"N3515 促进 N008","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11126","content":"N036 促进 N3516","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11127","content":"N031 促进 N3516","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11128","content":"N3516 促进 N008","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11133","content":"N3251 促进 N3519","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11134","content":"N3519 促进 N012","action":"删除","change_log":"B251、B252 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11170","content":"N226 促进 N3540","action":"删除","change_log":"审阅 R206 不合格（后发生的事推先发生的事，或理由对不上终点达成标准），没有可照做的补丁，删除","source":"加密度"}
+{"kind":"连线","id":"E11371","content":"N3075 促进 N3679","action":"删除","change_log":"审阅 R206 不合格（后发生的事推先发生的事，或理由对不上终点达成标准），没有可照做的补丁，删除","source":"加密度"}
+{"kind":"连线","id":"E11162","content":"N251 促进 N3536","action":"删除","change_log":"审阅 R206b","source":"加密度"}
+{"kind":"节点","id":"N3625","content":"三个以上大国撤销对领先国 AI 服务的采购限制","action":"删除","change_log":"审阅 R253 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N3641","content":"首个二十国集团成员把平台补贴纳入法定社保","action":"删除","change_log":"审阅 R253 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E11321","content":"N3641 促进 N107","action":"删除","change_log":"审阅 R253","source":"加密度"}
+{"kind":"连线","id":"E11529","content":"N3788 抑制 N008","action":"删除","change_log":"审阅 R253","source":"加密度"}
+{"kind":"连线","id":"E11285","content":"N3625 促进 N2050","action":"删除","change_log":"审阅 R253","source":"加密度"}
+{"kind":"连线","id":"E11284","content":"N3624 促进 N3625","action":"删除","change_log":"审阅 R253","source":"加密度"}
+{"kind":"连线","id":"E11320","content":"N3640 促进 N3641","action":"删除","change_log":"审阅 R253","source":"加密度"}
+{"kind":"连线","id":"E11389","content":"N080 促进 N3696","action":"删除","change_log":"审阅 R207b","source":"加密度"}
+{"kind":"连线","id":"E11390","content":"N135 促进 N3696","action":"删除","change_log":"审阅 R207b","source":"加密度"}
+{"kind":"节点","id":"N3979","content":"首个主要经济体明文允许对拒绝 AI 监测者加价或拒绝服务","action":"删除","change_log":"审阅 R236 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N3826","content":"二十国集团三个成员的前沿 AI 依赖同一外国","action":"删除","change_log":"审阅 R236 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N3981","content":"首个主要经济体拒绝 AI 监测者被合法多收一半以上或拒绝服务","action":"删除","change_log":"审阅 R236 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N3982","content":"两个主要经济体拒绝 AI 监测者被合法多收一半以上或拒绝服务","action":"删除","change_log":"审阅 R236 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N3980","content":"三个主要经济体明文允许对拒绝 AI 监测者加价或拒绝服务","action":"删除","change_log":"审阅 R236 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E11847","content":"N3981 前提 N3982","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"连线","id":"E11846","content":"N3980 促进 N3981","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"连线","id":"E11595","content":"N3826 前提 N3827","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"连线","id":"E11848","content":"N3982 前提 N2085","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"连线","id":"E11849","content":"N2089 促进 N3979","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"连线","id":"E11594","content":"N2053 促进 N3826","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"连线","id":"E11845","content":"N3979 前提 N3980","action":"删除","change_log":"审阅 R236","source":"加密度"}
+{"kind":"节点","id":"N3975","content":"三个主要经济体可避免死亡和交通死亡都降一成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3976","content":"三个主要经济体可避免死亡和交通死亡都降两成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3977","content":"三个主要经济体可避免死亡和交通死亡都降三成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3978","content":"三个主要经济体可避免死亡和交通死亡都降四成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3983","content":"三个高收入国家立法建成自动化收益分享渠道","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3984","content":"过半高收入国家立法建成自动化收益分享渠道","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3985","content":"过半高收入国家的分享渠道连续运行满 1 年","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3986","content":"过半高收入国家的分享渠道连续运行满 3 年","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3987","content":"全球健康膳食成本 2025 年基线已公布","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3988","content":"全球健康膳食实际成本降到 2025 年的八成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3989","content":"全球健康膳食实际成本降到 2025 年的一半","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3990","content":"全球健康膳食实际成本降到 2025 年的四分之一","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3991","content":"全球健康膳食实际成本降到 2025 年的一成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3992","content":"全球和三个一级地区的健康膳食实际成本都降到一成","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3993","content":"三个收入组送到户安全饮水全成本降到每立方米 0.5 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3994","content":"三个收入组送到户安全饮水全成本降到每立方米 0.2 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3995","content":"三个收入组送到户安全饮水全成本降到每立方米 0.1 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3996","content":"首个收入组送到户安全饮水全成本降到每立方米 0.05 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3997","content":"三个收入组基本居住服务全成本降到每人每年 1000 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3998","content":"三个收入组基本居住服务全成本降到每人每年 300 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N3999","content":"三个收入组基本居住服务全成本降到每人每年 100 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N4000","content":"首个收入组基本居住服务全成本降到每人每年 50 美元","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N4001","content":"三个主要经济体就业率降 5 个百分点而产出不降","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N4002","content":"三个主要经济体就业率降 10 个百分点而产出不降","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N4003","content":"过半主要经济体就业率降 10 个百分点而产出不降","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"节点","id":"N4004","content":"过半主要经济体就业率降 15 个百分点而产出不降","action":"删除","change_log":"B237 整批作废：重审 R237b 不合格率 35%（超过 25%），按规定作废重做一次（重做批 B245）","source":"加密度"}
+{"kind":"连线","id":"E11839","content":"N3975 前提 N3976","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11840","content":"N3976 前提 N3977","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11841","content":"N3977 前提 N3978","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11842","content":"N3978 前提 N2084","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11843","content":"N2088 促进 N3975","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11844","content":"N266 促进 N3975","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11850","content":"N3983 前提 N3984","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11851","content":"N3984 前提 N3985","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11852","content":"N3985 前提 N3986","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11853","content":"N3986 前提 N001","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11854","content":"N026 促进 N3983","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11855","content":"N028 促进 N3983","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11856","content":"N3987 前提 N3988","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11857","content":"N3988 前提 N3989","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11858","content":"N3989 前提 N3990","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11859","content":"N3990 前提 N3991","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11860","content":"N3991 前提 N3992","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11861","content":"N3992 前提 N115","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11862","content":"N126 促进 N3988","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11863","content":"N127 促进 N3988","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11864","content":"N3993 前提 N3994","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11865","content":"N3994 前提 N3995","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11866","content":"N3995 前提 N3996","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11867","content":"N3996 前提 N116","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11868","content":"N206 促进 N3993","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11869","content":"N204 促进 N3993","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11870","content":"N3997 前提 N3998","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11871","content":"N3998 前提 N3999","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11872","content":"N3999 前提 N4000","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11873","content":"N4000 前提 N117","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11874","content":"N123 促进 N3997","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11875","content":"N133 促进 N3997","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11876","content":"N4001 前提 N4002","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11877","content":"N4002 前提 N4003","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11878","content":"N4003 前提 N4004","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11879","content":"N4004 促进 N007","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11880","content":"N015 促进 N4001","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E11881","content":"N020 促进 N4001","action":"删除","change_log":"B237 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12204","content":"N295 促进 N4210","action":"删除","change_log":"审阅 R239","source":"加密度"}
+{"kind":"连线","id":"E12345","content":"N266 促进 N4314","action":"删除","change_log":"审阅 R239","source":"加密度"}
+{"kind":"节点","id":"N4276","content":"首个主要经济体失业率比 2025 年高 3 个百分点","action":"删除","change_log":"审阅 R214b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4277","content":"首个主要经济体在失业高企时财政撑不住","action":"删除","change_log":"审阅 R214b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E12294","content":"N4276 前提 N4277","action":"删除","change_log":"审阅 R214b","source":"加密度"}
+{"kind":"连线","id":"E12296","content":"N4277 前提 N033","action":"删除","change_log":"审阅 R214b","source":"加密度"}
+{"kind":"连线","id":"E12293","content":"N015 促进 N4276","action":"删除","change_log":"审阅 R214b","source":"加密度"}
+{"kind":"连线","id":"E12295","content":"N219 促进 N4277","action":"删除","change_log":"审阅 R214b","source":"加密度"}
+{"kind":"节点","id":"N4306","content":"一次疫情事件的全球超额死亡超过一百万","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4307","content":"一次疫情事件的全球超额死亡超过两百万","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4308","content":"一次疫情事件的全球超额死亡超过五百万","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4309","content":"一次疫情事件的全球超额死亡达到八百万量级","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4310","content":"三个国家因同一次疫情同时陷入医疗危机半年以上","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4311","content":"五个国家因同一次疫情同时陷入医疗危机半年以上","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4312","content":"八个国家因同一次疫情同时陷入医疗危机半年以上","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4313","content":"十个国家因同一次疫情同时陷入医疗危机半年以上","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4314","content":"一项成瘾疗法试验的一年持续未复发率超过四成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4315","content":"一项成瘾疗法试验的一年持续未复发率超过六成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4316","content":"同一类成瘾有两项独立试验的一年持续未复发率超过六成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4317","content":"一年持续未复发率过六成的成瘾疗法首次获批","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4318","content":"两类成瘾各有两项独立试验的一年持续未复发率超过六成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4319","content":"首个二十国集团成员国过六成抑郁患者得到适当治疗","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4320","content":"首个二十国集团成员国抑郁、成瘾和痴呆治疗覆盖同时达标","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4321","content":"三个二十国集团成员国抑郁、成瘾和痴呆治疗覆盖同时达标","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4322","content":"六个二十国集团成员国抑郁、成瘾和痴呆治疗覆盖同时达标","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4323","content":"全球健康寿命占寿命的比例比 2025 年低 0.2 个百分点","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4324","content":"全球健康寿命占寿命的比例比 2025 年低 0.4 个百分点","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4325","content":"全球健康寿命占寿命的比例比 2025 年低 0.6 个百分点","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4326","content":"全球健康寿命占寿命的比例比 2025 年低 0.8 个百分点","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4327","content":"过半人口所在国家的老年带病年数比 2025 年多 0.2 年","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4328","content":"过半人口所在国家的老年带病年数比 2025 年多 0.4 年","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4329","content":"过半人口所在国家的老年带病年数比 2025 年多 0.6 年","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4330","content":"过半人口所在国家的老年带病年数比 2025 年多 0.8 年","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4331","content":"首个国家对指南推荐药物全部耐药的血流感染比例超过 5%","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4332","content":"首个国家对指南推荐药物全部耐药的血流感染比例超过一成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4333","content":"五分之一报告国家对指南推荐药物全部耐药的血流感染比例超过一成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4334","content":"三分之一报告国家对指南推荐药物全部耐药的血流感染比例超过一成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4335","content":"首个主要经济体的手术、化疗或分娩感染死亡指标比 2025 年高一成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4336","content":"首个主要经济体的手术、化疗或分娩感染死亡指标比 2025 年高三成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4337","content":"首个主要经济体有两项手术、化疗或分娩感染死亡指标比 2025 年高三成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4338","content":"两个主要经济体有两项手术、化疗或分娩感染死亡指标比 2025 年高三成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4339","content":"首个主要经济体电价比 2025 年下降两成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4340","content":"三个主要经济体电价比 2025 年下降两成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4341","content":"三个主要经济体电价比 2025 年下降四成","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4342","content":"三个主要经济体电价比 2025 年下降一半","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4343","content":"首个主要经济体大负荷一年内并网且一年无限电","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4344","content":"首个主要经济体大负荷一年内并网且连续三年无限电","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4345","content":"三个主要经济体大负荷一年内并网且连续三年无限电","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"节点","id":"N4346","content":"三个主要经济体大负荷一年内并网且连续五年无限电","action":"删除","change_log":"B240 整批作废：重审 R240b 不合格率 29%（超过 25%），按规定作废重做一次（重做批 B246）","source":"加密度"}
+{"kind":"连线","id":"E12335","content":"N306 促进 N4306","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12336","content":"N4306 前提 N4307","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12337","content":"N4307 前提 N4308","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12338","content":"N4308 前提 N4309","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12339","content":"N4309 前提 N304","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12340","content":"N308 促进 N4310","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12341","content":"N4310 前提 N4311","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12342","content":"N4311 前提 N4312","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12343","content":"N4312 前提 N4313","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12344","content":"N4313 前提 N305","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12346","content":"N4314 前提 N4315","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12347","content":"N4315 前提 N4316","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12348","content":"N4316 前提 N4317","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12349","content":"N4317 促进 N4318","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12350","content":"N4318 前提 N263","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12351","content":"N268 促进 N4319","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12352","content":"N4319 前提 N4320","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12353","content":"N4320 前提 N4321","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12354","content":"N4321 前提 N4322","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12355","content":"N4322 前提 N265","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12356","content":"N335 促进 N4323","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12357","content":"N4323 前提 N4324","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12358","content":"N4324 前提 N4325","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12359","content":"N4325 前提 N4326","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12360","content":"N4326 前提 N331","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12361","content":"N336 促进 N4327","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12362","content":"N4327 前提 N4328","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12363","content":"N4328 前提 N4329","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12364","content":"N4329 前提 N4330","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12365","content":"N4330 前提 N332","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12366","content":"N315 促进 N4331","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12367","content":"N4331 前提 N4332","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12368","content":"N4332 前提 N4333","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12369","content":"N4333 前提 N4334","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12370","content":"N4334 前提 N312","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12371","content":"N316 促进 N4335","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12372","content":"N4335 前提 N4336","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12373","content":"N4336 前提 N4337","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12374","content":"N4337 前提 N4338","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12375","content":"N4338 前提 N313","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12376","content":"N2145 促进 N4339","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12377","content":"N4339 前提 N4340","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12378","content":"N4340 前提 N4341","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12379","content":"N4341 前提 N4342","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12380","content":"N4342 前提 N2141","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12381","content":"N2151 促进 N4343","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12382","content":"N4343 前提 N4344","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12383","content":"N4344 前提 N4345","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12384","content":"N4345 前提 N4346","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12385","content":"N4346 前提 N2142","action":"删除","change_log":"B240 整批作废","source":"加密度"}
+{"kind":"节点","id":"N4626","content":"第三个主要经济体立法规定极端天气长时储能下限","action":"删除","change_log":"审阅 R257 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4408","content":"主要经济体以法律明确允许并规范非医疗选胚","action":"删除","change_log":"审阅 R257 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E12892","content":"N4675 促进 N2155","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"连线","id":"E12894","content":"N4676 促进 N2155","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"连线","id":"E12835","content":"N4633 抑制 N115","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"连线","id":"E12477","content":"N323 促进 N4408","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"连线","id":"E12478","content":"N4408 促进 N319","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"连线","id":"E12821","content":"N4626 促进 N2142","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"连线","id":"E12820","content":"N4625 促进 N4626","action":"删除","change_log":"审阅 R257","source":"加密度"}
+{"kind":"节点","id":"N4674","content":"第五个主要经济体数据中心用电占比超过两成","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4635","content":"限制粮食出口禁令的多边条约生效","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4676","content":"主要经济体出现百万人规模的反数据中心电价抗议","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4678","content":"最高司法机关维持把电网扩容成本计入居民电价","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4677","content":"主要经济体撤销数据中心用电上限","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4675","content":"主要经济体立法让算力设施优先于居民新增负荷用电","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4627","content":"第三个主要经济体立法规定大负荷一年内并网","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4633","content":"侵染同一品种群的病虫害使一种主粮全球减产一成","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4616","content":"首个延缓多病共存的药物在主要经济体获批","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4625","content":"极端天气迫使一个主要经济体计划限电","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4622","content":"主要经济体联合设立与销量脱钩的新抗菌药付费机制","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4621","content":"第三个主要经济体强制术前、化疗前和分娩前耐药菌筛查","action":"删除","change_log":"审阅 R258b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E12898","content":"N4678 促进 N2155","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12818","content":"N2141 促进 N4625","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12822","content":"N2151 促进 N4627","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12800","content":"N4616 抑制 N331","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12889","content":"N2158 促进 N4674","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12895","content":"N4675 促进 N4677","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12810","content":"N312 促进 N4621","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12893","content":"N4675 促进 N4676","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12890","content":"N4674 促进 N2155","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12799","content":"N334 促进 N4616","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12819","content":"N4625 抑制 N2142","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12891","content":"N195 促进 N4675","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12811","content":"N4621 抑制 N313","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12812","content":"N314 促进 N4622","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12839","content":"N4635 促进 N115","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12834","content":"N189 促进 N4633","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12838","content":"N4633 促进 N4635","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12813","content":"N4622 抑制 N312","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12896","content":"N4677 促进 N2155","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12897","content":"N4676 促进 N4678","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"连线","id":"E12823","content":"N4627 促进 N2142","action":"删除","change_log":"审阅 R258b","source":"加密度"}
+{"kind":"节点","id":"N4604","content":"一个二十国集团国家按权允许城市住宅用地建三层多户住宅","action":"删除","change_log":"审阅 R218b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E12778","content":"N4604 前提 N4605","action":"删除","change_log":"审阅 R218b","source":"加密度"}
+{"kind":"节点","id":"N4696","content":"拥核国家确认 AI 已用于核预警或核指挥控制的测试演习","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4697","content":"AI 投入核指挥控制的辅助保障环节","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4698","content":"WTO 正式案文重新列入公共储备永久解决方案","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4699","content":"WTO 部长级会议通过含国内支持工作计划的农业决定","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4700","content":"农业国内支持削减模式框架获通过","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4701","content":"数字和 AI 利润征税权多边公约文本开放签署","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4702","content":"二十个低收入或中低收入国家签署该类公约","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4703","content":"十五个低收入或中低收入国家批准该类公约","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4704","content":"关键矿产产地国限制出口后价格翻倍","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4705","content":"资源和算力相关收入占 GDP 比重上升","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4706","content":"首个靠资源和算力收入增长快过富国的南方国家","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4707","content":"第二个靠资源和算力收入增长快过富国的南方国家","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4708","content":"世卫组织宣布新的国际关注的突发公共卫生事件","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4709","content":"紧急事件期间首个主要生产国限制疫苗或关键药品出口","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4710","content":"紧急事件期间第二个主要生产国限制疫苗或关键药品出口","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4711","content":"穷国人均收入增速连续三年快于富国","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4712","content":"穷国人均收入增速连续六年快于富国","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4713","content":"穷国人均收入增速连续九年快于富国","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4714","content":"穷国人均收入增速连续十二年快于富国","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4715","content":"多边 AI 能力建设基金设立并首次拨款","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4716","content":"有约束力的 AI 收益国际转移安排开始转移","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4717","content":"AI 收益国际转移达到行业利润的千分之三","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4718","content":"AI 收益国际转移达到行业利润的千分之八","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4719","content":"本世纪首次载人进入环月轨道并返回","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4720","content":"激光推进光帆完成真空实验验证","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4721","content":"激光推进光帆首次在轨演示","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4722","content":"恒星际探测任务获批进入方案设计阶段","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4723","content":"恒星际探测任务的承诺经费达到总估算的七成","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4724","content":"主要经济体宗教团体成员比例首次跌破一半","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4725","content":"社团、宗教和社区组织参与率连续十四年下降","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4726","content":"社团、宗教和社区组织参与率连续十六年下降","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4727","content":"研究显示失业者多出的时间大半用于睡眠和看电视","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4728","content":"首个主要经济体不工作人群的志愿、社团和学习参与下降","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4729","content":"首个主要经济体的时间使用调查同时出现两种迹象","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4730","content":"第二个主要经济体的时间使用调查同时出现两种迹象","action":"删除","change_log":"B220 整批作废：重审 R220b 不合格率 31%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"连线","id":"E12935","content":"N4696 促进 N4697","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12936","content":"N4697 促进 N2132","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12937","content":"N2133 促进 N4696","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12938","content":"N195 促进 N4697","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12939","content":"N4698 促进 N159","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12940","content":"N4699 促进 N4700","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12941","content":"N4700 促进 N131","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12942","content":"N4701 前提 N4702","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12943","content":"N4702 促进 N4703","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12944","content":"N4703 前提 N3083","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12945","content":"N4704 促进 N4705","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12946","content":"N4705 促进 N4706","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12947","content":"N4706 前提 N4707","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12948","content":"N4707 促进 N049","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12949","content":"N347 促进 N4706","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12950","content":"N4708 促进 N4709","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12951","content":"N4709 前提 N4710","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12952","content":"N4710 前提 N309","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12953","content":"N217 促进 N4708","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12954","content":"N160 促进 N4709","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12955","content":"N4711 前提 N4712","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12956","content":"N4712 前提 N4713","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12957","content":"N4713 前提 N4714","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12958","content":"N4714 前提 N046","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12959","content":"N047 促进 N4711","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12960","content":"N049 促进 N4713","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12961","content":"N4715 促进 N4716","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12962","content":"N4716 前提 N4717","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12963","content":"N4717 前提 N4718","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12964","content":"N4718 前提 N048","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12965","content":"N374 促进 N4715","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12966","content":"N026 促进 N4716","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12967","content":"N3083 促进 N4717","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12968","content":"N4719 促进 N2213","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12969","content":"N2215 促进 N4719","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12970","content":"N4720 促进 N4721","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12971","content":"N4721 促进 N4722","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12972","content":"N4722 促进 N4723","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12973","content":"N4723 前提 N2237","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12974","content":"N2238 促进 N4720","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12975","content":"N2208 促进 N4721","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12976","content":"N4724 促进 N4725","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12977","content":"N4725 前提 N4726","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12978","content":"N4726 前提 N064","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12979","content":"N2109 促进 N4725","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12980","content":"N4727 促进 N4728","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12981","content":"N4728 前提 N4729","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12982","content":"N4729 前提 N4730","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12983","content":"N4730 前提 N040","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12984","content":"N064 促进 N4730","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12985","content":"N062 促进 N4730","action":"删除","change_log":"B220 整批作废","source":"加密度"}
+{"kind":"节点","id":"N4798","content":"跨系统级联故障波及一国一成人口","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4799","content":"跨系统级联故障波及一国两成人口","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4800","content":"跨系统级联故障波及一国三成人口","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4801","content":"跨系统级联故障波及一国四成人口","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4802","content":"主要经济体的就业率、职业构成和工时到 2039 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4803","content":"主要经济体的就业率、职业构成和工时到 2043 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4804","content":"主要经济体的就业率、职业构成和工时到 2047 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4805","content":"主要经济体的就业率、职业构成和工时到 2052 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4806","content":"主要经济体的生活保障到 2039 年仍以就业挂钩的社会保险和经审查的救助为主","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4807","content":"主要经济体的生活保障到 2043 年仍以就业挂钩的社会保险和经审查的救助为主","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4808","content":"主要经济体的生活保障到 2047 年仍以就业挂钩的社会保险和经审查的救助为主","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4809","content":"主要经济体的生活保障到 2052 年仍以就业挂钩的社会保险和经审查的救助为主","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4810","content":"主要经济体的看病方式到 2039 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4811","content":"主要经济体的看病方式到 2043 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4812","content":"主要经济体的看病方式到 2047 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4813","content":"主要经济体的看病方式到 2052 年仍与 2026 年相近","action":"删除","change_log":"B244 整批作废：重审 R244b 不合格率超过 25%，按规定作废；这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"连线","id":"E13090","content":"N2009 促进 N4798","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13091","content":"N4798 前提 N4799","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13092","content":"N4799 前提 N4800","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13093","content":"N4800 前提 N4801","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13094","content":"N4801 前提 N2121","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13095","content":"N340 促进 N4802","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13096","content":"N4802 促进 N4803","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13097","content":"N4803 促进 N4804","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13098","content":"N4804 促进 N4805","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13099","content":"N4805 前提 N337","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13100","content":"N034 促进 N4806","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13101","content":"N4806 前提 N4807","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13102","content":"N4807 前提 N4808","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13103","content":"N4808 促进 N4809","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13104","content":"N4809 促进 N338","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13105","content":"N343 促进 N4810","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13106","content":"N4810 前提 N4811","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13107","content":"N4811 前提 N4812","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13108","content":"N4812 前提 N4813","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"连线","id":"E13109","content":"N4813 前提 N339","action":"删除","change_log":"B244 整批作废","source":"加密度"}
+{"kind":"节点","id":"N4375","content":"因气候永久迁离的人口累计超过 1.6 亿","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4378","content":"地球生命力指数比 1970 年下降 82% 以上","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4379","content":"地球生命力指数比 1970 年下降 84% 以上","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4377","content":"地球生命力指数比 1970 年下降 80% 以上","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4373","content":"因气候永久迁离的人口累计超过 6000 万","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4374","content":"因气候永久迁离的人口累计超过 1 亿","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4372","content":"因气候永久迁离的人口累计超过 4000 万","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4376","content":"地球生命力指数比 1970 年下降 78% 以上","action":"删除","change_log":"审阅 R241b 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E12420","content":"N4375 前提 N2179","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12421","content":"N184 促进 N4372","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12418","content":"N4373 前提 N4374","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12423","content":"N4377 前提 N4378","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12424","content":"N4378 前提 N4379","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12425","content":"N4379 前提 N2180","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12417","content":"N4372 前提 N4373","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12419","content":"N4374 前提 N4375","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12422","content":"N4376 前提 N4377","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"连线","id":"E12426","content":"N184 促进 N4376","action":"删除","change_log":"审阅 R241b","source":"加密度"}
+{"kind":"节点","id":"N4419","content":"首项以仿制老药检验延缓衰老的随机对照试验开始入组","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4420","content":"首项仿制老药延缓衰老随机对照试验公布主要终点结果","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4421","content":"以延缓衰老为目的的基因或细胞疗法进入人体试验","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4422","content":"基因或细胞疗法开始以衰老相关终点为主要终点的随机对照试验","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4423","content":"专利期内的新药开始以延缓衰老为主要终点的随机对照试验","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4424","content":"首项专利期内新药延缓衰老随机对照试验公布主要终点结果","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4425","content":"监管机构把健康人认知增强产品的监管列为公开议题","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4426","content":"首份健康人认知增强产品审批指南征求意见稿发布","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4427","content":"三个低收入国家的社区卫生工作者网络覆盖过半农村人口并由本国预算支付","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4428","content":"六个低收入国家的社区卫生工作者网络覆盖过半农村人口并由本国预算支付","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4429","content":"两个主要经济体对新抗菌药实行与销量脱钩的固定年费采购","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4430","content":"三个主要经济体设立新抗菌药固定年费采购机制","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4431","content":"全球成人肥胖率达到 17%","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4432","content":"全球成人肥胖率达到 18%","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4433","content":"全球成人肥胖率达到 19%","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4434","content":"首个主要经济体接受按非疾病性状选胚的成年人多于反对者","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4435","content":"首个主要经济体过半成年人接受按非疾病性状选胚","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4436","content":"首个有效延寿干预在一个七国集团国家自付价高于人均可支配收入","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"节点","id":"N4437","content":"首个有效延寿干预在三个七国集团国家自付价高于人均可支配收入","action":"删除","change_log":"B216 整批作废：重审 R216b 不合格率 42%（超过 25%），这一版来不及重做，留到全量时重做","source":"加密度"}
+{"kind":"连线","id":"E12499","content":"N4419 前提 N4420","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12500","content":"N4420 促进 N138","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12501","content":"N3192 促进 N4419","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12502","content":"N3193 促进 N4420","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12503","content":"N4421 促进 N4422","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12504","content":"N4422 促进 N150","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12505","content":"N3076 促进 N4421","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12506","content":"N4423 前提 N4424","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12507","content":"N4424 促进 N151","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12508","content":"N3194 促进 N4423","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12509","content":"N4425 前提 N4426","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12510","content":"N4426 促进 N153","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12511","content":"N3093 促进 N4425","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12512","content":"N246 促进 N4426","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12513","content":"N258 促进 N4426","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12514","content":"N4427 前提 N4428","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12515","content":"N4428 前提 N3036","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12516","content":"N4429 促进 N4430","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12517","content":"N4430 前提 N3058","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12518","content":"N4431 前提 N4432","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12519","content":"N4432 前提 N4433","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12520","content":"N4433 前提 N130","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12521","content":"N4434 前提 N4435","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12522","content":"N4435 前提 N328","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12523","content":"N321 促进 N4434","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12524","content":"N329 促进 N4434","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12525","content":"N167 促进 N4435","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12526","content":"N3078 促进 N4435","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12527","content":"N4436 前提 N4437","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12528","content":"N4437 前提 N137","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12529","content":"N150 促进 N4436","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"连线","id":"E12530","content":"N151 促进 N4436","action":"删除","change_log":"B216 整批作废","source":"加密度"}
+{"kind":"节点","id":"N4970","content":"首次认定代理相互触发造成市场单日剧烈波动","action":"删除","change_log":"审阅 R308 不合格或删线后两头没线","source":"加密度"}
+{"kind":"节点","id":"N4971","content":"过半二十国集团成员对代理相互触发设熔断","action":"删除","change_log":"审阅 R308 不合格或删线后两头没线","source":"加密度"}
+{"kind":"连线","id":"E13350","content":"N4970 促进 N4971","action":"删除","change_log":"审阅 R308","source":"加密度"}
+{"kind":"连线","id":"E13349","content":"N4969 促进 N4971","action":"删除","change_log":"审阅 R308","source":"加密度"}
+{"kind":"连线","id":"E13292","content":"N4932 抑制 N2073","action":"删除","change_log":"审阅 R308","source":"加密度"}
+{"kind":"连线","id":"E13366","content":"N4975 促进 N2076","action":"删除","change_log":"审阅 R308","source":"加密度"}
+{"kind":"连线","id":"E13348","content":"N4967 促进 N4970","action":"删除","change_log":"审阅 R308","source":"加密度"}
+{"kind":"连线","id":"E13362","content":"N4971 抑制 N2121","action":"删除","change_log":"审阅 R308","source":"加密度"}
+{"kind":"节点","id":"N6571","content":"主要民主国家规定 AI 助手的选举信息须标注来源并限期更正","action":"合并","merged_into":"N3215","change_log":"整体审阅 F001：与 N3215 同为首个主要民主国家对 AI 选举回答设来源义务的规定，同前置同去向","source":"加密度"}
+{"kind":"节点","id":"N5456","content":"首个主要经济体的全国选举因 AI 操纵被宣布无效","action":"合并","merged_into":"N5228","change_log":"整体审阅 F001：与 N5228 同为全国选举因 AI 操纵被宣告无效，主要民主国家与主要经济体口径几乎重合","source":"加密度"}
+{"kind":"节点","id":"N5186","content":"首个主要经济体下令拆分主导 AI 助手的主体或强制开放默认入口","action":"合并","merged_into":"N3221","change_log":"整体审阅 F001：与 N3221 同为首个主要经济体对主导 AI 助手作出拆分或强制开放入口并已执行","source":"加密度"}
+{"kind":"连线","id":"E13753","content":"N2041 促进 N3221","action":"删除","change_log":"整体审阅 F001：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E13755","content":"N3221 促进 N012","action":"删除","change_log":"整体审阅 F001：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14292","content":"N2016 促进 N5228","action":"删除","change_log":"整体审阅 F001：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16623","content":"N2023 促进 N3215","action":"删除","change_log":"整体审阅 F001：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16624","content":"N3215 促进 N2016","action":"删除","change_log":"整体审阅 F001：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E236","content":"N031 促进 N111","action":"删除","change_log":"整体审阅 F002：N031（2036）晚于 N111（2032），后发生的事推动先发生的事（N111 注意已标年份颠倒）","source":"加密度"}
+{"kind":"连线","id":"E237","content":"N112 促进 N113","action":"删除","change_log":"整体审阅 F002：N112（2032）晚于 N113（2030），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E397","content":"N111 促进 N166","action":"删除","change_log":"整体审阅 F002：N111（2032）晚于 N166（2030），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E10483","content":"N378 促进 N3109","action":"删除","change_log":"整体审阅 F002：N378（2030）晚于 N3109（2028），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E1126","content":"N348 促进 N021","action":"删除","change_log":"整体审阅 F002：N348（2036）晚于 N021（2031），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N6229","content":"主要经济体发生以算法管理为主要诉求的全行业罢工","action":"合并","merged_into":"N5216","change_log":"整体审阅 F002：与 N5216 是同一件事：同年、同前置的以算法派工排班监控为诉求的全国或全行业罢工，只差人数取值","source":"加密度"}
+{"kind":"节点","id":"N5217","content":"首个主要经济体出现百万人反对 AI 替代岗位的罢工","action":"合并","merged_into":"N5196","change_log":"整体审阅 F002：与 N5196 是同一里程碑（首个主要经济体百万人反 AI 替代罢工），且 2038 晚于第三个的 N5210（2036），时序矛盾","source":"加密度"}
+{"kind":"连线","id":"E13821","content":"N5196 促进 N001","action":"删除","change_log":"整体审阅 F002：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15911","content":"N112 促进 N5216","action":"删除","change_log":"整体审阅 F002：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E11007","content":"N316 促进 N3446","action":"删除","change_log":"整体审阅 F003：后发生的事推动先发生的事：N316（2035）推动 N3446（2028）","source":"加密度"}
+{"kind":"连线","id":"E980","content":"N124 促进 N316","action":"删除","change_log":"整体审阅 F004：N124（2042）晚于 N316（2035），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E949","content":"N305 促进 N315","action":"删除","change_log":"整体审阅 F004：N305（2052）晚于 N315（2035），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E977","content":"N045 促进 N315","action":"删除","change_log":"整体审阅 F004：N045（2040）晚于 N315（2035），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E968","content":"N311 促进 N318","action":"删除","change_log":"整体审阅 F004：N311（2045）晚于 N318（2035），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E15819","content":"N335 促进 N6188","action":"删除","change_log":"整体审阅 F004：N6188 并入 N3047 后，此线变成 N335（2034）推动更早的 N3047（2032），且与 E10223 构成回环","source":"加密度"}
+{"kind":"节点","id":"N6188","content":"人口大国把 AI 影像判读写入救治中心认证标准","action":"合并","merged_into":"N3047","change_log":"整体审阅 F004：与 N3047 都是人口大国把 AI 影像判读写入卒中或胸痛中心认证标准，N3047 的“认证条件”已涵盖本节点的“必备条件”","source":"加密度"}
+{"kind":"节点","id":"N6628","content":"首个主要经济体医保取消老年认知筛查的免费常规项目","action":"合并","merged_into":"N6233","change_log":"整体审阅 F005：与 N6233 同为首个主要经济体取消老年认知筛查的免费常规项目，是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N6164","content":"主要经济体因假阳性或成本效益暂停血液多癌种筛查项目","action":"合并","merged_into":"N6384","change_log":"整体审阅 F005：与 N6384 同为首个主要经济体以假阳性或成本为由撤回公费多癌种血检，是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N5530","content":"首个主要经济体立法规定筛查阳性者 30 天内获得治疗","action":"合并","merged_into":"N4401","change_log":"整体审阅 F005：与 N4401 同为立法规定抑郁患者限期获得治疗且 AI 疗法可计入，是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N5618","content":"主要经济体撤销多癌种血检的公费常规筛查","action":"合并","merged_into":"N6384","change_log":"整体审阅 F005：同为首个主要经济体以过度诊断或假阳性为由撤销公费多癌种血检，与 N6384 是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N6615","content":"七国集团首国按风险模型报销获批的延缓衰老干预","action":"合并","merged_into":"N5523","change_log":"整体审阅 F005：与 N5523 同为首个七国集团国家按预测模型阈值报销延缓衰老干预，是同一里程碑","source":"加密度"}
+{"kind":"连线","id":"E14443","content":"N4401 促进 N265","action":"删除","change_log":"整体审阅 F005：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16222","content":"N6384 抑制 N088","action":"删除","change_log":"整体审阅 F005：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16721","content":"N5523 促进 N293","action":"删除","change_log":"整体审阅 F005：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16747","content":"N275 促进 N6233","action":"删除","change_log":"整体审阅 F005：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15180","content":"N084 促进 N5862","action":"删除","change_log":"整体审阅 F007：N5862 并入 N3481 后变成 N084（2035）推动 N3481（2032），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E314","content":"N079 促进 N135","action":"删除","change_log":"整体审阅 F007：N079（2038）晚于 N135（2035），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E353","content":"N079 促进 N151","action":"删除","change_log":"整体审阅 F007：N079（2038）晚于 N151（2035），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N5862","content":"首个常见实体瘤个体化疗法获主要监管机构批准","action":"合并","merged_into":"N3481","change_log":"整体审阅 F007：与 N3481 都是首个用于肺癌、乳腺癌、肠癌或前列腺癌的个体化疗法获批，同一件事只能发生一次","source":"加密度"}
+{"kind":"连线","id":"E975","content":"N200 抑制 N314","action":"删除","change_log":"整体审阅 F008：N200（2045）晚于 N314（2040），后发生的事作用于先发生的事，机制也弱","source":"加密度"}
+{"kind":"连线","id":"E813","content":"N292 促进 N298","action":"删除","change_log":"整体审阅 F008：N292（2043）晚于 N298（2040），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N5561","content":"延缓衰老干预因批量严重不良事件被暂停","action":"合并","merged_into":"N5451","change_log":"整体审阅 F008：与 N5451 是同一事件：证实有效的延缓衰老干预因严重不良事件被暂停，只多了草稿阈值","source":"加密度"}
+{"kind":"节点","id":"N4983","content":"首个主要经济体公共医保为已证实的延缓衰老干预付费","action":"合并","merged_into":"N296","change_log":"整体审阅 F008：与 N296 是同一里程碑：主要经济体公共医保为已证实的延缓衰老干预报销","source":"加密度"}
+{"kind":"连线","id":"E13378","content":"N292 促进 N296","action":"删除","change_log":"整体审阅 F008：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14519","content":"N292 促进 N5451","action":"删除","change_log":"整体审阅 F008：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14520","content":"N5451 抑制 N293","action":"删除","change_log":"整体审阅 F008：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E1284","content":"N412 促进 N413","action":"删除","change_log":"整体审阅 F009：N412（2035）推动 N413（2028），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E5444","content":"N062 促进 N412","action":"删除","change_log":"整体审阅 F009：N062（2038）推动 N412（2035），后发生推先发生，且与 E1283 构成反向回环","source":"加密度"}
+{"kind":"连线","id":"E5433","content":"N2184 促进 N2179","action":"删除","change_log":"整体审阅 F011：气候迁移安排不会使地区变得不宜居，机制对不上（因果方向应相反）","source":"加密度"}
+{"kind":"节点","id":"N5014","content":"AI 生成的底层系统代码缺陷造成大范围服务中断","action":"合并","merged_into":"N5105","change_log":"整体审阅 F012：与 N5105 是同一里程碑：首起被认定由 AI 生成代码缺陷造成的百万用户级事故，只是限定在底层代码","source":"加密度"}
+{"kind":"节点","id":"N5015","content":"首个主要经济体要求关键系统中 AI 生成的底层软件上线前经验证","action":"合并","merged_into":"N5106","change_log":"整体审阅 F012：与 N5106 是同一里程碑：首个主要经济体强制关键系统中 AI 生成代码上线前经审核或验证，只是限定在底层软件","source":"加密度"}
+{"kind":"连线","id":"E13607","content":"N5105 促进 N5106","action":"删除","change_log":"整体审阅 F012：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E928","content":"N075 促进 N284","action":"删除","change_log":"整体审阅 F013：后发生的 N075（2045）推动先发生的 N284（2038）","source":"加密度"}
+{"kind":"连线","id":"E10360","content":"N096 促进 N082","action":"删除","change_log":"整体审阅 F013：后发生的 N096（2034）推动先发生的 N082（2032），且与 E10051 构成环","source":"加密度"}
+{"kind":"节点","id":"N6827","content":"自主武器误击平民或友军事件经国际调查认定","action":"合并","merged_into":"N3024","change_log":"整体审阅 F013：与 N3024“自主武器致平民死亡被联合国调查认定”是同一里程碑，本节点只放宽了认定方，年份还更晚","source":"加密度"}
+{"kind":"连线","id":"E17201","content":"N2131 促进 N3024","action":"删除","change_log":"整体审阅 F013：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N7045","content":"国家载人登月目标被推迟三年以上或取消","action":"合并","merged_into":"N6820","change_log":"整体审阅 F014：与 N6820 同为官方推迟载人登月目标年份，只是草稿阈值不同","source":"加密度"}
+{"kind":"节点","id":"N7110","content":"联合国外空委通过承认各国可授权太空资源活动的原则","action":"合并","merged_into":"N6822","change_log":"整体审阅 F014：与 N6822 同为外空委通过太空资源活动原则","source":"加密度"}
+{"kind":"节点","id":"N6832","content":"航天员乘新一代登月系统登上月面并返回","action":"合并","merged_into":"N2213","change_log":"整体审阅 F014：与 N2213 本世纪首次载人登月是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N7044","content":"1972 年以来首次有航天员登上月面","action":"合并","merged_into":"N2213","change_log":"整体审阅 F014：与 N2213 本世纪首次载人登月是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N6833","content":"飞船靠在轨加注的推进剂飞往月球或更远","action":"合并","merged_into":"N3532","change_log":"整体审阅 F014：与 N3532 同为在近地轨道补加推进剂后飞离地球轨道","source":"加密度"}
+{"kind":"连线","id":"E17212","content":"N2214 促进 N2213","action":"删除","change_log":"整体审阅 F014：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17214","content":"N2224 促进 N3532","action":"删除","change_log":"整体审阅 F014：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17640","content":"N2215 促进 N2213","action":"删除","change_log":"整体审阅 F014：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17641","content":"N2215 促进 N6820","action":"删除","change_log":"整体审阅 F014：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17671","content":"N2213 促进 N2227","action":"删除","change_log":"整体审阅 F014：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17809","content":"N2218 促进 N6822","action":"删除","change_log":"整体审阅 F014：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E10077","content":"N258 促进 N3013","action":"删除","change_log":"整体审阅 F016：N258（2030）晚于 N3013（2028），且非医疗产业政策与医疗植入试验审批机制对不上","source":"加密度"}
+{"kind":"连线","id":"E718","content":"N232 促进 N261","action":"删除","change_log":"整体审阅 F016：N232（2035）晚于 N261（2031），后发生的事推动先发生的事，且与 E704 反向成环","source":"加密度"}
+{"kind":"连线","id":"E687","content":"N154 促进 N250","action":"删除","change_log":"整体审阅 F016：N154（2035）晚于 N250（2032），且与 E688 互为回环；规模化带来的风险已由 N3014→N250 表达","source":"加密度"}
+{"kind":"连线","id":"E695","content":"N243 促进 N248","action":"删除","change_log":"整体审阅 F016：N243（2034）晚于 N248（2032），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E709","content":"N248 促进 N245","action":"删除","change_log":"整体审阅 F016：N248（2032）晚于 N245（2030），后发生的事推动先发生的事；丑闻推动立法已由 E16101 表达","source":"加密度"}
+{"kind":"连线","id":"E16099","content":"N244 促进 N6328","action":"删除","change_log":"整体审阅 F016：N6328 并入 N3011 后变成 N244（2032）→N3011（2031）的回环","source":"加密度"}
+{"kind":"连线","id":"E16232","content":"N3011 促进 N6389","action":"删除","change_log":"整体审阅 F016：N6389 并入 N6867 后变成 N3011（2031）→N6867（2029）的回环","source":"加密度"}
+{"kind":"节点","id":"N6863","content":"监管机构叫停无需开颅植入式脑机接口的关键性试验","action":"合并","merged_into":"N6837","change_log":"整体审阅 F016：本节点是 N6837 的特例，同为监管机构因器械相关严重不良事件叫停植入式脑机接口试验，且触发节点都是 N3013","source":"加密度"}
+{"kind":"节点","id":"N7117","content":"主要经济体以全国性法律把神经数据列为敏感数据","action":"合并","merged_into":"N6835","change_log":"整体审阅 F016：与 N6835 查的是同一件事：主要经济体全国性法律把神经数据列为敏感数据并设专门同意要求","source":"加密度"}
+{"kind":"节点","id":"N7116","content":"头部厂商上市内置脑电电极的耳机","action":"合并","merged_into":"N3543","change_log":"整体审阅 F016：耳机是 N3543 所列头戴产品的一种，同为前五厂商首次上市内置脑电传感的头戴产品","source":"加密度"}
+{"kind":"节点","id":"N6328","content":"监管机构处罚宣称提升注意或记忆的神经反馈产品","action":"合并","merged_into":"N3011","change_log":"整体审阅 F016：与 N3011 同为监管机构以证据不足处罚脑信号或神经反馈设备的注意、记忆增强宣传","source":"加密度"}
+{"kind":"节点","id":"N6389","content":"首个主要经济体要求神经设备的增强宣称以对照试验为据","action":"合并","merged_into":"N6867","change_log":"整体审阅 F016：与 N6867 同为首个主要经济体以法规或指南要求脑信号设备的认知增强宣称须有对照试验证据","source":"加密度"}
+{"kind":"节点","id":"N6390","content":"首个公共医保报销植入式脑机接口","action":"合并","merged_into":"N3547","change_log":"整体审阅 F016：与 N3547 同为首个主要经济体的公共医保报销植入式脑机接口","source":"加密度"}
+{"kind":"连线","id":"E17282","content":"N3013 促进 N6837","action":"删除","change_log":"整体审阅 F016：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17822","content":"N253 促进 N3543","action":"删除","change_log":"整体审阅 F016：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17826","content":"N6835 促进 N248","action":"删除","change_log":"整体审阅 F016：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N6873","content":"健康人增强植入试验因受试者损害被叫停","action":"合并","merged_into":"N5897","change_log":"整体审阅 F017：与 N5897 查的是同一件事：健康人增强植入试验因器械相关严重不良事件被暂停","source":"加密度"}
+{"kind":"连线","id":"E17302","content":"N241 促进 N5897","action":"删除","change_log":"整体审阅 F017：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17303","content":"N5897 抑制 N239","action":"删除","change_log":"整体审阅 F017：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E5301","content":"N2076 促进 N2122","action":"删除","change_log":"整体审阅 F018：N2076（2050）晚于 N2122（2042）八年，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N5640","content":"主要经济体立法要求关键基础设施保留人工接管能力","action":"合并","merged_into":"N5543","change_log":"整体审阅 F018：与 N5543 同为首个主要经济体立法要求电网、清算等关键系统保留人工备用能力并每年演练","source":"加密度"}
+{"kind":"连线","id":"E14685","content":"N5543 抑制 N2076","action":"删除","change_log":"整体审阅 F018：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E652","content":"N221 促进 N256","action":"删除","change_log":"整体审阅 F019：N221（2045）推动 N256（2035），后发生的事推动先发生的事，且与 E642 互推方向相反","source":"加密度"}
+{"kind":"节点","id":"N6816","content":"神经数据同意规定下首次出现重罚或败诉判决","action":"合并","merged_into":"N6597","change_log":"整体审阅 F019：与 N6597 同为神经数据同意法下首次对厂商处罚或判决，仅罚额门槛不同，且门槛更高的反而排得更早","source":"加密度"}
+{"kind":"连线","id":"E17178","content":"N245 促进 N6597","action":"删除","change_log":"整体审阅 F019：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E1144","content":"N353 促进 N397","action":"删除","change_log":"整体审阅 F020：N353（2030）晚于 N397（2027，已起步），后发生的事推动先发生的事；N397 另有 N5232 作前置","source":"加密度"}
+{"kind":"节点","id":"N5373","content":"主要经济体要求关键系统演练依数据版本由人工恢复运转","action":"合并","merged_into":"N5272","change_log":"整体审阅 F020：与 N5272 同为三个主要经济体要求电网、金融清算等关键系统每年演练 AI 停用时的人工接管，只多了依数据版本、30 天的细节","source":"加密度"}
+{"kind":"连线","id":"E14110","content":"N5272 抑制 N2076","action":"删除","change_log":"整体审阅 F020：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E671","content":"N230 促进 N229","action":"删除","change_log":"整体审阅 F021：2040 年的保真度判定规程推动 2034 年的初步实现门槛，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N5394","content":"主要经济体要求经代理自动执行的关键操作保留人工接管通道","action":"合并","merged_into":"N4940","change_log":"整体审阅 F021：与 N4940 是同一件事：过半主要经济体要求金融清算、社保等关键系统中 AI 自动执行的操作保留人工接手并每年演练，年份也相同","source":"加密度"}
+{"kind":"节点","id":"N5401","content":"两个主要经济体四成成年人每月使用 AI 伴侣","action":"合并","merged_into":"N3376","change_log":"整体审阅 F021：与 N3376 同一指标、同一年份（四成成年人每月与 AI 伴侣交流），只差两个与三个经济体的草稿取值","source":"加密度"}
+{"kind":"连线","id":"E14153","content":"N4940 抑制 N2076","action":"删除","change_log":"整体审阅 F021：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14171","content":"N3376 促进 N412","action":"删除","change_log":"整体审阅 F021：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N7145","content":"AI 代理执行的网络攻击造成关键基础设施停运","action":"合并","merged_into":"N5073","change_log":"整体审阅 F022：与 N5073 同为首起 AI 代理网络攻击致关键设施停运，只差门槛口径","source":"加密度"}
+{"kind":"连线","id":"E17881","content":"N2009 促进 N5073","action":"删除","change_log":"整体审阅 F022：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14347","content":"N5480 促进 N5481","action":"删除","change_log":"整体审阅 F023：多领域能力评测与红队评测中智能体越界造成损失之间机制对不上","source":"加密度"}
+{"kind":"连线","id":"E14355","content":"N5488 促进 N5489","action":"删除","change_log":"整体审阅 F023：某模型被拒绝发布与连续发布 AI 对人类专家对比报告之间没有因果机制","source":"加密度"}
+{"kind":"连线","id":"E666","content":"N067 促进 N257","action":"删除","change_log":"整体审阅 F024：N067（2032）推动更早的 N257（2030），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E10308","content":"N076 促进 N078","action":"删除","change_log":"整体审阅 F024：N076（2036）推动更早的 N078（2034），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E5375","content":"N068 促进 N2158","action":"删除","change_log":"整体审阅 F024：N068（2045）推动 2032 年的 N2158，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E5349","content":"N069 促进 N2141","action":"删除","change_log":"整体审阅 F024：N069（2050）推动 2045 年的 N2141，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E5353","content":"N069 促进 N2146","action":"删除","change_log":"整体审阅 F024：N069（2050）推动 2040 年的 N2146，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N3065","content":"主要由 AI 完成的论文因不可复现被成批撤稿","action":"合并","merged_into":"N3019","change_log":"整体审阅 F024：与 N3019 同为 2029 年首次因 AI 研究不可复现而成批撤稿，十篇与百篇不是设计好的分档","source":"加密度"}
+{"kind":"节点","id":"N5355","content":"首次一年内撤回上千篇 AI 主导完成的论文","action":"合并","merged_into":"N4827","change_log":"整体审阅 F024：与 N4827 同为 N068 之后一年内撤回千篇以上 AI 主导论文","source":"加密度"}
+{"kind":"连线","id":"E14074","content":"N068 促进 N4827","action":"删除","change_log":"整体审阅 F024：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14075","content":"N4827 抑制 N069","action":"删除","change_log":"整体审阅 F024：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14378","content":"N5496 促进 N5497","action":"删除","change_log":"整体审阅 F025：公开平台成交份额与全球南方要求政府算力境内运行无因果，全球流动市场反而削弱境内化动机","source":"加密度"}
+{"kind":"连线","id":"E14380","content":"N5498 促进 N5499","action":"删除","change_log":"整体审阅 F025：核验承租人与数据中心可中断负荷参与电网调度机制完全对不上","source":"加密度"}
+{"kind":"连线","id":"E14381","content":"N5499 促进 N5500","action":"删除","change_log":"整体审阅 F025：电网需求响应不会降低前五大持有者的算力份额，机制对不上","source":"加密度"}
+{"kind":"连线","id":"E14384","content":"N5502 促进 N5503","action":"删除","change_log":"整体审阅 F025：算力登记覆盖率提高不会推动 AI 代理自主下单，机制对不上","source":"加密度"}
+{"kind":"连线","id":"E14411","content":"N5519 促进 N5520","action":"删除","change_log":"整体审阅 F025：租价长期下降靠硬件能效进步，与养老金持有算力资产无关","source":"加密度"}
+{"kind":"连线","id":"E1285","content":"N412 促进 N377","action":"删除","change_log":"整体审阅 F026：N412（2035）晚于已起步的 N377（2030），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E920","content":"N282 促进 N257","action":"删除","change_log":"整体审阅 F026：N282（2034）晚于 N257（2030），且设计抗原抗体的防御能力与新手获得制造能力机制对不上","source":"加密度"}
+{"kind":"节点","id":"N7168","content":"主要经济体撤销国家 AI 安全评估机构或削减其半数以上预算","action":"合并","merged_into":"N6879","change_log":"整体审阅 F026：与 N6879 查的是同一件事：主要经济体撤销或实质废除国家 AI 安全评估机构","source":"加密度"}
+{"kind":"节点","id":"N6882","content":"拥有最强一档开发方的国家退出 AI 安全评估机构国际网络","action":"合并","merged_into":"N6839","change_log":"整体审阅 F026：与 N6839 查的是同一件事：拥有最强一档开发方的国家退出 AI 安全评估机构国际网络","source":"加密度"}
+{"kind":"节点","id":"N7166","content":"首个主要经济体全国性立法明文否认 AI 法律人格","action":"合并","merged_into":"N3875","change_log":"整体审阅 F026：与 N3875 查的是同一件事：首个主要经济体在全国层面明文否认 AI 法律人格","source":"加密度"}
+{"kind":"连线","id":"E17320","content":"N2013 促进 N6839","action":"删除","change_log":"整体审阅 F026：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17936","content":"N417 促进 N6879","action":"删除","change_log":"整体审阅 F026：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17938","content":"N6879 抑制 N402","action":"删除","change_log":"整体审阅 F026：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E5288","content":"N2114 促进 N356","action":"删除","change_log":"整体审阅 F027：后发生的事推动先发生的事（N2114 2042 → N356 2032），且袭击常态化与“事故”机制对不上","source":"加密度"}
+{"kind":"节点","id":"N6061","content":"主要经济体立法要求高能力 AI 定期做见证下的停机演练","action":"合并","merged_into":"N3600","change_log":"整体审阅 F027：与 N3600 是同一件事：法律要求已部署的高能力模型定期做叫停回滚演练并报监管","source":"加密度"}
+{"kind":"节点","id":"N6178","content":"首个主要经济体立法强制前沿开发方达到规定的权重安全等级","action":"合并","merged_into":"N180","change_log":"整体审阅 F027：与 N180 是同一里程碑：首个主要经济体立法要求最强一档模型权重达到规定安保等级，N180 年份更早","source":"加密度"}
+{"kind":"节点","id":"N5223","content":"首个主要经济体出现以禁止前沿 AI 为诉求的全国性抗议","action":"合并","merged_into":"N367","change_log":"整体审阅 F027：与 N367 是同一里程碑：主要经济体出现以禁止前沿 AI 为诉求的全国性群众运动","source":"加密度"}
+{"kind":"连线","id":"E13833","content":"N356 促进 N367","action":"删除","change_log":"整体审阅 F027：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E13834","content":"N367 促进 N362","action":"删除","change_log":"整体审阅 F027：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15796","content":"N181 促进 N180","action":"删除","change_log":"整体审阅 F027：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15797","content":"N180 促进 N383","action":"删除","change_log":"整体审阅 F027：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E10134","content":"N195 促进 N3026","action":"删除","change_log":"整体审阅 F028：N195（2030）晚于 N3026（2028，区间至 2029），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N3907","content":"首批生产企业签约承诺大流行时向世卫组织预留产量","action":"合并","merged_into":"N3870","change_log":"整体审阅 F028：世卫组织病原体获取与惠益分享合同本身就含大流行时按比例提供实时产量的承诺，与 N3870 是同一批合同、同一门槛","source":"加密度"}
+{"kind":"连线","id":"E11709","content":"N3029 促进 N3870","action":"删除","change_log":"整体审阅 F028：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N6394","content":"首个主要经济体立法明文否认 AI 法律人格","action":"合并","merged_into":"N3875","change_log":"整体审阅 F029：与 N3875 是同一个里程碑：首个主要经济体以法律明文否认 AI 法律人格（检查脚本标出）","source":"加密度"}
+{"kind":"节点","id":"N6395","content":"首个主要经济体政府委托专家组评估 AI 感受能力","action":"合并","merged_into":"N3915","change_log":"整体审阅 F029：与 N3915 是同一件事：首个主要经济体政府委托专家组评估 AI 感受能力（检查脚本标出）","source":"加密度"}
+{"kind":"连线","id":"E17932","content":"N3875 促进 N406","action":"删除","change_log":"整体审阅 F029：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E395","content":"N033 促进 N165","action":"删除","change_log":"整体审阅 F030：N033（2040）晚于 N165（2033）七年，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N6679","content":"拥有最强一档开发方的国家退出联合国 AI 全球对话","action":"合并","merged_into":"N3027","change_log":"整体审阅 F030：与 N3027 同为拥有最强一档开发方的国家拒绝或退出联合国 AI 治理对话","source":"加密度"}
+{"kind":"节点","id":"N6994","content":"联合国大会决定启动前沿 AI 有约束力文书的政府间谈判","action":"合并","merged_into":"N6678","change_log":"整体审阅 F030：与 N6678 同为联大通过决议设立前沿 AI 有约束力文书的政府间谈判","source":"加密度"}
+{"kind":"连线","id":"E17558","content":"N374 促进 N6678","action":"删除","change_log":"整体审阅 F030：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E1226","content":"N366 促进 N354","action":"删除","change_log":"整体审阅 F031：2038 年的条约推动 2033 年的算力扩张放缓，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E6054","content":"N2031 抑制 N280","action":"删除","change_log":"整体审阅 F031：2042 年的数据跨阵营切断抑制 2035 年的样本共享机制，时序倒置七年","source":"加密度"}
+{"kind":"连线","id":"E1271","content":"N405 抑制 N406","action":"删除","change_log":"整体审阅 F031：2042 年的多数公众认知抑制 2035 年的否认人格立法，时序倒置七年","source":"加密度"}
+{"kind":"节点","id":"N6998","content":"两个主要经济体互认前沿模型的部署前评估结果","action":"合并","merged_into":"N6899","change_log":"整体审阅 F031：与 N6899 是同一里程碑：两个主要经济体互认前沿模型的评估结果","source":"加密度"}
+{"kind":"连线","id":"E17566","content":"N6899 促进 N2002","action":"删除","change_log":"整体审阅 F031：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N7059","content":"监管机构首次依法责令修改已部署的最强一档 AI 系统","action":"合并","merged_into":"N5649","change_log":"整体审阅 F032：与 N5649 查的是同一件事：首次依强制独立评估法律下令修改在运行的最强系统，且窄口径反而年份更早","source":"加密度"}
+{"kind":"节点","id":"N7109","content":"首次依国家级审查制度叫停或处罚未经审批的高风险病原体研究","action":"合并","merged_into":"N5820","change_log":"整体审阅 F032：与 N5820 查的是同一件事：首次依国家级审查制度对未经审批的高风险病原体研究执法","source":"加密度"}
+{"kind":"节点","id":"N5651","content":"主要经济体立法明文否认 AI 的权利主体资格","action":"合并","merged_into":"N5548","change_log":"整体审阅 F032：与 N5548（首个主要经济体立法明确 AI 不享有自身权利）是同一件事","source":"加密度"}
+{"kind":"节点","id":"N7048","content":"一个缔约方退出限制前沿 AI 开发的条约","action":"合并","merged_into":"N5822","change_log":"整体审阅 F032：与 N5822 是同一件事：缔约方退出限制前沿 AI 开发的条约，通知与生效只差程序","source":"加密度"}
+{"kind":"节点","id":"N6052","content":"三个主要经济体过半成年人认为部分 AI 有主观感受","action":"合并","merged_into":"N405","change_log":"整体审阅 F032：与 N405 是同一指标同一档位（三个主要经济体过半成年人认为部分 AI 有感受）；脚本标的 N3921 是两个经济体档位，不并","source":"加密度"}
+{"kind":"连线","id":"E14713","content":"N5548 抑制 N400","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14714","content":"N5548 抑制 N401","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15544","content":"N405 促进 N400","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17677","content":"N366 促进 N5822","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17699","content":"N382 促进 N5649","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17700","content":"N5649 促进 N383","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17807","content":"N310 促进 N5820","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17808","content":"N5820 抑制 N304","action":"删除","change_log":"整体审阅 F032：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E11272","content":"N2040 促进 N3619","action":"删除","change_log":"整体审阅 F033：N2040（2044）晚于改年后的 N3619（2041），后发生的事推动先发生的事；N2040 已直接连向 N2042","source":"加密度"}
+{"kind":"连线","id":"E11508","content":"N3779 抑制 N362","action":"删除","change_log":"整体审阅 F033：N3779（2051）发生在禁令立法 N362（2042）之后，后发生的事抑制先发生的事；其作用已由连向 N3780 体现","source":"加密度"}
+{"kind":"节点","id":"N7068","content":"一个主要经济体撤销负责 AI 道德地位的官方机构","action":"合并","merged_into":"N5550","change_log":"整体审阅 F033：与 N5550 查的是同一件事：首个主要经济体撤销 N409 所指机构或其职能","source":"加密度"}
+{"kind":"节点","id":"N5349","content":"首个主要经济体以法律或判决明确 AI 系统不享有自身权利","action":"合并","merged_into":"N5548","change_log":"整体审阅 F033：与 N5548 同为首个主要经济体以法律明确 AI 不享有自身权利，只是来路不同","source":"加密度"}
+{"kind":"节点","id":"N5163","content":"首个代表 AI 系统利益的独立常设机构设立","action":"合并","merged_into":"N3960","change_log":"整体审阅 F033：与 N3960 查的是同一件事：首个独立于开发方、就停用删改决定代 AI 陈述的机构设立","source":"加密度"}
+{"kind":"节点","id":"N7075","content":"缔约方首次依国内法处罚未申报的超门槛训练","action":"合并","merged_into":"N5183","change_log":"整体审阅 F033：与 N5183 查的是同一件事：缔约方首次依国内法处罚未申报的超门槛训练","source":"加密度"}
+{"kind":"连线","id":"E13707","content":"N3960 促进 N401","action":"删除","change_log":"整体审阅 F033：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14486","content":"N5548 抑制 N400","action":"删除","change_log":"整体审阅 F033：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17717","content":"N409 促进 N5550","action":"删除","change_log":"整体审阅 F033：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17718","content":"N5550 抑制 N400","action":"删除","change_log":"整体审阅 F033：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17731","content":"N2002 促进 N5183","action":"删除","change_log":"整体审阅 F033：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17732","content":"N5183 促进 N2003","action":"删除","change_log":"整体审阅 F033：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E11511","content":"N3780 促进 N362","action":"删除","change_log":"整体审阅 F034：N3780 以 N362 所述禁令已存在为前提，2053 的事件不能推动 2042 的 N362，方向颠倒","source":"加密度"}
+{"kind":"连线","id":"E11513","content":"N3781 促进 N362","action":"删除","change_log":"整体审阅 F034：第十个辖区禁令（2054）是 N362（2042）之后的更高档位，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E11323","content":"N3642 促进 N106","action":"删除","change_log":"整体审阅 F034：N3642（2054，前置 N2041 在 2046）不可能推动 2045 的 N106，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N7131","content":"监管机构因高风险 AI 不能由人中止处罚运营方","action":"合并","merged_into":"N6682","change_log":"整体审阅 F035：与 N6682 同为首次依高风险 AI 人工监督和中止条款执法（停用或处罚），实质是同一里程碑","source":"加密度"}
+{"kind":"连线","id":"E17853","content":"N372 促进 N6682","action":"删除","change_log":"整体审阅 F035：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E12081","content":"N4137 抑制 N2107","action":"删除","change_log":"整体审阅 F036：N4137（2049，标准限 2046 年后）晚于 N2107（2042），后发生的事抑制先发生的事","source":"加密度"}
+{"kind":"连线","id":"E12083","content":"N4138 促进 N2107","action":"删除","change_log":"整体审阅 F036：N4138（2052）晚于 N2107（2042），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E12085","content":"N4139 促进 N2107","action":"删除","change_log":"整体审阅 F036：N4139（2054）晚于 N2107（2042），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E12087","content":"N4140 促进 N2107","action":"删除","change_log":"整体审阅 F036：N4140（2051）晚于 N2107（2042），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E12089","content":"N4141 促进 N2107","action":"删除","change_log":"整体审阅 F036：N4141（2053）晚于 N2107（2042），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N7175","content":"全国选举结果因 AI 伪造音视频被宣告无效","action":"合并","merged_into":"N5083","change_log":"整体审阅 F036：与 N5083 是同一里程碑（一国全国选举因 AI 伪造内容被宣告无效、2027 年起），仅年份估计不同；脚本所提 N5201 亦属同一事，宜一并并入 N5083","source":"加密度"}
+{"kind":"连线","id":"E17952","content":"N2108 促进 N5083","action":"删除","change_log":"整体审阅 F036：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E11915","content":"N124 促进 N4025","action":"删除","change_log":"整体审阅 F037：N124（2042）晚于 N4025（2028）十余年，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E261","content":"N124 促进 N073","action":"删除","change_log":"整体审阅 F037：N124（2042）晚于 N073（2040），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E11935","content":"N091 促进 N4037","action":"删除","change_log":"整体审阅 F037：N091（2030）晚于 N4037（2029），且应是关节产能扩张带动降价，方向倒置","source":"加密度"}
+{"kind":"连线","id":"E11928","content":"N2034 促进 N4033","action":"删除","change_log":"整体审阅 F037：N2034（2030）晚于 N4033（2029），同一作用已由 E10427 指向 N3090","source":"加密度"}
+{"kind":"连线","id":"E5151","content":"N074 促进 N2062","action":"删除","change_log":"整体审阅 F037：N074（2048）晚于 N2062（2040），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E5455","content":"N074 促进 N2188","action":"删除","change_log":"整体审阅 F037：N074（2048）晚于 N2188（2045），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N6699","content":"家用通用机器人首次因致人伤亡被强制召回","action":"合并","merged_into":"N094","change_log":"整体审阅 F037：与 N094（一起家用机器人伤人事故引发召回或禁售，2032）是同一事件","source":"加密度"}
+{"kind":"节点","id":"N6352","content":"首个主要经济体公共长期护理保险支付家用通用机器人费用","action":"合并","merged_into":"N4029","change_log":"整体审阅 F037：与 N4029 同为首个主要经济体把家用通用机器人列入公共护理保险或养老补贴报销","source":"加密度"}
+{"kind":"节点","id":"N6700","content":"公共长期护理保险首次为通用机器人付费","action":"合并","merged_into":"N4029","change_log":"整体审阅 F037：与 N4029 同为首个主要经济体把通用机器人列入公共护理保险报销目录","source":"加密度"}
+{"kind":"节点","id":"N5826","content":"首个主要经济体对替代雇员的通用机器人开征专门税费","action":"合并","merged_into":"N5658","change_log":"整体审阅 F037：与 N5658 同为首个主要经济体对企业在用通用机器人开征专门税费（N6536、N6359 也是同一事件）","source":"加密度"}
+{"kind":"连线","id":"E16910","content":"N4029 促进 N014","action":"删除","change_log":"整体审阅 F037：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N5958","content":"过半主要经济体允许无安全员自动驾驶车辆在全部公共道路运营","action":"合并","merged_into":"N5696","change_log":"整体审阅 F038：与 N5696 同为过半主要经济体放开无安全员车辆在全国公共道路运营，检查脚本已标疑似重复","source":"加密度"}
+{"kind":"节点","id":"N6359","content":"首个主要经济体对企业部署的通用机器人开征专门税","action":"合并","merged_into":"N5591","change_log":"整体审阅 F039：与 N5591 同为首个主要经济体对企业在岗机器人开征专门税费，是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N6536","content":"首个主要经济体对企业在用的通用机器人开征专门税费","action":"合并","merged_into":"N5591","change_log":"整体审阅 F039：与 N5591 同为首个主要经济体对企业在岗机器人开征专门税费，是同一里程碑","source":"加密度"}
+{"kind":"连线","id":"E16545","content":"N5591 促进 N023","action":"删除","change_log":"整体审阅 F039：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16546","content":"N5591 抑制 N073","action":"删除","change_log":"整体审阅 F039：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N6687","content":"伪造音视频被官方认定影响一次全国选举","action":"合并","merged_into":"N5792","change_log":"整体审阅 F041：与 N5792 同为主要经济体官方认定伪造音视频影响全国选举并采取补救，口径更宽却排得更晚","source":"加密度"}
+{"kind":"连线","id":"E16884","content":"N5792 促进 N2106","action":"删除","change_log":"整体审阅 F041：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N5930","content":"多数成年人的主要 AI 助手可检索其多年个人记录","action":"合并","merged_into":"N5287","change_log":"整体审阅 F042：与 N5287 是同一里程碑（多数成年人的助手可检索多年个人记录）；合并后年份宜取 2041，否则到 N5931 的线会倒挂","source":"加密度"}
+{"kind":"连线","id":"E11790","content":"N3953 促进 N380","action":"删除","change_log":"整体审阅 F043：N3953 以 N380 级系统已在运行为前提，是 N380 的结果；2047 年的事推动 2042 年的门槛，方向写反","source":"加密度"}
+{"kind":"连线","id":"E11792","content":"N3954 促进 N380","action":"删除","change_log":"整体审阅 F043：N3954 的公投以 N380 级系统在运行为前提，2048 年的事推动 2042 年的门槛，方向写反","source":"加密度"}
+{"kind":"节点","id":"N6050","content":"首个主要经济体立法明定 AI 系统不享有自身权利","action":"合并","merged_into":"N5548","change_log":"整体审阅 F044：与 N5548 是同一里程碑：首个主要经济体立法明定 AI 不享有自身权利","source":"加密度"}
+{"kind":"节点","id":"N6054","content":"三个主要经济体过半成年人愿让 AI 代理自动执行日常决定","action":"合并","merged_into":"N6117","change_log":"整体审阅 F044：与 N6117 是同一里程碑：三个主要经济体过半成年人愿让 AI 代理自动执行日常决定","source":"加密度"}
+{"kind":"连线","id":"E15542","content":"N5548 抑制 N400","action":"删除","change_log":"整体审阅 F044：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15692","content":"N6117 促进 N2083","action":"删除","change_log":"整体审阅 F044：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E656","content":"N033 促进 N223","action":"删除","change_log":"整体审阅 F045：N033（2040）晚于 N223（2032），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N7216","content":"首个国家规定须逐条书面回应 AI 辅助公民协商结论","action":"合并","merged_into":"N3831","change_log":"整体审阅 F045：N3831 已要求就协商结论逐条书面回应，本节点只是其组成部分，实质是同一里程碑","source":"加密度"}
+{"kind":"连线","id":"E18037","content":"N3831 促进 N3831","action":"删除","change_log":"整体审阅 F045：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E15737","content":"N6153 促进 N3671","action":"删除","change_log":"整体审阅 F046：分子复合物结构预测模型开源与病原体基因组监测网络的设立、测序能力建设机制完全对不上","source":"加密度"}
+{"kind":"连线","id":"E10254","content":"N076 促进 N3055","action":"删除","change_log":"整体审阅 F047：N076（2036）晚于 N3055（2033），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E10093","content":"N076 促进 N080","action":"删除","change_log":"整体审阅 F047：N076（2036）晚于 N080（2035），时序颠倒","source":"加密度"}
+{"kind":"连线","id":"E12482","content":"N4410 促进 N319","action":"删除","change_log":"整体审阅 F048：N4410（2049）晚于 N319（2045），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N7009","content":"药品监管机构接受衰老时钟用于试验富集或终点","action":"合并","merged_into":"N6266","change_log":"整体审阅 F048：与 N6266 查的是同一件事：药品监管机构接受衰老时钟用于试验入组或终点","source":"加密度"}
+{"kind":"节点","id":"N6198","content":"全球南方国家政务云因外国断供中断一周以上","action":"合并","merged_into":"N4881","change_log":"整体审阅 F048：与 N4881 查的是同一件事：全球南方政务云因外国断供中断一周以上","source":"加密度"}
+{"kind":"连线","id":"E15841","content":"N057 促进 N4881","action":"删除","change_log":"整体审阅 F048：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17588","content":"N300 促进 N6266","action":"删除","change_log":"整体审阅 F048：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E1244","content":"N371 促进 N050","action":"删除","change_log":"整体审阅 F049：N371（2035）晚于 N050（2030），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N6280","content":"首个主要经济体要求超门槛分散训练登记参与节点并留存可审计记录","action":"合并","merged_into":"N6068","change_log":"整体审阅 F049：与 N6068 是同一里程碑：首个主要经济体要求超门槛的多地点训练登记全部参与节点","source":"加密度"}
+{"kind":"节点","id":"N6445","content":"最强一档闭源模型的完整权重首次被确认外泄","action":"合并","merged_into":"N181","change_log":"整体审阅 F051：与 N181 是同一里程碑：最强一档模型权重首次被未授权方获取，年份同为 2033","source":"加密度"}
+{"kind":"节点","id":"N7029","content":"芯片出口国立法要求出口 AI 芯片具备位置验证","action":"合并","merged_into":"N3399","change_log":"整体审阅 F051：与 N3399 同为首个出口国以法规把芯片位置验证列为出口条件，是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N6456","content":"首个多国协定以芯片位置和用量记录核查算力","action":"合并","merged_into":"N5894","change_log":"整体审阅 F051：与 N5894 是同一个以芯片位置和用量记录核查算力的多边协定生效里程碑，口径和年份相同","source":"加密度"}
+{"kind":"连线","id":"E16378","content":"N2011 促进 N5894","action":"删除","change_log":"整体审阅 F051：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16379","content":"N5894 促进 N2001","action":"删除","change_log":"整体审阅 F051：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N6470","content":"AI 集群网络进入 51.2 Tb/s 共封装光学交换平台交付期","action":"合并","merged_into":"N4503","change_log":"整体审阅 F052：与 N4503 是同一个 2026 年起点：51.2 Tb/s 共封装光学以太网交换平台已交付，依据也相同","source":"加密度"}
+{"kind":"节点","id":"N6583","content":"缺水地区立法要求新建数据中心冷却不耗新鲜水","action":"合并","merged_into":"N5761","change_log":"整体审阅 F053：与 N5761 同为缺水地区立法要求新建数据中心冷却不用新鲜水，是同一里程碑","source":"加密度"}
+{"kind":"节点","id":"N7036","content":"法院撤销加速审批的数据中心或配套电源许可","action":"合并","merged_into":"N6735","change_log":"整体审阅 F054：与 N6735 是同一事件：法院以环评不足撤销加速审批的数据中心或配套电源许可","source":"加密度"}
+{"kind":"连线","id":"E17632","content":"N2164 促进 N6735","action":"删除","change_log":"整体审阅 F054：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17659","content":"N6735 促进 N2157","action":"删除","change_log":"整体审阅 F054：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E5100","content":"N2039 促进 N027","action":"删除","change_log":"整体审阅 F055：N2039（2042）晚于 N027（2034）却促进它，且与 E5073 构成循环","source":"加密度"}
+{"kind":"连线","id":"E5376","content":"N075 促进 N2158","action":"删除","change_log":"整体审阅 F055：N075（2045）晚 13 年却促进 N2158（2032），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N6594","content":"主要经济体规定大型数据中心自行承担新增电网和电源成本","action":"合并","merged_into":"N6321","change_log":"整体审阅 F055：与 N6321 都是国家级电力监管规定大型数据中心单独承担电网扩容成本、不摊给居民，同一件事","source":"加密度"}
+{"kind":"连线","id":"E16674","content":"N6321 抑制 N2155","action":"删除","change_log":"整体审阅 F055：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E11532","content":"N3789 促进 N008","action":"删除","change_log":"整体审阅 F061：N3789（2053）推动 N008（2048），后发生的事推动先发生的事，材料已标年份颠倒","source":"加密度"}
+{"kind":"节点","id":"N7201","content":"首个新兴大国削减或暂停用 AI 收益的全民发放","action":"合并","merged_into":"N5557","change_log":"整体审阅 F061：与 N5557 同为 N044 后新兴大国暂停发放一年以上或削减三成，口径和出线都相同","source":"加密度"}
+{"kind":"连线","id":"E18006","content":"N044 促进 N5557","action":"删除","change_log":"整体审阅 F061：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18007","content":"N5557 抑制 N003","action":"删除","change_log":"整体审阅 F061：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18008","content":"N5557 抑制 N004","action":"删除","change_log":"整体审阅 F061：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E5483","content":"N2202 促进 N041","action":"删除","change_log":"整体审阅 F057：N2202（2052）比 N041（2035）晚十七年，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N6570","content":"主要经济体发生以反对 AI 替代岗位为主要诉求的全国性罢工","action":"合并","merged_into":"N6539","change_log":"整体审阅 F057：与 N6539 同为以反对 AI 替代岗位为主要诉求的全国性罢工，是同一个里程碑","source":"加密度"}
+{"kind":"连线","id":"E1105","content":"N114 抑制 N341","action":"删除","change_log":"整体审阅 F058：N114 门槛年 2040 晚于 N341（2032）8 年，后发生的事不能抑制先发生的事","source":"加密度"}
+{"kind":"连线","id":"E342","content":"N009 促进 N146","action":"删除","change_log":"整体审阅 F058：N009（2050）晚于 N146（2032）18 年，后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N5559","content":"首个主要经济体爆发反 AI 失业的全国性罢工或抗议","action":"合并","merged_into":"N5554","change_log":"整体审阅 F058：与 N5554 同为 N016 之后首个主要经济体反 AI 失业的全国性抗议，只换了规模口径","source":"加密度"}
+{"kind":"节点","id":"N5060","content":"二十国集团成员立法发放全民无条件基本收入","action":"合并","merged_into":"N5357","change_log":"整体审阅 F058：与 N5357 同为首个主要经济体立法发放全民无条件基本收入，只是前置不同","source":"加密度"}
+{"kind":"节点","id":"N5061","content":"主要经济体立法限制以 AI 替代现有岗位","action":"合并","merged_into":"N5358","change_log":"整体审阅 F058：与 N5358 同为首个主要经济体立法要求以 AI 替代岗位须审批或按岗缴费，只是前置不同","source":"加密度"}
+{"kind":"节点","id":"N6950","content":"多个主要经济体的平台劳动者同期罢工要求纳入社会保险","action":"合并","merged_into":"N3640","change_log":"整体审阅 F058：与 N3640 同为同年三个大国各逾 10 万平台从业者罢工，只多了社保诉求和天数","source":"加密度"}
+{"kind":"连线","id":"E14083","content":"N5358 促进 N337","action":"删除","change_log":"整体审阅 F058：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14514","content":"N016 促进 N5554","action":"删除","change_log":"整体审阅 F058：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14515","content":"N5554 抑制 N008","action":"删除","change_log":"整体审阅 F058：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E304","content":"N033 促进 N131","action":"删除","change_log":"整体审阅 F060：N033（2040）推动 N131（2033），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N7178","content":"首个主要经济体削减或终止已常设的危机现金","action":"合并","merged_into":"N6212","change_log":"整体审阅 F060：与 N6212 同为 N060 之后常设危机现金被削减或终止，只差草稿档位","source":"加密度"}
+{"kind":"节点","id":"N7230","content":"首个二十国集团成员给全民儿童或老人津贴恢复收入审查","action":"合并","merged_into":"N6367","change_log":"整体审阅 F060：与 N6367 同为 N061 之后对全民儿童或老人津贴重设收入审查","source":"加密度"}
+{"kind":"节点","id":"N7180","content":"首个已取消求职要求的二十国集团成员恢复该要求","action":"合并","merged_into":"N5883","change_log":"整体审阅 F060：与 N5883 同为 N3074 之后首个恢复失业救济求职要求的二十国集团成员","source":"加密度"}
+{"kind":"节点","id":"N6071","content":"多边协定把 AI 服务利润的部分征税权划给用户所在国","action":"合并","merged_into":"N3791","change_log":"整体审阅 F060：与 N3791 是同一件事：多边协定把 AI 企业利润的部分征税权划给用户所在国","source":"加密度"}
+{"kind":"节点","id":"N7183","content":"首个主要经济体恢复已取消的福利审查","action":"合并","merged_into":"N5830","change_log":"整体审阅 F060：与 N5830 同为 N025 之后首个恢复已取消福利审查的主要经济体","source":"加密度"}
+{"kind":"节点","id":"N7186","content":"首个高收入国家削减或暂停分享渠道的定期分红","action":"合并","merged_into":"N5739","change_log":"整体审阅 F060：与 N5739 同为 N001 之后首个削减或暂停自动化收益分红的高收入国家，只差草稿档位","source":"加密度"}
+{"kind":"节点","id":"N7193","content":"首个覆盖二十国集团过半成员的最富者最低税协定生效","action":"合并","merged_into":"N5743","change_log":"整体审阅 F060：与 N5743 同为 N042 之后超高净值个人最低税多边协定生效","source":"加密度"}
+{"kind":"连线","id":"E17958","content":"N060 促进 N6212","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17959","content":"N6212 抑制 N010","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17962","content":"N3074 促进 N5883","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17968","content":"N025 促进 N5830","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17969","content":"N5830 抑制 N010","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17975","content":"N001 促进 N5739","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17976","content":"N5739 抑制 N002","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17989","content":"N042 促进 N5743","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17990","content":"N5743 促进 N002","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18066","content":"N061 促进 N6367","action":"删除","change_log":"整体审阅 F060：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E10090","content":"N029 促进 N3017","action":"删除","change_log":"整体审阅 F062：后发生的 AI 大裁员潮（2031）推动先发生的过量死亡回升（2029）","source":"加密度"}
+{"kind":"连线","id":"E10368","content":"N258 促进 N3093","action":"删除","change_log":"整体审阅 F062：后发生的非医疗脑机接口产业政策（2030）推动先发生的增强产品召回（2028），机制也牵强","source":"加密度"}
+{"kind":"连线","id":"E18098","content":"N7246 促进 N3030","action":"删除","change_log":"整体审阅 F062：N7246 并入 N7093 后，此线与 E17769 形成 N7093 与 N3030 互推的环且时序倒置","source":"加密度"}
+{"kind":"节点","id":"N7246","content":"第三个主要经济体批准大流行防范协定","action":"合并","merged_into":"N7093","change_log":"整体审阅 F062：与 N7093 查的是同一件事：累计第三个主要经济体批准大流行防范协定","source":"加密度"}
+{"kind":"节点","id":"N7237","content":"首个主要经济体药品监管机构发布延缓衰老适应症审评指南","action":"合并","merged_into":"N6555","change_log":"整体审阅 F063：与 N6555 同为首个主要经济体药监发布延缓衰老适应症指南，草案与定稿未单独分档","source":"加密度"}
+{"kind":"节点","id":"N6783","content":"主要经济体药监机构发布以多种年龄相关疾病为终点的试验指南","action":"合并","merged_into":"N6555","change_log":"整体审阅 F063：与 N6555 是同一件事：药监发布以多种年龄相关疾病为终点的延缓衰老试验指南","source":"加密度"}
+{"kind":"节点","id":"N7249","content":"首个主要经济体医保收窄晚期实体瘤全外显子或全基因组测序报销","action":"合并","merged_into":"N6550","change_log":"整体审阅 F063：与 N6550 是同一件事：测序报销铺开后至少一个经济体收窄报销范围","source":"加密度"}
+{"kind":"连线","id":"E17097","content":"N6555 促进 N135","action":"删除","change_log":"整体审阅 F063：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18103","content":"N3041 促进 N6550","action":"删除","change_log":"整体审阅 F063：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N6072","content":"七国集团首个国家把获证实的延寿干预纳入公共医保常规报销","action":"合并","merged_into":"N4560","change_log":"整体审阅 F064：与 N4560 同为首个七国集团成员国公共医保报销延缓衰老干预、同年，10% 覆盖门槛之差不构成独立里程碑","source":"加密度"}
+{"kind":"节点","id":"N5836","content":"首个二十国集团成员把一成农业支持转向健康食物","action":"合并","merged_into":"N4649","change_log":"整体审阅 F064：检查脚本标出：与 N4649 同为首个二十国集团成员立法把一成农业支持转向健康食物，只多一个前置条件","source":"加密度"}
+{"kind":"连线","id":"E12794","content":"N4613 促进 N330","action":"删除","change_log":"整体审阅 F065：N4613（2047）推动 N330（2040），后发生推动先发生（注意已标年份颠倒），且一国立法到全球寿命机制太弱","source":"加密度"}
+{"kind":"节点","id":"N7271","content":"法院首次撤销公共医保不报销延寿干预的决定","action":"合并","merged_into":"N5747","change_log":"整体审阅 F065：与 N5747 同为七国集团法院认定医保拒报经证实的延寿干预违法并责令重评，前置后果相同","source":"加密度"}
+{"kind":"节点","id":"N7269","content":"主要经济体医保把个体化癌症疗法移出常规报销","action":"合并","merged_into":"N5746","change_log":"整体审阅 F065：与 N5746 同为医保收缩已纳入常规报销的个体化癌症疗法（移出或有条件支付≈设限），前置后果相同","source":"加密度"}
+{"kind":"节点","id":"N7278","content":"首个七国集团成员国收紧延缓衰老干预的报销资格","action":"合并","merged_into":"N5413","change_log":"整体审阅 F065：与 N5413 同为 N296 后首个七国集团国家收紧延缓衰老干预报销资格，前置后果相同","source":"加密度"}
+{"kind":"连线","id":"E18146","content":"N087 促进 N5746","action":"删除","change_log":"整体审阅 F065：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18148","content":"N5746 抑制 N071","action":"删除","change_log":"整体审阅 F065：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18151","content":"N136 促进 N5747","action":"删除","change_log":"整体审阅 F065：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18152","content":"N5747 促进 N293","action":"删除","change_log":"整体审阅 F065：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18165","content":"N296 促进 N5413","action":"删除","change_log":"整体审阅 F065：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18166","content":"N5413 抑制 N293","action":"删除","change_log":"整体审阅 F065：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N6370","content":"主要经济体立法禁止按认知等非疾病性状选择胚胎","action":"合并","merged_into":"N5756","change_log":"整体审阅 F066：与 N5756 是同一里程碑：主要经济体立法禁止按非疾病性状选胚，编号大的并入编号小的","source":"加密度"}
+{"kind":"连线","id":"E16193","content":"N5756 促进 N102","action":"删除","change_log":"整体审阅 F066：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E10112","content":"N184 促进 N3023","action":"删除","change_log":"整体审阅 F068：后发生的 N184（2032）推动先发生的 N3023（2028），且升温增加强厄尔尼诺频率的机制尚无定论","source":"加密度"}
+{"kind":"节点","id":"N7285","content":"第二个主要经济体对进口钢铁、水泥和化肥征收碳边境调节费","action":"合并","merged_into":"N7153","change_log":"整体审阅 F068：与 N7153 是同一里程碑：第二个主要经济体对钢铁、水泥、化肥开征碳边境调节费","source":"加密度"}
+{"kind":"连线","id":"E18179","content":"N3188 促进 N7153","action":"删除","change_log":"整体审阅 F068：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N7289","content":"首个主要经济体法院撤销推迟饮用水 PFAS 达标期限的规则","action":"合并","merged_into":"N7017","change_log":"整体审阅 F070：与 N7017 查的是同一件事：法院撤销饮用水 PFAS 达标期限的推迟","source":"加密度"}
+{"kind":"连线","id":"E18187","content":"N3199 促进 N7017","action":"删除","change_log":"整体审阅 F070：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18188","content":"N7017 促进 N158","action":"删除","change_log":"整体审阅 F070：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N7302","content":"首个主要经济体法院裁定中央以拨款附加分区条件越权","action":"合并","merged_into":"N6715","change_log":"整体审阅 F071：与 N6715 是同一件事：法院判决中央以拨款附加分区条件越权，仅法院层级表述不同","source":"加密度"}
+{"kind":"连线","id":"E18212","content":"N214 促进 N6715","action":"删除","change_log":"整体审阅 F071：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18213","content":"N6715 抑制 N123","action":"删除","change_log":"整体审阅 F071：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E256","content":"N119 促进 N129","action":"删除","change_log":"整体审阅 F072：N119（2038）推动早八年的 N129（2030），后发生推动先发生；后期禁售反扑已由 N6085、N5853 承接","source":"加密度"}
+{"kind":"连线","id":"E266","content":"N120 促进 N131","action":"删除","change_log":"整体审阅 F072：N120（2040）推动早七年的 N131（2033），后发生推动先发生；正向已有 E188，后续世贸行动由 N7323 承接","source":"加密度"}
+{"kind":"节点","id":"N7315","content":"已按权放开的国家或省州恢复独户专属分区","action":"合并","merged_into":"N6083","change_log":"整体审阅 F072：与 N6083 查的都是已放开国家撤销按权建房、使其退出 N123 门槛，是同一件事","source":"加密度"}
+{"kind":"连线","id":"E18260","content":"N123 促进 N6083","action":"删除","change_log":"整体审阅 F072：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N5762","content":"大国战争中首次以反卫星打击摧毁在轨卫星","action":"合并","merged_into":"N5224","change_log":"整体审阅 F074：与 N5224 是同一里程碑：战争中破坏性反卫星打击产生千件以上编目碎片，只差年份下限和冲突规模","source":"加密度"}
+{"kind":"连线","id":"E14961","content":"N5224 促进 N2242","action":"删除","change_log":"整体审阅 F074：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N7161","content":"美国国会立法授权对多数贸易伙伴加征普遍关税","action":"合并","merged_into":"N6971","change_log":"整体审阅 F075：与 N6971 是同一里程碑：国会立法使对多数贸易伙伴的普遍附加关税有法定依据","source":"加密度"}
+{"kind":"节点","id":"N7162","content":"美国以关税收入向多数成年人发放现金返还","action":"合并","merged_into":"N7015","change_log":"整体审阅 F075：与 N7015 是同一件事：以关税收入向多数成年人发放现金","source":"加密度"}
+{"kind":"节点","id":"N7344","content":"首个主要出资国停止向 AI 收益转移机制缴款","action":"合并","merged_into":"N5431","change_log":"整体审阅 F075：与 N5431 是同一事件：主要出资国退出或连续两年停缴 AI 收益转移机制款项","source":"加密度"}
+{"kind":"连线","id":"E17919","content":"N6971 促进 N160","action":"删除","change_log":"整体审阅 F075：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E17923","content":"N7015 促进 N3068","action":"删除","change_log":"整体审阅 F075：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18318","content":"N048 促进 N5431","action":"删除","change_log":"整体审阅 F075：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E18319","content":"N5431 抑制 N004","action":"删除","change_log":"整体审阅 F075：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E5529","content":"N069 促进 N2237","action":"删除","change_log":"整体审阅 F076：N069（2050）晚于 N2237（2045），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"连线","id":"E5552","content":"N2243 促进 N2121","action":"删除","change_log":"整体审阅 F076：N2243（2048）晚于 N2121（2040），后发生的事推动先发生的事","source":"加密度"}
+{"kind":"节点","id":"N5575","content":"月球基地发生致乘员死亡的事故","action":"合并","merged_into":"N5433","change_log":"整体审阅 F076：与 N5433 是同一件事：月球基地首次发生致乘员死亡的事故","source":"加密度"}
+{"kind":"连线","id":"E14550","content":"N2206 促进 N5433","action":"删除","change_log":"整体审阅 F076：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E14551","content":"N5433 抑制 N2222","action":"删除","change_log":"整体审阅 F076：合并后重复或自环","source":"加密度"}
+{"kind":"节点","id":"N3825","content":"单一国家经济规模某年占全球四成以上","action":"合并","merged_into":"N3622","change_log":"整体审阅 F078：与 N3622 都是一国 GDP 按市场汇率某年首次超过全球 40%，是同一个里程碑。","source":"加密度"}
+{"kind":"连线","id":"E11593","content":"N3622 前提 N2051","action":"删除","change_log":"整体审阅 F078：合并后重复或自环","source":"加密度"}
+{"kind":"连线","id":"E16192","content":"N5756 抑制 N323","action":"删除","change_log":"整体审阅收尾：同一阶梯内的跨接线年份颠倒（2042→2040），检查脚本判必须改","source":"加密度"}
+{"kind":"连线","id":"E16649","content":"N5761 抑制 N2156","action":"删除","change_log":"整体审阅收尾：同一阶梯内的跨接线年份颠倒（2043→2040），检查脚本判必须改","source":"加密度"}
+{"kind":"节点","id":"N4139","content":"首个主要经济体停办全国公共广播机构的新闻业务","action":"删除","change_log":"批次 B802 入库后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"节点","id":"N4140","content":"单年因 AI 造假撤回的学术论文超过一万篇","action":"删除","change_log":"批次 B802 入库后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E12084","content":"N2111 促进 N4139","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E12086","content":"N2105 促进 N4140","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E18363","content":"N4141 抑制 N4139","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"节点","id":"N4141","content":"首个主要经济体法院以深度伪造影响为由宣告全国选举无效","action":"删除","change_log":"批次 B802 入库后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E12088","content":"N2108 促进 N4141","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E14316","content":"N5466 促进 N4141","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E18362","content":"N4138 促进 N4141","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"节点","id":"N4138","content":"监管机构通报大量新闻来源凭证系伪造或冒用","action":"删除","change_log":"批次 B802 入库后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E12082","content":"N4137 促进 N4138","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"节点","id":"N4137","content":"三个主要经济体立法要求新闻音视频附可验证来源凭证","action":"删除","change_log":"批次 B802 入库后收尾：删线后没有出去的线","source":"加密度"}
+{"kind":"连线","id":"E12080","content":"N2105 促进 N4137","action":"删除","change_log":"批次 B802 入库后收尾：端点删除","source":"加密度"}
+{"kind":"连线","id":"E5400","content":"N156 促进 N2169","action":"删除","change_log":"数据补全第二轮：删除（暂存 TC0002）：N156（1 美分，2040）晚于 N2169（排放见顶，2033），1 美分这一档不可能促成七年前就要发生的见顶；反过来“排放见顶促进 1 美分”也只是共同原因（装机规模）造成的相关，不是机制。删掉后 N156 还有 12 条出线、N2169 还有 8 条进线，可达性不受影响。机制本身可由更早的台阶承载：N4574（3 美分，2028）或 N4575（2 美分，2033）→ N2169 促进，留待合并时决定是否补。","source":"数据补全"}

@@ -1,0 +1,434 @@
+/**
+ * 评论相关的几页：
+ * - 最近的评论（#/comments）：可按方向、终局、类型、状态筛选；带 edge 参数时是某条连线的评论区。
+ * - 评论篮（#/basket）：放进篮子的节点，2 个以上时对这一组写评论；带 ids 参数时看别人评论过的那一组。
+ * - 管理（#/admin）：管理员登录；处理列表（筛选、改状态、隐藏、看隐藏的、导出 xlsx）；全站暂停开关。
+ */
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { PageHead } from '../components/Common.tsx';
+import { BasketToggle, CommentItem, CommentSection, CommentsOff, ListSkeleton, TargetLink } from '../components/Comments.tsx';
+import { Icon } from '../components/Icon.tsx';
+import { NodeRow } from '../components/NodeRow.tsx';
+import { useToast } from '../components/Toast.tsx';
+import { Card, Empty, Seg } from '../components/ui.tsx';
+import { useComments } from '../comments/CommentsContext.tsx';
+import { DEMO_ADMIN } from '../comments/config.ts';
+import { downloadXlsx } from '../comments/export.ts';
+import { KIND_LABEL, rowTarget, rowTouchesEnding, rowTouchesGroup, targetHref, targetLabel } from '../comments/target.ts';
+import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, type CommentRow, type Target } from '../comments/types.ts';
+import { useData } from '../data/DataContext.tsx';
+import { directionInfo, skillTitle, type GraphModel } from '../lib/model.ts';
+import { href, replaceParams, useRoute } from '../router.ts';
+
+function dirName(m: GraphModel, id: string): string {
+  if (m.skillById.has(id)) return skillTitle(m, id);
+  const d = directionInfo(m, id);
+  return d.known ? d.title : id;
+}
+
+/** 评论列表里的一条：先写评论的是什么，回复写明是回复。 */
+function RowTarget({ row, parent }: { row: CommentRow; parent?: CommentRow }) {
+  const { model } = useData();
+  const t = rowTarget(row);
+  return (
+    <>
+      <span className="muted">{row.parentId ? '回复了' : '评论的是'}{KIND_LABEL[t.kind]}：</span>
+      <TargetLink label={targetLabel(model, t)} to={targetHref(t)} />
+      {parent && !parent.deleted ? <span className="cm-parent">「{parent.body.slice(0, 40)}{parent.body.length > 40 ? '…' : ''}」</span> : null}
+    </>
+  );
+}
+
+function useRows(limit: number): CommentRow[] | null {
+  const { api, rev } = useComments();
+  const [rows, setRows] = useState<CommentRow[] | null>(null);
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+    api.list({ limit }).then(
+      (r) => alive && setRows(r),
+      () => alive && setRows([]),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [api, rev, limit]);
+  return rows;
+}
+
+function Select({ label, value, onChange, options, all = '全部' }: { label: string; value: string; onChange(v: string): void; options: { value: string; label: string }[]; all?: string }) {
+  return (
+    <label className="cm-filter">
+      <span>{label}</span>
+      <select className="input input-sm" value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{all}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// ---------------------------------------------------------------- 最近的评论
+
+export function CommentsPage() {
+  const { params } = useRoute();
+  const edge = params.get('edge');
+  return edge ? <EdgeComments id={edge} /> : <RecentComments />;
+}
+
+function EdgeComments({ id }: { id: string }) {
+  const { model } = useData();
+  const k = model.bundle.edges.id.indexOf(id);
+  const target: Target = { kind: 'edge', ids: [id] };
+  const e = model.bundle.edges;
+  return (
+    <div className="page">
+      <PageHead crumbs={[['最近的评论', href('comments')], [id, undefined]]} icon="chat" title="评论这条连线" lead={k < 0 ? '数据里已经没有这条连线了，评论照常保留。' : targetLabel(model, target)}>
+        {k >= 0 ? (
+          <p className="cm-edge-ends">
+            从 <TargetLink label={model.bundle.nodes.name[e.from[k]!]!} to={`#/node/${model.bundle.nodes.id[e.from[k]!]}`} /> 到{' '}
+            <TargetLink label={model.bundle.nodes.name[e.to[k]!]!} to={`#/node/${model.bundle.nodes.id[e.to[k]!]}`} />
+          </p>
+        ) : null}
+      </PageHead>
+      <CommentSection target={target} title="这条线的评论" />
+    </div>
+  );
+}
+
+function RecentComments() {
+  const { model } = useData();
+  const { status } = useComments();
+  const { params } = useRoute();
+  const rows = useRows(300);
+  const f = { dir: params.get('dir') ?? '', ending: params.get('ending') ?? '', type: params.get('type') ?? '', status: params.get('status') ?? '' };
+  const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.id, r])), [rows]);
+  const dirs = useMemo(() => [...new Set((rows ?? []).flatMap((r) => r.targetDirections))].map((d) => ({ value: d, label: dirName(model, d) })).sort((a, b) => a.label.localeCompare(b.label, 'zh')), [rows, model]);
+  const shown = (rows ?? []).filter(
+    (r) =>
+      !r.deleted &&
+      (!f.dir || r.targetDirections.includes(f.dir)) &&
+      (!f.ending || rowTouchesEnding(model, r, f.ending)) &&
+      (!f.type || (r.type ?? (byId.get(r.parentId ?? '')?.type ?? '')) === f.type) &&
+      (!f.status || (r.parentId ? byId.get(r.parentId)?.status : r.status) === f.status),
+  );
+  return (
+    <div className="page">
+      <PageHead crumbs={[['概览', href('')], ['最近的评论', undefined]]} icon="chat" title="最近的评论" lead="所有人写的评论，最新的在前。点评论的对象去看原节点。" />
+      {status === 'off' ? (
+        <CommentsOff />
+      ) : (
+        <>
+          <div className="cm-filters card" role="group" aria-label="筛选">
+            <Select label="方向" value={f.dir} onChange={(v) => replaceParams({ dir: v || null })} options={dirs} />
+            <Select label="终局" value={f.ending} onChange={(v) => replaceParams({ ending: v || null })} options={model.bundle.endings.map((d) => ({ value: d.id, label: `${d.id} ${d.name}` }))} />
+            <Select label="类型" value={f.type} onChange={(v) => replaceParams({ type: v || null })} options={COMMENT_TYPES.map((t) => ({ value: t, label: t }))} />
+            <Select label="状态" value={f.status} onChange={(v) => replaceParams({ status: v || null })} options={COMMENT_STATUSES.map((t) => ({ value: t, label: t }))} />
+            <span className="cm-filter-n muted">
+              <span className="num">{shown.length}</span> 条
+            </span>
+          </div>
+          {rows === null ? (
+            <ListSkeleton />
+          ) : shown.length === 0 ? (
+            <Empty icon="chat" title={rows.length ? '没有符合条件的评论' : '还没有人写评论'}>
+              {rows.length ? '换个条件试试。' : '在节点页、预览面板或逐张看的卡片上点「写评论」。'}
+            </Empty>
+          ) : (
+            <ol className="plain cm-list cm-recent">
+              {shown.map((r) => (
+                <CommentItem key={r.id} row={r} showTarget={<RowTarget row={r} parent={r.parentId ? byId.get(r.parentId) : undefined} />} />
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 评论篮
+
+export function BasketPage() {
+  const { model } = useData();
+  const { status, basket, clearBasket, toggleBasket } = useComments();
+  const { params } = useRoute();
+  const toast = useToast();
+  const viewing = params.get('ids')?.split(',').filter(Boolean) ?? null;
+  const ids = viewing ?? basket;
+  const nodes = ids.map((id) => model.indexOf.get(id)).filter((i): i is number => i !== undefined);
+  const missing = ids.filter((id) => !model.indexOf.has(id));
+  const target: Target = { kind: 'group', ids };
+  return (
+    <div className="page">
+      <PageHead
+        crumbs={[['概览', href('')], [viewing ? '一组节点' : '评论篮', undefined]]}
+        icon="basket"
+        title={viewing ? `一组节点（${ids.length} 个）` : '评论篮'}
+        lead={viewing ? '别人对这一组节点写的评论。' : '把几个节点放进篮子，就能对这一组一起写评论：例如「这几个其实是一回事」「这几个之间少了一条线」。在节点页、预览面板、逐张看的卡片和清单里都能放。'}
+        actions={
+          viewing ? (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                clearBasket();
+                ids.forEach((id) => model.indexOf.has(id) && toggleBasket(id));
+                toast('这一组放进你的评论篮了。');
+              }}
+            >
+              <Icon name="basket" size={14} />
+              放进我的评论篮
+            </button>
+          ) : basket.length ? (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={clearBasket}>
+              清空
+            </button>
+          ) : null
+        }
+      />
+      {status === 'off' ? <CommentsOff /> : null}
+      {nodes.length ? (
+        <Card icon="basket" title={`篮子里的节点（${nodes.length}）`} flush>
+          <ul className="node-list" data-peek-list="">
+            {nodes.map((n) => (
+              <NodeRow key={n} node={n}>
+                {viewing ? null : <BasketToggle id={model.bundle.nodes.id[n]!} compact />}
+              </NodeRow>
+            ))}
+          </ul>
+          {missing.length ? <p className="card-note">另有 {missing.length} 个编号在数据里已经没有了：{missing.join('、')}。</p> : null}
+        </Card>
+      ) : (
+        <Empty icon="basket" title="评论篮是空的">
+          在节点页或预览面板上点「放进评论篮」。
+        </Empty>
+      )}
+      {status !== 'off' && ids.length >= 2 ? <CommentSection target={target} title="对这一组节点的评论" /> : status !== 'off' && ids.length === 1 ? <p className="muted">再放一个节点，就能对这一组写评论。</p> : null}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 管理
+
+export function AdminPage() {
+  const { status, session } = useComments();
+  if (status === 'off') {
+    return (
+      <div className="page">
+        <PageHead crumbs={[['概览', href('')], ['管理', undefined]]} icon="shield" title="管理" />
+        <CommentsOff />
+      </div>
+    );
+  }
+  return session?.isAdmin ? <AdminConsole /> : <AdminLogin />;
+}
+
+function AdminLogin() {
+  const { api } = useComments();
+  const toast = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!api) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.signInAdmin(email, password);
+      toast('已登录。');
+    } catch (err) {
+      setError(err instanceof CommentsError ? err.message : '没能登录，请稍后再试。');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="page page-narrow">
+      <PageHead crumbs={[['概览', href('')], ['管理员登录', undefined]]} icon="shield" title="管理员登录" lead="账号由项目负责人预先建好，不开放注册。" />
+      <form className="card admin-login" onSubmit={(e) => void submit(e)}>
+        <label className="cm-field">
+          <span>邮箱</span>
+          <input className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label className="cm-field">
+          <span>密码</span>
+          <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {error ? (
+          <p className="cm-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy ? '正在登录…' : '登录'}
+        </button>
+        {api?.demo ? (
+          <p className="card-note">
+            演示模式（数据只在这个标签页里）：邮箱 <span className="mono">{DEMO_ADMIN.email}</span>，密码 <span className="mono">{DEMO_ADMIN.password}</span>。
+          </p>
+        ) : null}
+      </form>
+    </div>
+  );
+}
+
+/** 管理员处理列表的筛选（不依赖 React，测试也用）。 */
+export interface AdminFilter {
+  dir: string;
+  group: string;
+  ending: string;
+  type: string;
+  status: string;
+  from: string;
+  to: string;
+  author: string;
+  hidden: 'all' | 'only' | 'none';
+}
+
+export const EMPTY_ADMIN_FILTER: AdminFilter = { dir: '', group: '', ending: '', type: '', status: '', from: '', to: '', author: '', hidden: 'all' };
+
+export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: AdminFilter): CommentRow[] {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const day = (iso: string) => {
+    const d = new Date(iso);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+  return rows.filter((r) => {
+    const top = r.parentId ? byId.get(r.parentId) : r;
+    if (f.dir && !r.targetDirections.includes(f.dir)) return false;
+    if (f.group && !rowTouchesGroup(m, r, f.group)) return false;
+    if (f.ending && !rowTouchesEnding(m, r, f.ending)) return false;
+    if (f.type && (top?.type ?? '') !== f.type) return false;
+    if (f.status && (top?.status ?? '') !== f.status) return false;
+    if (f.from && day(r.createdAt) < f.from) return false;
+    if (f.to && day(r.createdAt) > f.to) return false;
+    if (f.author && !r.authorDirections.includes(f.author)) return false;
+    if (f.hidden === 'only' && !r.hidden) return false;
+    if (f.hidden === 'none' && r.hidden) return false;
+    return true;
+  });
+}
+
+function AdminConsole() {
+  const { model } = useData();
+  const { api, session, settings, refresh } = useComments();
+  const toast = useToast();
+  const rows = useRows(5000);
+  const [f, setF] = useState<AdminFilter>(EMPTY_ADMIN_FILTER);
+  const set = (k: keyof AdminFilter) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  const shown = useMemo(() => filterAdminRows(model, rows ?? [], f), [model, rows, f]);
+  const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.id, r])), [rows]);
+  const dirs = useMemo(() => [...new Set((rows ?? []).flatMap((r) => r.targetDirections))].map((d) => ({ value: d, label: dirName(model, d) })).sort((a, b) => a.label.localeCompare(b.label, 'zh')), [rows, model]);
+  const authors = useMemo(() => [...new Set((rows ?? []).flatMap((r) => r.authorDirections))].map((d) => ({ value: d, label: dirName(model, d) })).sort((a, b) => a.label.localeCompare(b.label, 'zh')), [rows, model]);
+  const groups = useMemo(() => [...new Set(model.bundle.nodes.group.filter(Boolean))].sort().map((g) => ({ value: g, label: g })), [model]);
+  const pending = (rows ?? []).filter((r) => !r.parentId && r.status === '待处理' && !r.deleted).length;
+
+  const exportNow = async () => {
+    const d = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    try {
+      await downloadXlsx(model, shown, `评论导出-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.xlsx`);
+      toast(`导出了 ${shown.length} 条评论。`);
+    } catch {
+      toast('导出失败，请再试一次。', 'warn');
+    }
+  };
+  const togglePause = async () => {
+    try {
+      await api!.setPaused(!settings.paused);
+      refresh();
+      toast(settings.paused ? '评论已恢复。' : '评论已暂停：游客现在不能评论和表态。');
+    } catch (e) {
+      toast(e instanceof CommentsError ? e.message : '没能改开关。', 'warn');
+    }
+  };
+
+  return (
+    <div className="page page-admin">
+      <PageHead
+        crumbs={[['概览', href('')], ['管理', undefined]]}
+        icon="shield"
+        title="评论管理"
+        lead={`共 ${rows?.length ?? 0} 条（含回复和隐藏的），其中待处理的顶层评论 ${pending} 条。`}
+        actions={
+          <>
+            <span className="muted small">{session?.email}</span>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => void api!.signOut()}>
+              退出登录
+            </button>
+          </>
+        }
+      />
+      <div className="card admin-switch">
+        <label className="toggle-row">
+          <input type="checkbox" checked={settings.paused} onChange={() => void togglePause()} />
+          <span>
+            <strong>暂停所有评论</strong>
+            <span className="muted small">打开后游客不能评论和表态（管理员不受影响）。「只允许持邀请码的人评论」的开关在数据库里，现在{settings.inviteOnly ? '开着' : '关着'}。</span>
+          </span>
+        </label>
+      </div>
+      <div className="cm-filters card" role="group" aria-label="筛选">
+        <Select label="对象方向" value={f.dir} onChange={set('dir')} options={dirs} />
+        <Select label="组" value={f.group} onChange={set('group')} options={groups} />
+        <Select label="终局" value={f.ending} onChange={set('ending')} options={model.bundle.endings.map((d) => ({ value: d.id, label: `${d.id} ${d.name}` }))} />
+        <Select label="类型" value={f.type} onChange={set('type')} options={COMMENT_TYPES.map((t) => ({ value: t, label: t }))} />
+        <Select label="状态" value={f.status} onChange={set('status')} options={COMMENT_STATUSES.map((t) => ({ value: t, label: t }))} />
+        <Select label="评论者方向" value={f.author} onChange={set('author')} options={authors} />
+        <label className="cm-filter">
+          <span>从</span>
+          <input className="input input-sm" type="date" value={f.from} onChange={(e) => set('from')(e.target.value)} />
+        </label>
+        <label className="cm-filter">
+          <span>到</span>
+          <input className="input input-sm" type="date" value={f.to} onChange={(e) => set('to')(e.target.value)} />
+        </label>
+        <span className="cm-filter">
+          <span>隐藏的</span>
+          <Seg
+            size="sm"
+            label="隐藏的评论"
+            value={f.hidden}
+            onChange={(v) => setF((x) => ({ ...x, hidden: v }))}
+            options={[
+              { value: 'all', label: '都看' },
+              { value: 'only', label: '只看隐藏' },
+              { value: 'none', label: '不看' },
+            ]}
+          />
+        </span>
+      </div>
+      <div className="admin-bar">
+        <span>
+          筛出 <span className="num">{shown.length}</span> 条
+        </span>
+        <button type="button" className="btn btn-sm" onClick={() => setF(EMPTY_ADMIN_FILTER)}>
+          清除条件
+        </button>
+        <button type="button" className="btn btn-sm btn-primary" disabled={!shown.length} onClick={() => void exportNow()}>
+          <Icon name="download" size={14} />
+          导出 xlsx
+        </button>
+      </div>
+      {rows === null ? (
+        <ListSkeleton lines={4} />
+      ) : shown.length === 0 ? (
+        <Empty icon="chat" title="没有符合条件的评论" />
+      ) : (
+        <ol className="plain cm-list cm-recent">
+          {shown.map((r) => (
+            <CommentItem key={r.id} row={r} showTarget={<RowTarget row={r} parent={r.parentId ? byId.get(r.parentId) : undefined} />} />
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

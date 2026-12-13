@@ -1,0 +1,55 @@
+{"id":"A1","name":"受控超级智能","family":"A","nodes":["N380","N381","N383"]}
+{"id":"A2","name":"工具型 AI 平台期","family":"A","nodes":["N012","N348","N349","N350"]}
+{"id":"A3","name":"人机融合","family":"A","nodes":["N238","N239","N240"]}
+{"id":"A4","name":"数字心智","family":"A","nodes":["N229","N7660"]}
+{"id":"A5","name":"AI 成为权利主体","family":"A","nodes":["N400","N401","N402","N403"]}
+{"id":"A6","name":"AI 禁令世界","family":"A","nodes":["N362","N363","N364","N365"]}
+{"id":"B1","name":"机器掌权","family":"B","nodes":["N2093","N2094"]}
+{"id":"B2","name":"渐进失能","family":"B","nodes":["N2073","N2074","N2075","N2076"]}
+{"id":"B3","name":"AI 狂野西部","family":"B","nodes":["N2113","N2114","N2115","N2116"]}
+{"id":"B4","name":"AI 战争","family":"B","nodes":["N2128","N2129","N2130"]}
+{"id":"B6","name":"人类灭绝","family":"B","nodes":["N2103","N2104"]}
+{"id":"B7","name":"空洞文明","family":"B","nodes":["N2097","N2098","N2099"]}
+{"id":"C1","name":"AI 寡头","family":"C","nodes":["N2039","N2040","N2041","N2042"]}
+{"id":"C2","name":"数字极权","family":"C","nodes":["N2062","N2063","N2064","N2065"]}
+{"id":"C3","name":"算力割据","family":"C","nodes":["N2029","N2030","N2031","N2032"]}
+{"id":"C4","name":"全球 AI 治理","family":"C","nodes":["N2001","N2002","N2003","N2004"]}
+{"id":"C5","name":"AI 代治","family":"C","nodes":["N2090","N2091"]}
+{"id":"C6","name":"企业封建","family":"C","nodes":["N106","N107","N108","N109"]}
+{"id":"C7","name":"AI 单极霸权","family":"C","nodes":["N2049","N2050","N2051"]}
+{"id":"C8","name":"AI 增强民主","family":"C","nodes":["N012","N2015","N2016","N2017","N2018"]}
+{"id":"C9","name":"善意囚笼","family":"C","nodes":["N010","N2083","N2084","N2085"]}
+{"id":"C10","name":"监督权集中在少数人手里","family":"C","nodes":["N2055","N2056","N2057"]}
+{"id":"D1","name":"共同繁荣","family":"D","nodes":["N001","N002","N003","N004"]}
+{"id":"D2","name":"后稀缺","family":"D","nodes":["N115","N116","N117"]}
+{"id":"D3","name":"大失业","family":"D","nodes":["N007","N008","N009","N012"]}
+{"id":"D4","name":"阶层固化","family":"D","nodes":["N101","N102","N103","N104","N105"]}
+{"id":"D5","name":"虚拟避世","family":"D","nodes":["N2195","N2196"]}
+{"id":"D6","name":"人机情感社会","family":"D","nodes":["N412","N2187","N2188"]}
+{"id":"D7","name":"后工作社会","family":"D","nodes":["N007","N010","N011","N012"]}
+{"id":"D8","name":"双速世界","family":"D","nodes":["N001","N002","N005","N006","N012"]}
+{"id":"E1","name":"精准治疗时代","family":"E","nodes":["N070","N071","N072"]}
+{"id":"E2","name":"健康长寿","family":"E","nodes":["N292","N293","N294"]}
+{"id":"E3","name":"人类增强","family":"E","nodes":["N319","N320"]}
+{"id":"E4","name":"传染病终结","family":"E","nodes":["N276","N277","N278"]}
+{"id":"E5","name":"全球大流行","family":"E","nodes":["N255","N304","N305"]}
+{"id":"E6","name":"心灵健康革命","family":"E","nodes":["N262","N263","N264","N265"]}
+{"id":"E7","name":"活得更久但病得更久","family":"E","nodes":["N330","N331","N332"]}
+{"id":"E8","name":"耐药性感染失控","family":"E","nodes":["N311","N312","N313"]}
+{"id":"F1","name":"能源富足","family":"F","nodes":["N2141","N2142","N2143","N2144"]}
+{"id":"F2","name":"气候修复","family":"F","nodes":["N2166","N2167","N2168"]}
+{"id":"F3","name":"机器人普及","family":"F","nodes":["N073","N074","N075"]}
+{"id":"F4","name":"生态废土","family":"F","nodes":["N2178","N2179","N2180"]}
+{"id":"F5","name":"算力吞噬","family":"F","nodes":["N2155","N2156","N2157","N7673"]}
+{"id":"G1","name":"地外资源经济","family":"G","nodes":["N2206","N2207"]}
+{"id":"G2","name":"火星前哨","family":"G","nodes":["N2221","N2222"]}
+{"id":"G3","name":"轨道工业","family":"G","nodes":["N2229","N2230"]}
+{"id":"G5","name":"星际启程","family":"G","nodes":["N2235","N2236"]}
+{"id":"G6","name":"轨道封锁","family":"G","nodes":["N2242","N2243"]}
+{"id":"H1","name":"文明级仿真","family":"H","nodes":["N221","N222"]}
+{"id":"H2","name":"科学爆发","family":"H","nodes":["N067","N068","N069"]}
+{"id":"H3","name":"信息生态崩溃","family":"H","nodes":["N2105","N2106","N2107"]}
+{"id":"H4","name":"个体潜能解放","family":"H","nodes":["N2200","N2201","N2202"]}
+{"id":"I1","name":"战后废土","family":"I","nodes":["N2136","N2137","N2138"]}
+{"id":"I3","name":"基础设施级联崩溃","family":"I","nodes":["N2121","N2122","N2123"]}
+{"id":"I4","name":"漫长的平庸","family":"I","nodes":["N012","N337","N338","N339","N349"]}

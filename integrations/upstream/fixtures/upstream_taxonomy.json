@@ -1,0 +1,13 @@
+{
+  "description": "导入脚本测试用的上游分类样例，结构仿照上游年表数据（sources/timeline/poc_taxonomy.json 与 upstream_disciplines_skills.json）",
+  "directions": [
+    {"id": "A01", "title_zh": "AI搜索与研究助手", "sector": "SECTORA"},
+    {"id": "C10", "title_zh": "供配电与储能设施", "sector": "SECTORA"}
+  ],
+  "disciplines": [
+    {"id": "DISC01", "title": "数学"}
+  ],
+  "skills": [
+    {"id": "K01", "title": "应用数学", "discipline": "DISC01"}
+  ]
+}

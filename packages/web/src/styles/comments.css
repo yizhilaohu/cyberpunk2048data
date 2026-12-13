@@ -1,0 +1,820 @@
+/*
+ * 评论：评论区、一条评论、写评论的框、表态、小标记、评论篮、管理页。只用 tokens.css 里的变量，浅色一套。
+ */
+
+/* ---------- 评论没开 ---------- */
+
+.cm-off {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.cm-off.is-compact {
+  padding: 6px 10px;
+  font-size: var(--fs-12);
+}
+
+/* ---------- 小标记 ---------- */
+
+.cm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.cm-badge-n {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+
+.cm-badge-agree {
+  color: var(--good-ink);
+}
+
+.cm-badge-doubt {
+  color: var(--warn-ink);
+}
+
+/* ---------- 表态 ---------- */
+
+.cm-react {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.cm-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.cm-react-btn:hover:not(:disabled) {
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+
+.cm-react-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cm-react-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.cm-react-btn.is-agree[aria-pressed='true'] {
+  border-color: var(--good);
+  background: var(--good-wash);
+  color: var(--good-ink);
+}
+
+.cm-react-btn.is-doubt[aria-pressed='true'] {
+  border-color: var(--warn);
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+}
+
+/* ---------- 评论区 ---------- */
+
+.cm-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.cm-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+}
+
+.cm-title .icon {
+  color: var(--accent);
+}
+
+.cm-title-n {
+  color: var(--ink-2);
+  font-weight: var(--fw-regular);
+}
+
+.cm-write {
+  margin-left: auto;
+}
+
+.cm-section.is-compact {
+  border: none;
+  box-shadow: none;
+  padding: var(--sp-2) 0 0;
+  background: transparent;
+}
+
+/* 卡片和预览面板里，上面那个「评论」按钮已经写了数，展开后的评论区就不再重复标题（读屏照样读得到） */
+.cm-section.is-compact .cm-section-head .cm-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.cm-section.is-compact .cm-write {
+  margin-left: 0;
+}
+
+.cm-section.is-compact .cm-react {
+  display: none;
+}
+
+.cm-empty {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.cm-skeleton {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.cm-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.cm-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.cm-solved {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- 一条评论 ---------- */
+
+.cm-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  animation: cm-in var(--dur-3) var(--ease);
+}
+
+@keyframes cm-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.cm-item.is-hidden {
+  border-style: dashed;
+  background: var(--surface-2);
+}
+
+.cm-item.is-reply {
+  padding: 8px 10px;
+  border: none;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.cm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.cm-type-chip {
+  font-size: var(--fs-11);
+}
+
+.cm-status {
+  font-size: var(--fs-11);
+  background: var(--neutral-wash);
+  color: var(--ink-2);
+}
+
+.cm-status.is-1 {
+  background: var(--good-wash);
+  color: var(--good-ink);
+}
+
+.cm-status.is-2 {
+  background: var(--serious-wash);
+  color: var(--serious-ink);
+}
+
+.cm-status.is-3 {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.cm-name {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+
+.cm-you {
+  margin-left: -6px;
+  color: var(--ink-2);
+}
+
+.cm-dirs {
+  max-width: 16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-dirs::before {
+  content: '·';
+  margin-right: 6px;
+}
+
+.cm-edited,
+.cm-version {
+  color: var(--ink-3);
+}
+
+.cm-hidden-tag {
+  color: var(--serious-ink);
+  font-weight: var(--fw-medium);
+}
+
+.cm-target {
+  margin-top: 4px;
+  font-size: var(--fs-12);
+}
+
+.cm-parent {
+  color: var(--ink-2);
+  margin-left: 4px;
+}
+
+.cm-body {
+  margin: 6px 0 0;
+  font-size: var(--fs-13);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cm-body.is-deleted {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.cm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 6px;
+}
+
+.cm-actions .linkish {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.linkish.is-danger {
+  color: var(--crit-ink);
+}
+
+.cm-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-12);
+  color: var(--crit-ink);
+}
+
+.cm-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.cm-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-left: var(--sp-3);
+}
+
+.input-sm {
+  height: 30px;
+  padding: 0 8px;
+  font-size: var(--fs-12);
+}
+
+select.input-sm {
+  padding-right: 4px;
+}
+
+/* ---------- 写评论 ---------- */
+
+.cm-composer,
+.cm-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
+
+.cm-composer.is-reply,
+.cm-edit {
+  margin: 8px 0 0;
+  padding: var(--sp-2);
+  box-shadow: none;
+  border-color: var(--line-2);
+}
+
+.cm-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cm-type {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+.cm-type:hover {
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+
+.cm-type[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+
+.cm-type:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cm-textarea {
+  width: 100%;
+  min-height: 72px;
+  height: auto;
+  padding: 8px 10px;
+  resize: vertical;
+  font: inherit;
+  font-size: var(--fs-15);
+  line-height: var(--lh-ui);
+}
+
+.cm-nick {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-13);
+}
+
+.cm-nick label {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.cm-nick .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cm-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cm-composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cm-count {
+  font-size: var(--fs-11);
+  color: var(--ink-3);
+}
+
+.cm-count.is-over {
+  color: var(--crit-ink);
+  font-weight: var(--fw-semibold);
+}
+
+.cm-as {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.cm-notice {
+  margin: 0;
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.cm-error {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--crit-wash);
+  color: var(--crit-ink);
+  font-size: var(--fs-12);
+}
+
+.cm-paused {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--sp-2);
+  color: var(--warn-ink);
+  font-size: var(--fs-13);
+}
+
+/* ---------- 节点卡、预览面板上的一行 ---------- */
+
+.cm-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cm-inline-open .cm-badge {
+  margin-left: 2px;
+}
+
+.peek-comments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.peek-comments .cm-inline {
+  flex: 1 1 100%;
+}
+
+.qcard-comments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.qcard-comments .cm-inline {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 评论篮 ---------- */
+
+.cm-basket-btn.is-on {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.cm-basket-btn.is-compact {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* 清单里每行末尾的小按钮：指到这一行时才出现（触屏上一直在）；已放进篮子的一直在 */
+.node-row .cm-basket-btn {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  width: 26px;
+  margin-left: 2px;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+
+.node-row:hover .cm-basket-btn,
+.node-row:focus-within .cm-basket-btn,
+.node-row .cm-basket-btn.is-on {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .node-row .cm-basket-btn {
+    opacity: 1;
+  }
+}
+
+.cm-basket-bar {
+  position: fixed;
+  left: var(--sp-4);
+  bottom: var(--sp-4);
+  /* 在顶栏（30）之上，在预览面板和它的遮罩（39、40）之下 */
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: cm-in var(--dur-3) var(--ease);
+}
+
+.cm-basket-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+}
+
+.cm-basket-go:hover {
+  text-decoration: none;
+}
+
+.cm-basket-hint {
+  color: var(--ink-2);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-12);
+}
+
+/* ---------- 局部图上的「评论这条线」 ---------- */
+
+.lg-edge-comment {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.lg-edge-comment:hover {
+  color: var(--accent);
+}
+
+/* ---------- 最近的评论、管理 ---------- */
+
+.cm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.cm-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.cm-filter select,
+.cm-filter input {
+  min-width: 8em;
+  max-width: 14em;
+}
+
+.cm-filter input[type='date'] {
+  min-width: 10.5em;
+}
+
+.cm-filter-n {
+  margin-left: auto;
+  align-self: center;
+  font-size: var(--fs-13);
+}
+
+.cm-recent .cm-item {
+  padding: 12px 14px;
+}
+
+.cm-edge-ends {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-13);
+}
+
+.page-narrow {
+  max-width: 560px;
+}
+
+.admin-login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.cm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.admin-switch {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.toggle-row input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.toggle-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.admin-bar > span:first-child {
+  margin-right: auto;
+  font-size: var(--fs-13);
+}
+
+.pill-admin {
+  color: var(--sim-ink);
+  background: var(--sim-wash);
+}
+
+.pill-admin-nav {
+  display: none;
+}
+
+/* 评论篮浮条在时，页脚底下留出位置，不让浮条一直盖住最后几行 */
+body:has(.cm-basket-bar) .footer {
+  padding-bottom: 76px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--sp-4);
+}
+
+.footer-demo {
+  color: var(--warn-ink);
+}
+
+.comments-slot {
+  margin-top: var(--sp-6);
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 720px) {
+  .cm-write {
+    margin-left: 0;
+  }
+
+  .cm-section-head {
+    gap: var(--sp-2);
+  }
+
+  .cm-admin {
+    margin-left: 0;
+  }
+
+  .cm-filter {
+    flex: 1 1 calc(50% - var(--sp-3));
+  }
+
+  .cm-filter select,
+  .cm-filter input {
+    max-width: none;
+    width: 100%;
+  }
+
+  .cm-basket-bar {
+    left: var(--sp-3);
+    bottom: var(--sp-3);
+  }
+
+  .cm-dirs {
+    max-width: 10em;
+  }
+
+  .topbar-tools .pill-admin-tools {
+    display: none;
+  }
+
+  .topnav .pill-admin-nav {
+    display: inline-flex;
+  }
+}
+
+/* 最近的评论、管理列表里，回复也是一张完整的卡（上面写明回复了什么）。 */
+.cm-recent .cm-item.is-reply {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.page-admin .page-actions {
+  align-items: center;
+}

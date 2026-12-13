@@ -1,0 +1,59 @@
+# cyberpunk2048data
+
+"奇点纪元"情景图谱的数据平台。
+
+这张图描述 2026 到 2055 年人类社会与技术可能怎样演变。它不预测哪一种未来会发生，而是把可能发生的事写成可以判定是否达成的节点，用连线写明谁是谁的前提、谁促进谁、谁抑制谁，最后汇到 55 种终局。现在图里约有 5,700 个节点、11,600 条连线。
+
+在线浏览：<https://yizhilaohu.github.io/cyberpunk2048data/>
+
+## 网站能做什么
+
+- 按自己的专业方向（产业、学科、社会议题）找出相关的节点。
+- 从一个终局往回看：要走到那里，先得跨过哪些门槛。
+- 按分类、按年份浏览，或在全景图上看整张图。
+- 查看任意节点的达成标准、现状、来路和去路。
+
+评论、版本历史和在线修改还在开发中。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| `data/graph/` | 图的数据：节点、连线、终局。一行一条记录 |
+| `data/taxonomy/` | 分类体系：学科、技能、产业主线、技术方向、社会议题 |
+| `schema/` | 字段表和词表 |
+| `sources/` | 导入用的原始数据（团队的工作表、历史年表） |
+| `packages/graph-core/` | 核心库：数据模型、校验、比较、Excel 读写 |
+| `packages/cli/` | 命令行工具 |
+| `packages/web/` | 网站 |
+| `integrations/upstream/` | 给上游 cyberpunk2048 的导入脚本 |
+| `scripts/` | 数据准备脚本 |
+
+## 本机运行
+
+需要 Node 24 和 pnpm 10。
+
+```bash
+pnpm install
+pnpm web:dev          # 在本机打开网站
+pnpm test             # 运行测试
+pnpm cli validate     # 体检数据
+pnpm cli export 图谱.xlsx   # 把数据导出成 Excel
+```
+
+## 关于数据
+
+- 节点分三种：门槛（骨架）、里程碑（通向门槛的台阶）、事件（门槛前后的信号、后果和反弹）。
+- 连线有四种关系：前提、促进、抑制、互斥。
+- 节点上的年份是粗略估计，不是预测；现状（已达成、已起步、尚无迹象）按 2026 年底的公开信息判断。
+- 一部分节点由 AI 起草。其中未经独立复核的，修改记录里写有"未经独立复核"。
+- 多数连线的依据一栏还是"无依据"，表示出处尚未补录。
+
+## 许可证
+
+整个仓库（代码、图数据、分类表）采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)：可以转载和改编，须署名，不得用于商业用途。Copyright (c) 2026 cyberpunk2048 team。详见 `LICENSE`。
+
+## 数据来源与署名
+
+- `sources/excel/`：团队的情景图谱工作表。
+- `sources/timeline/`：2018 到 2026 年的历史年表及其分类，来自 [cyberpunk2048](https://github.com/ShuKK777/cyberpunk2048)，CC BY-NC 4.0，Copyright (c) 2026 Yike Wang。具体的提交和改动说明见 `sources/timeline/SOURCE.json`。

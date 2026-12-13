@@ -1,0 +1,15 @@
+{
+  "format": "cyberpunk2048data/release-manifest",
+  "format_version": 1,
+  "project": "cyberpunk2048data",
+  "version": "v0.0.1-sample",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "content_sha256": "cdb30c2586f657fd84dca355a4e660ffe7ec5a7de82043751afd9d3c7c2ed825",
+  "files": [
+    {"path":"csv/edges.csv","bytes":609,"sha256":"9f818532d751e53e04eb87823367a95f31b678933bf7aedaf643a6c1b483191c"},
+    {"path":"csv/endings.csv","bytes":60,"sha256":"43348854efd96ba9def13c5936013e2191375b2e18d04f2024cae01b54255741"},
+    {"path":"csv/nodes.csv","bytes":1258,"sha256":"4d1b83e097a9b4853bf6b2d1b65e89515a567cdb80e4a7922d76a2990e248c6b"},
+    {"path":"csv/tombstones.csv","bytes":140,"sha256":"db91c37959207297310235d19f3a534939938fcdc1f06230cecdaaae41dcbda1"},
+    {"path":"scenario-graph.json","bytes":15722,"sha256":"4d1510375828e27638da0d83223b5be0702e58bf15e3f79a25a0e277e29b9d1b"}
+  ]
+}

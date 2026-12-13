@@ -1,0 +1,5313 @@
+{
+ "version": 1,
+ "method": {
+  "summary": "104 个技术方向按历史年表的共现统计；19 个社会议题直接取分类表里各议题的相关技能。",
+  "industry": [
+   "数据：sources/timeline/facts.json 的全部 1,182 条事件。每条事件的 domains 里同时挂着技术方向编号（A01…T08）和技能编号（K01…K51），另有治理标签（POL、CIV、I11 等），后者不参与统计。",
+   "一条事件只要 domains 里含某方向（不论 level 是 direct、method_example 还是 partial_precedent），就算该方向的一条事件；技能同理。level 不加权。",
+   "events：挂了该方向的事件数。events_with_skills：其中至少挂了一个技能的事件数。skill_tags：这些事件里技能标签的总个数（一条事件挂 3 个技能算 3）。",
+   "count：挂了该方向、同时挂了该技能的事件数（原始共现次数）。",
+   "weight = count / skill_tags，即该方向的事件里所有技能标签中这个技能占的比例；同一方向各技能的 weight 相加为 1（四舍五入到 4 位小数后可能差一点）。",
+   "lift = (count / events_with_skills) / (全库挂该技能的事件数 / 全库挂了任一技能的事件数)。大于 1 表示这个技能在该方向比在全库更常见，用来识别被普遍性技能（例如 K21 智能体与闭环工程）掩盖的特征技能。保留 3 位小数。",
+   "每个方向的事件只有 3 到 100 多条，count 为 1 的共现很可能是噪声；使用时请同时看 count，不要只看 weight。",
+   "skills 按 count 从大到小排，同数按技能编号排。",
+   "A08、C10、E06 三个方向因并入 Z 类节点，分类表里另有 skills_extra（见 taxonomy.json）。它们单独列在 skills_extra 里，不进入 weight 的计算，也没有 count：它们是分类表规定的相关技能，不是统计结果。用作'关联相关'时，与 skills 里的技能同等对待。"
+  ],
+  "society": [
+   "19 个社会议题（ZA1…ZE3）没有历史年表事件，不做统计。",
+   "skills 直接取 taxonomy.json 里该议题的 skills，顺序照抄；count 为 null，weight 在该议题的技能间平均分配（1/n）。"
+  ]
+ },
+ "inputs": {
+  "facts": "sources/timeline/facts.json",
+  "facts_events": 1182,
+  "facts_events_with_skills": 929,
+  "taxonomy": "data/taxonomy/taxonomy.json",
+  "licence": "CC BY-NC 4.0",
+  "copyright": "Copyright (c) 2026 Yike Wang"
+ },
+ "summary": {
+  "industry_directions": 104,
+  "industry_directions_with_skills": 104,
+  "events_per_direction_min": 3,
+  "events_per_direction_median": 8,
+  "events_per_direction_max": 147,
+  "society_directions": 19
+ },
+ "directions": [
+  {
+   "direction": "A01",
+   "title": "AI搜索与研究助手",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 4,
+     "weight": 0.5714,
+     "lift": 23.225
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 2,
+     "weight": 0.2857,
+     "lift": 8.848
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 8.445
+    }
+   ]
+  },
+  {
+   "direction": "A02",
+   "title": "办公与企业知识应用",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 3,
+   "skill_tags": 5,
+   "skills": [
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 2,
+     "weight": 0.4,
+     "lift": 19.978
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 9.989
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 17.204
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 9.677
+    }
+   ]
+  },
+  {
+   "direction": "A03",
+   "title": "客服与营销销售",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 4,
+     "weight": 0.4,
+     "lift": 17.124
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 12.065
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 12.065
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 1.427
+    },
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.147
+    }
+   ]
+  },
+  {
+   "direction": "A04",
+   "title": "金融风控与投研",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 16,
+   "events_with_skills": 15,
+   "skill_tags": 19,
+   "skills": [
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 12,
+     "weight": 0.6316,
+     "lift": 23.225
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 3,
+     "weight": 0.1579,
+     "lift": 5.994
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 2,
+     "weight": 0.1053,
+     "lift": 0.473
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 3.643
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 0.666
+    }
+   ]
+  },
+  {
+   "direction": "A05",
+   "title": "医疗辅助与临床工作流",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 15,
+   "events_with_skills": 14,
+   "skill_tags": 29,
+   "skills": [
+    {
+     "skill": "K43",
+     "title": "临床与神经工程",
+     "count": 12,
+     "weight": 0.4138,
+     "lift": 44.238
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 7,
+     "weight": 0.2414,
+     "lift": 4.995
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 2,
+     "weight": 0.069,
+     "lift": 6.032
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 2,
+     "weight": 0.069,
+     "lift": 2.885
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 2,
+     "weight": 0.069,
+     "lift": 0.507
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 3.687
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 3.903
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 3.016
+    },
+    {
+     "skill": "K35",
+     "title": "计量经济学与因果识别",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 5.53
+    }
+   ]
+  },
+  {
+   "direction": "A06",
+   "title": "AI药物研发产品",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 3,
+   "events_with_skills": 3,
+   "skill_tags": 5,
+   "skills": [
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 3.33
+    },
+    {
+     "skill": "K43",
+     "title": "临床与神经工程",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 17.204
+    },
+    {
+     "skill": "K45",
+     "title": "计算化学与药物设计",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 34.407
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 6.732
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 9.989
+    }
+   ]
+  },
+  {
+   "direction": "A07",
+   "title": "AI游戏与交互内容",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 6,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 3,
+     "weight": 0.375,
+     "lift": 11.06
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 14.076
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 28.152
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 7.038
+    }
+   ]
+  },
+  {
+   "direction": "A08",
+   "title": "教育与个性化学习",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 3.33
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 14.076
+    },
+    {
+     "skill": "K37",
+     "title": "计算心理学",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 25.806
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 9.989
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 8.602
+    }
+   ],
+   "skills_extra": [
+    {
+     "skill": "KX13",
+     "title": "学习科学与教育测量"
+    },
+    {
+     "skill": "KX14",
+     "title": "教育政策与教育公平"
+    }
+   ],
+   "skills_extra_why": "Z04 的教育类节点并入 A08"
+  },
+  {
+   "direction": "A09",
+   "title": "法律与专业服务",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 4,
+     "weight": 0.5714,
+     "lift": 23.225
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 1.998
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 0.709
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 5.994
+    }
+   ]
+  },
+  {
+   "direction": "A10",
+   "title": "农业物流与环境应用",
+   "line": "industry",
+   "sector": "SECTORA",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 16.891
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 3.996
+    },
+    {
+     "skill": "K23",
+     "title": "热力学与流体力学",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 14.292
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 9.29
+    },
+    {
+     "skill": "K33",
+     "title": "仿真与数字孪生",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 10.322
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 4.039
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 5.994
+    }
+   ]
+  },
+  {
+   "direction": "C01",
+   "title": "芯片架构与设计",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 10,
+   "skill_tags": 12,
+   "skills": [
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 8,
+     "weight": 0.6667,
+     "lift": 24.773
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 6.636
+    },
+    {
+     "skill": "K25",
+     "title": "量子物理与固体物理",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 15.483
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 2.02
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 0.355
+    }
+   ]
+  },
+  {
+   "direction": "C02",
+   "title": "先进制程与制造设备材料",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K27",
+     "title": "半导体制程与封装",
+     "count": 5,
+     "weight": 0.5,
+     "lift": 36.289
+    },
+    {
+     "skill": "K25",
+     "title": "量子物理与固体物理",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 38.708
+    },
+    {
+     "skill": "K24",
+     "title": "电磁学与光学",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 12.903
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 2.524
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 0.443
+    }
+   ]
+  },
+  {
+   "direction": "C03",
+   "title": "先进封装与芯粒互连",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 13,
+   "skills": [
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 4,
+     "weight": 0.3077,
+     "lift": 17.695
+    },
+    {
+     "skill": "K27",
+     "title": "半导体制程与封装",
+     "count": 4,
+     "weight": 0.3077,
+     "lift": 33.179
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 3.492
+    },
+    {
+     "skill": "K23",
+     "title": "热力学与流体力学",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 10.209
+    },
+    {
+     "skill": "K24",
+     "title": "电磁学与光学",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 14.746
+    },
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 9.48
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 2.885
+    }
+   ]
+  },
+  {
+   "direction": "C04",
+   "title": "HBM与内存子系统",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 25.806
+    },
+    {
+     "skill": "K27",
+     "title": "半导体制程与封装",
+     "count": 3,
+     "weight": 0.3333,
+     "lift": 29.031
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 3.366
+    }
+   ]
+  },
+  {
+   "direction": "C05",
+   "title": "SSD与分层存储硬件",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 6,
+     "weight": 0.6667,
+     "lift": 26.543
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 4.281
+    },
+    {
+     "skill": "K47",
+     "title": "火箭科学与航天工程",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 11.06
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 2.885
+    }
+   ]
+  },
+  {
+   "direction": "C06",
+   "title": "光通信与光模块",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K24",
+     "title": "电磁学与光学",
+     "count": 5,
+     "weight": 0.5,
+     "lift": 64.514
+    },
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 4,
+     "weight": 0.4,
+     "lift": 25.806
+    },
+    {
+     "skill": "K27",
+     "title": "半导体制程与封装",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 7.258
+    }
+   ]
+  },
+  {
+   "direction": "C07",
+   "title": "交换芯片与高速网络",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 6,
+     "weight": 0.6667,
+     "lift": 44.238
+    },
+    {
+     "skill": "K24",
+     "title": "电磁学与光学",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 14.746
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 4.424
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 2.885
+    }
+   ]
+  },
+  {
+   "direction": "C08",
+   "title": "AI服务器与机架集成",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 4,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 3,
+     "weight": 0.4286,
+     "lift": 23.225
+    },
+    {
+     "skill": "K23",
+     "title": "热力学与流体力学",
+     "count": 2,
+     "weight": 0.2857,
+     "lift": 35.731
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 6.112
+    },
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 16.589
+    }
+   ]
+  },
+  {
+   "direction": "C09",
+   "title": "液冷与散热系统",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 7,
+   "skill_tags": 13,
+   "skills": [
+    {
+     "skill": "K23",
+     "title": "热力学与流体力学",
+     "count": 7,
+     "weight": 0.5385,
+     "lift": 71.462
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 3,
+     "weight": 0.2308,
+     "lift": 8.655
+    },
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 6.032
+    },
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 9.48
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 6.636
+    }
+   ]
+  },
+  {
+   "direction": "C10",
+   "title": "供配电与储能设施",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 5,
+     "weight": 0.625,
+     "lift": 66.357
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 8.078
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 5.994
+    }
+   ],
+   "skills_extra": [
+    {
+     "skill": "K28",
+     "title": "电力与能源系统"
+    }
+   ],
+   "skills_extra_why": "Z05 的电力与能源类节点并入 C10"
+  },
+  {
+   "direction": "C11",
+   "title": "土地电力与园区许可",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 5,
+     "weight": 0.625,
+     "lift": 55.298
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 9.989
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 0.591
+    }
+   ]
+  },
+  {
+   "direction": "C12",
+   "title": "算力中心集群",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 4,
+     "weight": 0.3636,
+     "lift": 12.224
+    },
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 16.589
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 5.049
+    },
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 5.278
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 1.249
+    },
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 6.451
+    }
+   ]
+  },
+  {
+   "direction": "C13",
+   "title": "边缘与端侧计算",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 6,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 4,
+     "weight": 0.5,
+     "lift": 20.644
+    },
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 7.742
+    },
+    {
+     "skill": "K27",
+     "title": "半导体制程与封装",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 9.677
+    },
+    {
+     "skill": "K32",
+     "title": "嵌入式与传感融合",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 12.903
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 3.366
+    }
+   ]
+  },
+  {
+   "direction": "C14",
+   "title": "太空计算与轨道数据中心",
+   "line": "industry",
+   "sector": "SECTORC",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K47",
+     "title": "火箭科学与航天工程",
+     "count": 5,
+     "weight": 0.7143,
+     "lift": 77.417
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 6.193
+    },
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 10.322
+    }
+   ]
+  },
+  {
+   "direction": "D01",
+   "title": "数据权利与获取",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 43,
+   "events_with_skills": 34,
+   "skill_tags": 37,
+   "skills": [
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 27,
+     "weight": 0.7297,
+     "lift": 2.816
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 4,
+     "weight": 0.1081,
+     "lift": 3.526
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 3,
+     "weight": 0.0811,
+     "lift": 4.554
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.027,
+     "lift": 0.294
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 1,
+     "weight": 0.027,
+     "lift": 1.242
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 1,
+     "weight": 0.027,
+     "lift": 1.518
+    }
+   ]
+  },
+  {
+   "direction": "D02",
+   "title": "数据工程与清洗",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 13,
+   "events_with_skills": 13,
+   "skill_tags": 16,
+   "skills": [
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 8,
+     "weight": 0.5,
+     "lift": 18.442
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 2,
+     "weight": 0.125,
+     "lift": 8.407
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.125,
+     "lift": 1.537
+    },
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 1,
+     "weight": 0.0625,
+     "lift": 2.464
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 1,
+     "weight": 0.0625,
+     "lift": 3.248
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 1,
+     "weight": 0.0625,
+     "lift": 6.497
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.0625,
+     "lift": 0.273
+    }
+   ]
+  },
+  {
+   "direction": "D03",
+   "title": "标注与人类反馈",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 7,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 3,
+     "weight": 0.3,
+     "lift": 4.281
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 12.065
+    },
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 9.153
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.147
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 6.032
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 7.373
+    }
+   ]
+  },
+  {
+   "direction": "D04",
+   "title": "合成数据与生成管线",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 2,
+     "weight": 0.2857,
+     "lift": 12.814
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 10.322
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 10.929
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 1.998
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 5.994
+    },
+    {
+     "skill": "K49",
+     "title": "形式化方法与证明工程",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 18.58
+    }
+   ]
+  },
+  {
+   "direction": "D05",
+   "title": "知识工程与本体图谱",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 3,
+     "weight": 0.4286,
+     "lift": 17.419
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 1.998
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 5.994
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 13.271
+    },
+    {
+     "skill": "K42",
+     "title": "生物信息与结构生物学",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 12.387
+    }
+   ]
+  },
+  {
+   "direction": "D06",
+   "title": "向量检索与混合检索",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 7,
+     "weight": 0.7778,
+     "lift": 29.031
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 7.807
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 1.427
+    }
+   ]
+  },
+  {
+   "direction": "D07",
+   "title": "数据版本与血缘",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 10,
+   "events_with_skills": 9,
+   "skill_tags": 14,
+   "skills": [
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 6,
+     "weight": 0.4286,
+     "lift": 19.978
+    },
+    {
+     "skill": "K42",
+     "title": "生物信息与结构生物学",
+     "count": 3,
+     "weight": 0.2143,
+     "lift": 20.644
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 2,
+     "weight": 0.1429,
+     "lift": 5.433
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 2,
+     "weight": 0.1429,
+     "lift": 7.94
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0714,
+     "lift": 2.244
+    }
+   ]
+  },
+  {
+   "direction": "D08",
+   "title": "评测数据与基准设计",
+   "line": "industry",
+   "sector": "SECTORD",
+   "basis": "timeline",
+   "events": 22,
+   "events_with_skills": 22,
+   "skill_tags": 29,
+   "skills": [
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 13,
+     "weight": 0.4483,
+     "lift": 5.903
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 3,
+     "weight": 0.1034,
+     "lift": 7.038
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 2,
+     "weight": 0.069,
+     "lift": 4.968
+    },
+    {
+     "skill": "K45",
+     "title": "计算化学与药物设计",
+     "count": 2,
+     "weight": 0.069,
+     "lift": 9.384
+    },
+    {
+     "skill": "K46",
+     "title": "材料科学与量化模拟",
+     "count": 2,
+     "weight": 0.069,
+     "lift": 6.497
+    },
+    {
+     "skill": "K02",
+     "title": "理论数学",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 2.484
+    },
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 1.919
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 1.362
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 1.624
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 3.016
+    },
+    {
+     "skill": "K42",
+     "title": "生物信息与结构生物学",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 2.815
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 0.161
+    }
+   ]
+  },
+  {
+   "direction": "E01",
+   "title": "AI软件工程与Vibe Coding",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 7,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 6,
+     "weight": 0.6,
+     "lift": 30.626
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 6.32
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 1.427
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.281
+    }
+   ]
+  },
+  {
+   "direction": "E02",
+   "title": "AI辅助芯片设计",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K03",
+     "title": "优化学",
+     "count": 3,
+     "weight": 0.3333,
+     "lift": 26.543
+    },
+    {
+     "skill": "K27",
+     "title": "半导体制程与封装",
+     "count": 3,
+     "weight": 0.3333,
+     "lift": 24.884
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 9.48
+    },
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 6.636
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 4.424
+    }
+   ]
+  },
+  {
+   "direction": "E03",
+   "title": "AI算子移植与系统优化",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 13,
+   "skills": [
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 5,
+     "weight": 0.3846,
+     "lift": 38.708
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 2,
+     "weight": 0.1538,
+     "lift": 22.119
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 2,
+     "weight": 0.1538,
+     "lift": 10.322
+    },
+    {
+     "skill": "K01",
+     "title": "应用数学",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 11.06
+    },
+    {
+     "skill": "K02",
+     "title": "理论数学",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 9.108
+    },
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 7.038
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 5.955
+    }
+   ]
+  },
+  {
+   "direction": "E04",
+   "title": "工业设计制造与数字孪生",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K33",
+     "title": "仿真与数字孪生",
+     "count": 7,
+     "weight": 0.7,
+     "lift": 51.611
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 5.77
+    },
+    {
+     "skill": "K30",
+     "title": "机械设计与制造",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 13.271
+    }
+   ]
+  },
+  {
+   "direction": "E05",
+   "title": "自动驾驶与移动自主系统",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 4,
+     "weight": 0.4444,
+     "lift": 13.464
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 3.33
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 5.735
+    },
+    {
+     "skill": "K32",
+     "title": "嵌入式与传感融合",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 12.903
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 4.995
+    }
+   ]
+  },
+  {
+   "direction": "E06",
+   "title": "商业航天与自主任务",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 12,
+   "skill_tags": 18,
+   "skills": [
+    {
+     "skill": "K47",
+     "title": "火箭科学与航天工程",
+     "count": 9,
+     "weight": 0.5,
+     "lift": 58.062
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 4,
+     "weight": 0.2222,
+     "lift": 6.732
+    },
+    {
+     "skill": "K22",
+     "title": "经典力学与动力学",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 7.742
+    },
+    {
+     "skill": "K24",
+     "title": "电磁学与光学",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 8.602
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 2.581
+    },
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 4.301
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 3.871
+    }
+   ],
+   "skills_extra": [
+    {
+     "skill": "K47",
+     "title": "火箭科学与航天工程"
+    }
+   ],
+   "skills_extra_why": "Z10 的太空类节点并入 E06"
+  },
+  {
+   "direction": "E07",
+   "title": "脑机接口与神经工程",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K39",
+     "title": "认知与神经科学",
+     "count": 6,
+     "weight": 0.5455,
+     "lift": 77.417
+    },
+    {
+     "skill": "K43",
+     "title": "临床与神经工程",
+     "count": 5,
+     "weight": 0.4545,
+     "lift": 32.257
+    }
+   ]
+  },
+  {
+   "direction": "E08",
+   "title": "通信网络与基础设施优化",
+   "line": "industry",
+   "sector": "SECTORE",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 8,
+     "weight": 0.7273,
+     "lift": 51.611
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 6.112
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 2.524
+    }
+   ]
+  },
+  {
+   "direction": "F01",
+   "title": "数学推理与形式验证",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 16,
+   "events_with_skills": 16,
+   "skill_tags": 29,
+   "skills": [
+    {
+     "skill": "K02",
+     "title": "理论数学",
+     "count": 11,
+     "weight": 0.3793,
+     "lift": 37.57
+    },
+    {
+     "skill": "K49",
+     "title": "形式化方法与证明工程",
+     "count": 9,
+     "weight": 0.3103,
+     "lift": 52.256
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 3,
+     "weight": 0.1034,
+     "lift": 1.873
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 4.147
+    },
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 2.903
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 1.873
+    },
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 4.839
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 1.814
+    },
+    {
+     "skill": "K25",
+     "title": "量子物理与固体物理",
+     "count": 1,
+     "weight": 0.0345,
+     "lift": 9.677
+    }
+   ]
+  },
+  {
+   "direction": "F02",
+   "title": "物理与工程代理模型",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 19,
+   "events_with_skills": 18,
+   "skill_tags": 28,
+   "skills": [
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 13,
+     "weight": 0.4643,
+     "lift": 30.497
+    },
+    {
+     "skill": "K01",
+     "title": "应用数学",
+     "count": 5,
+     "weight": 0.1786,
+     "lift": 18.433
+    },
+    {
+     "skill": "K22",
+     "title": "经典力学与动力学",
+     "count": 3,
+     "weight": 0.1071,
+     "lift": 15.483
+    },
+    {
+     "skill": "K23",
+     "title": "热力学与流体力学",
+     "count": 3,
+     "weight": 0.1071,
+     "lift": 11.91
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.0714,
+     "lift": 1.11
+    },
+    {
+     "skill": "K46",
+     "title": "材料科学与量化模拟",
+     "count": 2,
+     "weight": 0.0714,
+     "lift": 7.94
+    }
+   ]
+  },
+  {
+   "direction": "F03",
+   "title": "生物序列与结构模型",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 10,
+   "events_with_skills": 8,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K42",
+     "title": "生物信息与结构生物学",
+     "count": 8,
+     "weight": 0.8889,
+     "lift": 61.933
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 1.249
+    }
+   ]
+  },
+  {
+   "direction": "F04",
+   "title": "分子生成与药物设计",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K45",
+     "title": "计算化学与药物设计",
+     "count": 8,
+     "weight": 0.8889,
+     "lift": 103.222
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 1.249
+    }
+   ]
+  },
+  {
+   "direction": "F05",
+   "title": "化学材料逆向设计",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 12,
+   "skill_tags": 15,
+   "skills": [
+    {
+     "skill": "K46",
+     "title": "材料科学与量化模拟",
+     "count": 10,
+     "weight": 0.6667,
+     "lift": 59.551
+    },
+    {
+     "skill": "K25",
+     "title": "量子物理与固体物理",
+     "count": 2,
+     "weight": 0.1333,
+     "lift": 25.806
+    },
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 3.519
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 0.832
+    },
+    {
+     "skill": "K44",
+     "title": "实验自动化与仪器",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 7.038
+    }
+   ]
+  },
+  {
+   "direction": "F06",
+   "title": "干湿闭环自动实验室",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 10,
+   "events_with_skills": 10,
+   "skill_tags": 18,
+   "skills": [
+    {
+     "skill": "K44",
+     "title": "实验自动化与仪器",
+     "count": 10,
+     "weight": 0.5556,
+     "lift": 84.455
+    },
+    {
+     "skill": "K46",
+     "title": "材料科学与量化模拟",
+     "count": 4,
+     "weight": 0.2222,
+     "lift": 28.585
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.1111,
+     "lift": 1.998
+    },
+    {
+     "skill": "K03",
+     "title": "优化学",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 6.193
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 2.212
+    }
+   ]
+  },
+  {
+   "direction": "F07",
+   "title": "组学与细胞系统模型",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K42",
+     "title": "生物信息与结构生物学",
+     "count": 8,
+     "weight": 0.7273,
+     "lift": 61.933
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 6.451
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 1.249
+    },
+    {
+     "skill": "K44",
+     "title": "实验自动化与仪器",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 10.557
+    }
+   ]
+  },
+  {
+   "direction": "F08",
+   "title": "能源气候与聚变智能",
+   "line": "industry",
+   "sector": "SECTORF",
+   "basis": "timeline",
+   "events": 10,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 5,
+     "weight": 0.4545,
+     "lift": 26.392
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 2.497
+    },
+    {
+     "skill": "K23",
+     "title": "热力学与流体力学",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 17.865
+    },
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 8.295
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 5.806
+    }
+   ]
+  },
+  {
+   "direction": "G01",
+   "title": "算力市场与容量交易",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 3,
+     "weight": 0.4286,
+     "lift": 17.419
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 2,
+     "weight": 0.2857,
+     "lift": 9.779
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 2,
+     "weight": 0.2857,
+     "lift": 11.987
+    }
+   ]
+  },
+  {
+   "direction": "G02",
+   "title": "算力租赁金融与衍生品",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 20.737
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 3,
+     "weight": 0.3333,
+     "lift": 1.52
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 2.885
+    }
+   ]
+  },
+  {
+   "direction": "G03",
+   "title": "Token聚合与模型路由",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 3.33
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 7.373
+    },
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 9.677
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 9.989
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 9.108
+    }
+   ]
+  },
+  {
+   "direction": "G04",
+   "title": "Token标准化资产与金融化",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 4,
+   "events_with_skills": 4,
+   "skill_tags": 5,
+   "skills": [
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 4,
+     "weight": 0.8,
+     "lift": 29.031
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.2,
+     "lift": 2.497
+    }
+   ]
+  },
+  {
+   "direction": "G05",
+   "title": "AI安全与对齐保障",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 147,
+   "events_with_skills": 107,
+   "skill_tags": 112,
+   "skills": [
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 104,
+     "weight": 0.9286,
+     "lift": 3.446
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 5,
+     "weight": 0.0446,
+     "lift": 0.467
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 1,
+     "weight": 0.0089,
+     "lift": 0.482
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0089,
+     "lift": 0.334
+    },
+    {
+     "skill": "K35",
+     "title": "计量经济学与因果识别",
+     "count": 1,
+     "weight": 0.0089,
+     "lift": 0.724
+    }
+   ]
+  },
+  {
+   "direction": "G06",
+   "title": "AI治理伦理与组织制度",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 123,
+   "events_with_skills": 110,
+   "skill_tags": 116,
+   "skills": [
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 103,
+     "weight": 0.8879,
+     "lift": 3.32
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 8,
+     "weight": 0.069,
+     "lift": 2.179
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 3,
+     "weight": 0.0259,
+     "lift": 1.81
+    },
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 1,
+     "weight": 0.0086,
+     "lift": 0.264
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0086,
+     "lift": 0.184
+    }
+   ]
+  },
+  {
+   "direction": "G07",
+   "title": "人类监督与交互反馈",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 36,
+   "events_with_skills": 33,
+   "skill_tags": 40,
+   "skills": [
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 24,
+     "weight": 0.6,
+     "lift": 2.579
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 6,
+     "weight": 0.15,
+     "lift": 7.678
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 5,
+     "weight": 0.125,
+     "lift": 7.82
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.025,
+     "lift": 0.303
+    },
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 1,
+     "weight": 0.025,
+     "lift": 1.28
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 1,
+     "weight": 0.025,
+     "lift": 2.559
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 1,
+     "weight": 0.025,
+     "lift": 2.011
+    },
+    {
+     "skill": "K51",
+     "title": "组织运营与行业交付",
+     "count": 1,
+     "weight": 0.025,
+     "lift": 0.908
+    }
+   ]
+  },
+  {
+   "direction": "G08",
+   "title": "内容溯源与社会信任",
+   "line": "industry",
+   "sector": "SECTORG",
+   "basis": "timeline",
+   "events": 61,
+   "events_with_skills": 53,
+   "skill_tags": 55,
+   "skills": [
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 52,
+     "weight": 0.9455,
+     "lift": 3.479
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 1,
+     "weight": 0.0182,
+     "lift": 0.565
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 1,
+     "weight": 0.0182,
+     "lift": 0.974
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.0182,
+     "lift": 0.649
+    }
+   ]
+  },
+  {
+   "direction": "M01",
+   "title": "大语言与代码基础模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 48,
+   "events_with_skills": 27,
+   "skill_tags": 39,
+   "skills": [
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 18,
+     "weight": 0.4615,
+     "lift": 21.356
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 8,
+     "weight": 0.2051,
+     "lift": 8.879
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 3,
+     "weight": 0.0769,
+     "lift": 1.11
+    },
+    {
+     "skill": "K01",
+     "title": "应用数学",
+     "count": 2,
+     "weight": 0.0513,
+     "lift": 4.915
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 2,
+     "weight": 0.0513,
+     "lift": 2.647
+    },
+    {
+     "skill": "K03",
+     "title": "优化学",
+     "count": 1,
+     "weight": 0.0256,
+     "lift": 2.294
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.0256,
+     "lift": 2.458
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 1,
+     "weight": 0.0256,
+     "lift": 1.564
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.0256,
+     "lift": 1.075
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.0256,
+     "lift": 1.274
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 1,
+     "weight": 0.0256,
+     "lift": 1.912
+    }
+   ]
+  },
+  {
+   "direction": "M02",
+   "title": "视觉理解与图像生成",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 10,
+   "events_with_skills": 8,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 6,
+     "weight": 0.6,
+     "lift": 25.806
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 3,
+     "weight": 0.3,
+     "lift": 11.238
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 1.249
+    }
+   ]
+  },
+  {
+   "direction": "M03",
+   "title": "语音识别ASR",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 6,
+     "weight": 0.75,
+     "lift": 42.227
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 1.665
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 4.995
+    }
+   ]
+  },
+  {
+   "direction": "M04",
+   "title": "语音合成TTS",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 5,
+     "weight": 0.7143,
+     "lift": 42.227
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 8.445
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 0.709
+    }
+   ]
+  },
+  {
+   "direction": "M05",
+   "title": "音频音乐与实时语音模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K20",
+     "title": "语音与音频学习",
+     "count": 5,
+     "weight": 0.625,
+     "lift": 35.189
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 1.665
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 4.995
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 5.735
+    }
+   ]
+  },
+  {
+   "direction": "M06",
+   "title": "视频与多模态基础模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 14,
+   "events_with_skills": 9,
+   "skill_tags": 12,
+   "skills": [
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 9,
+     "weight": 0.75,
+     "lift": 34.407
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 2,
+     "weight": 0.1667,
+     "lift": 6.659
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 1.11
+    }
+   ]
+  },
+  {
+   "direction": "M07",
+   "title": "嵌入与表征模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 5,
+     "weight": 0.5,
+     "lift": 20.737
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 8.562
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 1.427
+    },
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.576
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.915
+    }
+   ]
+  },
+  {
+   "direction": "M08",
+   "title": "重排与相关性模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 6,
+     "weight": 0.6,
+     "lift": 29.031
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 3.33
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 9.108
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.995
+    }
+   ]
+  },
+  {
+   "direction": "M09",
+   "title": "世界模型与可交互环境",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 5,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 77.417
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 13.271
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 5.994
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 6.881
+    },
+    {
+     "skill": "K33",
+     "title": "仿真与数字孪生",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 10.322
+    }
+   ]
+  },
+  {
+   "direction": "M10",
+   "title": "决策与强化学习模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 7,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 7,
+     "weight": 0.7,
+     "lift": 77.417
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 7.373
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 1.427
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 9.48
+    }
+   ]
+  },
+  {
+   "direction": "M11",
+   "title": "个性化与持续学习模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 4,
+     "weight": 0.5,
+     "lift": 25.628
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 10.929
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 1.998
+    },
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 9.29
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 5.994
+    }
+   ]
+  },
+  {
+   "direction": "M12",
+   "title": "通用智能与递归自改进研究",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 4,
+   "events_with_skills": 4,
+   "skill_tags": 6,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 2,
+     "weight": 0.3333,
+     "lift": 11.06
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 2.497
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 16.589
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 8.933
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 7.492
+    }
+   ]
+  },
+  {
+   "direction": "M13",
+   "title": "传统机器学习与时序预测",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 3,
+     "weight": 0.3,
+     "lift": 19.354
+    },
+    {
+     "skill": "K06",
+     "title": "统计学习",
+     "count": 3,
+     "weight": 0.3,
+     "lift": 20.493
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 2,
+     "weight": 0.2,
+     "lift": 7.492
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 1.249
+    },
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.004
+    }
+   ]
+  },
+  {
+   "direction": "M14",
+   "title": "图学习与关系模型",
+   "line": "industry",
+   "sector": "SECTORM",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 3,
+     "weight": 0.375,
+     "lift": 17.981
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 26.543
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 11.613
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 1.998
+    }
+   ]
+  },
+  {
+   "direction": "P01",
+   "title": "云与资源虚拟化",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 4,
+     "weight": 0.5,
+     "lift": 13.97
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 3,
+     "weight": 0.375,
+     "lift": 22.119
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 4.424
+    }
+   ]
+  },
+  {
+   "direction": "P02",
+   "title": "容器与集群编排",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 6,
+     "weight": 0.6667,
+     "lift": 24.447
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 11.91
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 3.366
+    }
+   ]
+  },
+  {
+   "direction": "P03",
+   "title": "数据库与事务系统",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 4,
+   "events_with_skills": 4,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 4,
+     "weight": 0.5714,
+     "lift": 29.968
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 2,
+     "weight": 0.2857,
+     "lift": 12.224
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 5.049
+    }
+   ]
+  },
+  {
+   "direction": "P04",
+   "title": "对象存储与数据湖",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 5,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 5,
+     "weight": 0.7143,
+     "lift": 29.968
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 4.889
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 4.039
+    }
+   ]
+  },
+  {
+   "direction": "P05",
+   "title": "分布式训练平台",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 12,
+   "skill_tags": 19,
+   "skills": [
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 8,
+     "weight": 0.4211,
+     "lift": 16.298
+    },
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 4,
+     "weight": 0.2105,
+     "lift": 15.483
+    },
+    {
+     "skill": "K03",
+     "title": "优化学",
+     "count": 3,
+     "weight": 0.1579,
+     "lift": 15.483
+    },
+    {
+     "skill": "K16",
+     "title": "预训练与后训练",
+     "count": 2,
+     "weight": 0.1053,
+     "lift": 5.339
+    },
+    {
+     "skill": "K01",
+     "title": "应用数学",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 5.53
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 0.832
+    }
+   ]
+  },
+  {
+   "direction": "P06",
+   "title": "编译器算子与加速运行时",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 14,
+   "skills": [
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 7,
+     "weight": 0.5,
+     "lift": 40.644
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 2,
+     "weight": 0.1429,
+     "lift": 16.589
+    },
+    {
+     "skill": "K26",
+     "title": "数字芯片与存储架构",
+     "count": 2,
+     "weight": 0.1429,
+     "lift": 7.742
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.0714,
+     "lift": 3.056
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0714,
+     "lift": 4.466
+    },
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 1,
+     "weight": 0.0714,
+     "lift": 9.677
+    }
+   ]
+  },
+  {
+   "direction": "P07",
+   "title": "模型推理服务",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 7,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K11",
+     "title": "编译器与性能工程",
+     "count": 6,
+     "weight": 0.5455,
+     "lift": 39.814
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 3,
+     "weight": 0.2727,
+     "lift": 10.477
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 4.281
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 2.885
+    }
+   ]
+  },
+  {
+   "direction": "P08",
+   "title": "可观测性与可靠性",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 3,
+     "weight": 0.375,
+     "lift": 14.668
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 11.987
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 14.292
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 4.039
+    }
+   ]
+  },
+  {
+   "direction": "P09",
+   "title": "安全与隐私平台",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 7,
+     "weight": 0.6364,
+     "lift": 45.16
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 3.056
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 3.746
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 4.466
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 0.443
+    }
+   ]
+  },
+  {
+   "direction": "P10",
+   "title": "MLOps与模型生命周期",
+   "line": "industry",
+   "sector": "SECTORP",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 5,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 9.779
+    },
+    {
+     "skill": "K10",
+     "title": "数据工程与数据库",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 11.987
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 14.292
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 1.418
+    }
+   ]
+  },
+  {
+   "direction": "R01",
+   "title": "人形与通用机器人本体",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 4,
+   "skill_tags": 6,
+   "skills": [
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 3,
+     "weight": 0.5,
+     "lift": 15.147
+    },
+    {
+     "skill": "K30",
+     "title": "机械设计与制造",
+     "count": 2,
+     "weight": 0.3333,
+     "lift": 46.45
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 11.612
+    }
+   ]
+  },
+  {
+   "direction": "R02",
+   "title": "执行器与灵巧操作硬件",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K30",
+     "title": "机械设计与制造",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 66.357
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 13.271
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 5.77
+    }
+   ]
+  },
+  {
+   "direction": "R03",
+   "title": "传感器与实时嵌入式",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K32",
+     "title": "嵌入式与传感融合",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 64.514
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 5.735
+    },
+    {
+     "skill": "K24",
+     "title": "电磁学与光学",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 17.204
+    },
+    {
+     "skill": "K30",
+     "title": "机械设计与制造",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 15.483
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 3.366
+    }
+   ]
+  },
+  {
+   "direction": "R04",
+   "title": "运动控制与安全控制",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 6,
+     "weight": 0.6,
+     "lift": 46.45
+    },
+    {
+     "skill": "K22",
+     "title": "经典力学与动力学",
+     "count": 3,
+     "weight": 0.3,
+     "lift": 46.45
+    },
+    {
+     "skill": "K03",
+     "title": "优化学",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 10.322
+    }
+   ]
+  },
+  {
+   "direction": "R05",
+   "title": "定位导航与空间感知",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 8,
+   "events_with_skills": 8,
+   "skill_tags": 10,
+   "skills": [
+    {
+     "skill": "K32",
+     "title": "嵌入式与传感融合",
+     "count": 4,
+     "weight": 0.4,
+     "lift": 38.708
+    },
+    {
+     "skill": "K33",
+     "title": "仿真与数字孪生",
+     "count": 3,
+     "weight": 0.3,
+     "lift": 19.354
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 4.301
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 5.806
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.1,
+     "lift": 2.524
+    }
+   ]
+  },
+  {
+   "direction": "R06",
+   "title": "仿真数字孪生与Sim2Real",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 9,
+   "skill_tags": 12,
+   "skills": [
+    {
+     "skill": "K33",
+     "title": "仿真与数字孪生",
+     "count": 7,
+     "weight": 0.5833,
+     "lift": 40.142
+    },
+    {
+     "skill": "K22",
+     "title": "经典力学与动力学",
+     "count": 2,
+     "weight": 0.1667,
+     "lift": 20.644
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 2,
+     "weight": 0.1667,
+     "lift": 10.322
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 1.11
+    }
+   ]
+  },
+  {
+   "direction": "R07",
+   "title": "VLA与动作基础模型",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 8,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 4,
+     "weight": 0.3636,
+     "lift": 23.225
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 3,
+     "weight": 0.2727,
+     "lift": 12.903
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 3.746
+    },
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 9.677
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 2.765
+    },
+    {
+     "skill": "K32",
+     "title": "嵌入式与传感融合",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 9.677
+    }
+   ]
+  },
+  {
+   "direction": "R08",
+   "title": "机器人群体与部署运维",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 4,
+   "skill_tags": 7,
+   "skills": [
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 4,
+     "weight": 0.5714,
+     "lift": 20.196
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 6.112
+    },
+    {
+     "skill": "K29",
+     "title": "通信与网络工程",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 12.903
+    },
+    {
+     "skill": "K31",
+     "title": "控制理论与机器人控制",
+     "count": 1,
+     "weight": 0.1429,
+     "lift": 11.612
+    }
+   ]
+  },
+  {
+   "direction": "R09",
+   "title": "工业机械臂与移动空中本体",
+   "line": "industry",
+   "sector": "SECTORR",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 4,
+   "skill_tags": 6,
+   "skills": [
+    {
+     "skill": "K30",
+     "title": "机械设计与制造",
+     "count": 2,
+     "weight": 0.3333,
+     "lift": 46.45
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 2,
+     "weight": 0.3333,
+     "lift": 10.098
+    },
+    {
+     "skill": "K22",
+     "title": "经典力学与动力学",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 23.225
+    },
+    {
+     "skill": "K32",
+     "title": "嵌入式与传感融合",
+     "count": 1,
+     "weight": 0.1667,
+     "lift": 19.354
+    }
+   ]
+  },
+  {
+   "direction": "S01",
+   "title": "访谈与人类行为数据",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 11,
+   "events_with_skills": 11,
+   "skill_tags": 15,
+   "skills": [
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 8,
+     "weight": 0.5333,
+     "lift": 37.535
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.1333,
+     "lift": 1.816
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 2,
+     "weight": 0.1333,
+     "lift": 9.384
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 2,
+     "weight": 0.1333,
+     "lift": 12.065
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 4.692
+    }
+   ]
+  },
+  {
+   "direction": "S02",
+   "title": "心理贝叶斯与因果推断",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 12,
+   "skill_tags": 19,
+   "skills": [
+    {
+     "skill": "K35",
+     "title": "计量经济学与因果识别",
+     "count": 11,
+     "weight": 0.5789,
+     "lift": 70.965
+    },
+    {
+     "skill": "K05",
+     "title": "概率与统计推断",
+     "count": 3,
+     "weight": 0.1579,
+     "lift": 12.903
+    },
+    {
+     "skill": "K37",
+     "title": "计算心理学",
+     "count": 2,
+     "weight": 0.1053,
+     "lift": 12.903
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 2,
+     "weight": 0.1053,
+     "lift": 11.06
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 0.832
+    }
+   ]
+  },
+  {
+   "direction": "S03",
+   "title": "心智与意图模型",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K37",
+     "title": "计算心理学",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 55.298
+    },
+    {
+     "skill": "K39",
+     "title": "认知与神经科学",
+     "count": 2,
+     "weight": 0.2222,
+     "lift": 29.492
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 4.281
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 7.373
+    }
+   ]
+  },
+  {
+   "direction": "S04",
+   "title": "多智能体社会仿真",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 14,
+   "events_with_skills": 14,
+   "skill_tags": 19,
+   "skills": [
+    {
+     "skill": "K40",
+     "title": "社会仿真与主体建模",
+     "count": 8,
+     "weight": 0.4211,
+     "lift": 35.39
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 6,
+     "weight": 0.3158,
+     "lift": 28.439
+    },
+    {
+     "skill": "K35",
+     "title": "计量经济学与因果识别",
+     "count": 2,
+     "weight": 0.1053,
+     "lift": 11.06
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 0.714
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 1.58
+    },
+    {
+     "skill": "K37",
+     "title": "计算心理学",
+     "count": 1,
+     "weight": 0.0526,
+     "lift": 5.53
+    }
+   ]
+  },
+  {
+   "direction": "S05",
+   "title": "经济与市场模拟",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 12,
+   "skill_tags": 17,
+   "skills": [
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 11,
+     "weight": 0.6471,
+     "lift": 26.612
+    },
+    {
+     "skill": "K40",
+     "title": "社会仿真与主体建模",
+     "count": 5,
+     "weight": 0.2941,
+     "lift": 25.806
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 1,
+     "weight": 0.0588,
+     "lift": 7.038
+    }
+   ]
+  },
+  {
+   "direction": "S06",
+   "title": "博弈论与机制设计",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 9,
+   "skill_tags": 13,
+   "skills": [
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 9,
+     "weight": 0.6923,
+     "lift": 84.455
+    },
+    {
+     "skill": "K03",
+     "title": "优化学",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 6.881
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 1.11
+    },
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 3.226
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 1,
+     "weight": 0.0769,
+     "lift": 5.735
+    }
+   ]
+  },
+  {
+   "direction": "S07",
+   "title": "社会智能基础模型",
+   "line": "industry",
+   "sector": "SECTORS",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 9,
+   "skill_tags": 12,
+   "skills": [
+    {
+     "skill": "K37",
+     "title": "计算心理学",
+     "count": 3,
+     "weight": 0.25,
+     "lift": 25.806
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": 3,
+     "weight": 0.25,
+     "lift": 22.119
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": 2,
+     "weight": 0.1667,
+     "lift": 11.469
+    },
+    {
+     "skill": "K40",
+     "title": "社会仿真与主体建模",
+     "count": 2,
+     "weight": 0.1667,
+     "lift": 13.763
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 1.11
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 9.384
+    }
+   ]
+  },
+  {
+   "direction": "T01",
+   "title": "工具调用与连接协议",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 12,
+   "events_with_skills": 9,
+   "skill_tags": 12,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 8,
+     "weight": 0.6667,
+     "lift": 19.661
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 5.735
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 3.97
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 3.226
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 0.394
+    }
+   ]
+  },
+  {
+   "direction": "T02",
+   "title": "上下文与长期记忆",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 5,
+   "events_with_skills": 5,
+   "skill_tags": 8,
+   "skills": [
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 3,
+     "weight": 0.375,
+     "lift": 17.419
+    },
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 2,
+     "weight": 0.25,
+     "lift": 8.848
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 10.322
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 5.994
+    },
+    {
+     "skill": "K50",
+     "title": "AI治理伦理与合规",
+     "count": 1,
+     "weight": 0.125,
+     "lift": 0.709
+    }
+   ]
+  },
+  {
+   "direction": "T03",
+   "title": "提示工程与确定性工作流",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 7,
+   "events_with_skills": 7,
+   "skill_tags": 11,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 3,
+     "weight": 0.2727,
+     "lift": 9.48
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 2.854
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 2,
+     "weight": 0.1818,
+     "lift": 18.959
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 5.104
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 6.032
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 4.281
+    },
+    {
+     "skill": "K49",
+     "title": "形式化方法与证明工程",
+     "count": 1,
+     "weight": 0.0909,
+     "lift": 13.271
+    }
+   ]
+  },
+  {
+   "direction": "T04",
+   "title": "Harness与Loop工程",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 15,
+   "events_with_skills": 11,
+   "skill_tags": 18,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 7,
+     "weight": 0.3889,
+     "lift": 14.076
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 3,
+     "weight": 0.1667,
+     "lift": 9.745
+    },
+    {
+     "skill": "K49",
+     "title": "形式化方法与证明工程",
+     "count": 2,
+     "weight": 0.1111,
+     "lift": 16.891
+    },
+    {
+     "skill": "K02",
+     "title": "理论数学",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 4.968
+    },
+    {
+     "skill": "K09",
+     "title": "分布式系统与云工程",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 2.222
+    },
+    {
+     "skill": "K15",
+     "title": "模型架构与表征",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 2.724
+    },
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 7.038
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 2.639
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0556,
+     "lift": 1.836
+    }
+   ]
+  },
+  {
+   "direction": "T05",
+   "title": "单智能体与计算机操作",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 13,
+   "events_with_skills": 7,
+   "skill_tags": 12,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 4,
+     "weight": 0.3333,
+     "lift": 12.639
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 3,
+     "weight": 0.25,
+     "lift": 18.097
+    },
+    {
+     "skill": "K19",
+     "title": "视觉与多模态学习",
+     "count": 2,
+     "weight": 0.1667,
+     "lift": 9.831
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 5.104
+    },
+    {
+     "skill": "K18",
+     "title": "信息检索与知识表示",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 4.147
+    },
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": 1,
+     "weight": 0.0833,
+     "lift": 4.147
+    }
+   ]
+  },
+  {
+   "direction": "T06",
+   "title": "多智能体编排与协同",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 6,
+   "events_with_skills": 6,
+   "skill_tags": 9,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 5,
+     "weight": 0.5556,
+     "lift": 18.433
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 1.665
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 5.955
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 14.076
+    },
+    {
+     "skill": "K40",
+     "title": "社会仿真与主体建模",
+     "count": 1,
+     "weight": 0.1111,
+     "lift": 10.322
+    }
+   ]
+  },
+  {
+   "direction": "T07",
+   "title": "智能体评测与红队",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 22,
+   "events_with_skills": 11,
+   "skill_tags": 15,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 7,
+     "weight": 0.4667,
+     "lift": 14.076
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 4,
+     "weight": 0.2667,
+     "lift": 3.632
+    },
+    {
+     "skill": "K12",
+     "title": "安全与隐私工程",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 4.692
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 3.248
+    },
+    {
+     "skill": "K14",
+     "title": "人机交互与人类监督",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 3.839
+    },
+    {
+     "skill": "K48",
+     "title": "系统可靠性与工程确认",
+     "count": 1,
+     "weight": 0.0667,
+     "lift": 1.836
+    }
+   ]
+  },
+  {
+   "direction": "T08",
+   "title": "自动研究与自我改进闭环",
+   "line": "industry",
+   "sector": "SECTORT",
+   "basis": "timeline",
+   "events": 9,
+   "events_with_skills": 9,
+   "skill_tags": 14,
+   "skills": [
+    {
+     "skill": "K21",
+     "title": "智能体与闭环工程",
+     "count": 4,
+     "weight": 0.2857,
+     "lift": 9.831
+    },
+    {
+     "skill": "K07",
+     "title": "实验设计与测量",
+     "count": 3,
+     "weight": 0.2143,
+     "lift": 3.33
+    },
+    {
+     "skill": "K08",
+     "title": "算法与计算理论",
+     "count": 3,
+     "weight": 0.2143,
+     "lift": 22.119
+    },
+    {
+     "skill": "K13",
+     "title": "软件工程与验证测试",
+     "count": 2,
+     "weight": 0.1429,
+     "lift": 7.94
+    },
+    {
+     "skill": "K04",
+     "title": "数值分析与科学计算",
+     "count": 1,
+     "weight": 0.0714,
+     "lift": 4.692
+    },
+    {
+     "skill": "K17",
+     "title": "强化学习与决策规划",
+     "count": 1,
+     "weight": 0.0714,
+     "lift": 8.602
+    }
+   ]
+  },
+  {
+   "direction": "ZA1",
+   "title": "就业与收入分配",
+   "line": "society",
+   "sector": "ZA",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX15",
+     "title": "劳动经济学与收入分配",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K35",
+     "title": "计量经济学与因果识别",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZA2",
+   "title": "社会保障与再分配",
+   "line": "society",
+   "sector": "ZA",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX16",
+     "title": "公共财政与社会保障",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX12",
+     "title": "比较政治与公共政策",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K36",
+     "title": "博弈论与机制设计",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZA3",
+   "title": "宏观经济与金融",
+   "line": "society",
+   "sector": "ZA",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "K35",
+     "title": "计量经济学与因果识别",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZB1",
+   "title": "医疗体系与药物可及",
+   "line": "society",
+   "sector": "ZB",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "K43",
+     "title": "临床与神经工程",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "KX06",
+     "title": "卫生政策与医疗体系",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZB2",
+   "title": "疫情与公共卫生",
+   "line": "society",
+   "sector": "ZB",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX04",
+     "title": "流行病学与公共卫生",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "KX06",
+     "title": "卫生政策与医疗体系",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZB3",
+   "title": "人口与生育",
+   "line": "society",
+   "sector": "ZB",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX05",
+     "title": "人口学与老龄化研究",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "KX12",
+     "title": "比较政治与公共政策",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZB4",
+   "title": "人体增强与基因干预",
+   "line": "society",
+   "sector": "ZB",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX20",
+     "title": "遗传学与生殖医学",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K39",
+     "title": "认知与神经科学",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K43",
+     "title": "临床与神经工程",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZB5",
+   "title": "身份认同与亲密关系",
+   "line": "society",
+   "sector": "ZB",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "K37",
+     "title": "计算心理学",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K38",
+     "title": "心理测量与访谈",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX18",
+     "title": "社会学与家庭社区研究",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZB6",
+   "title": "衰老干预与延寿",
+   "line": "society",
+   "sector": "ZB",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX19",
+     "title": "衰老生物学与延寿医学",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K43",
+     "title": "临床与神经工程",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX06",
+     "title": "卫生政策与医疗体系",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZC1",
+   "title": "气候与生态",
+   "line": "society",
+   "sector": "ZC",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX01",
+     "title": "气候科学与地球系统",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "KX02",
+     "title": "生态学与生物多样性",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZC2",
+   "title": "粮食与农业",
+   "line": "society",
+   "sector": "ZC",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX07",
+     "title": "作物科学与育种",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX08",
+     "title": "食品科学与替代蛋白",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX09",
+     "title": "农业经济与粮食安全",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZC3",
+   "title": "水",
+   "line": "society",
+   "sector": "ZC",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX03",
+     "title": "水文与水资源",
+     "count": null,
+     "weight": 1.0,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZC4",
+   "title": "住房与城市",
+   "line": "society",
+   "sector": "ZC",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX17",
+     "title": "城市研究与住房",
+     "count": null,
+     "weight": 1.0,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZC5",
+   "title": "能源与工业转型",
+   "line": "society",
+   "sector": "ZC",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "K28",
+     "title": "电力与能源系统",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX22",
+     "title": "能源经济与政策",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX01",
+     "title": "气候科学与地球系统",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZD1",
+   "title": "大国冲突与战争",
+   "line": "society",
+   "sector": "ZD",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX10",
+     "title": "国际安全与军控",
+     "count": null,
+     "weight": 1.0,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZD2",
+   "title": "国际经贸与南北关系",
+   "line": "society",
+   "sector": "ZD",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX11",
+     "title": "国际政治经济与发展",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "K34",
+     "title": "经济与金融系统",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZE1",
+   "title": "政治制度与国家能力",
+   "line": "society",
+   "sector": "ZE",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX12",
+     "title": "比较政治与公共政策",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": null,
+     "weight": 0.5,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZE2",
+   "title": "社会运动与公众抗争",
+   "line": "society",
+   "sector": "ZE",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX18",
+     "title": "社会学与家庭社区研究",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX12",
+     "title": "比较政治与公共政策",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "K41",
+     "title": "社会网络与制度研究",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  },
+  {
+   "direction": "ZE3",
+   "title": "文明存续与灾后社会",
+   "line": "society",
+   "sector": "ZE",
+   "basis": "taxonomy",
+   "events": null,
+   "events_with_skills": null,
+   "skill_tags": null,
+   "skills": [
+    {
+     "skill": "KX21",
+     "title": "灾难风险与社会韧性",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX10",
+     "title": "国际安全与军控",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    },
+    {
+     "skill": "KX05",
+     "title": "人口学与老龄化研究",
+     "count": null,
+     "weight": 0.3333,
+     "lift": null
+    }
+   ]
+  }
+ ]
+}

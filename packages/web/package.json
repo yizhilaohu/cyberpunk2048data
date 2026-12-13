@@ -1,0 +1,27 @@
+{
+  "name": "@cyberpunk2048data/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "只读网站：按专业方向找到相关节点，看清节点的来路和去路。静态发布到 GitHub Pages。",
+  "scripts": {
+    "data": "tsx scripts/build-data.ts",
+    "dev": "tsx scripts/build-data.ts && vite",
+    "build": "tsx scripts/build-data.ts && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cyberpunk2048data/graph-core": "workspace:*",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "happy-dom": "21.0.4",
+    "tsx": "4.23.15",
+    "vite": "8.4.2"
+  }
+}

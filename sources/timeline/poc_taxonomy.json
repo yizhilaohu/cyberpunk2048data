@@ -1,0 +1,3384 @@
+{
+ "directions": [
+  {
+   "id": "A01",
+   "title_zh": "AI搜索与研究助手",
+   "title_en": "AI search and research assistants",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "use": [
+     "2019-10-25",
+     "EV548A8F6C6A"
+    ],
+    "method": [
+     "2020-05-22",
+     "EV6E8D2250BE"
+    ],
+    "system": [
+     "2023-02-07",
+     "EV31FCA3731A"
+    ]
+   },
+   "count": {
+    "use": 1,
+    "method": 2,
+    "system": 3
+   }
+  },
+  {
+   "id": "A02",
+   "title_zh": "办公与企业知识应用",
+   "title_en": "Office and enterprise knowledge applications",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "system": [
+     "2023-09-21",
+     "EV6F5CCCA95E"
+    ]
+   },
+   "count": {
+    "system": 5
+   }
+  },
+  {
+   "id": "A03",
+   "title_zh": "客服与营销销售",
+   "title_en": "Customer service, marketing and sales",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "system": [
+     "2019-03-06",
+     "EV505498872B"
+    ],
+    "use": [
+     "2023-04",
+     "EVE963459CF5"
+    ]
+   },
+   "count": {
+    "system": 1,
+    "use": 2
+   }
+  },
+  {
+   "id": "A04",
+   "title_zh": "金融风控与投研",
+   "title_en": "Financial risk control and investment research",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "method": [
+     "2019-08-27",
+     "EVCA822119B9"
+    ],
+    "system": [
+     "2020-11-19",
+     "EV068595C7D5"
+    ],
+    "use": [
+     "2025-02-10",
+     "EVDADAD97627"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 4,
+    "use": 1
+   }
+  },
+  {
+   "id": "A05",
+   "title_zh": "医疗辅助与临床工作流",
+   "title_en": "Clinical assistance and clinical workflows",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "use": [
+     "2018-08-28",
+     "EVF68368DE95"
+    ],
+    "method": [
+     "2019-10-25",
+     "EVE59ED55FAB"
+    ],
+    "system": [
+     "2025-03-03",
+     "EVA55A9618B8"
+    ]
+   },
+   "count": {
+    "use": 4,
+    "method": 3,
+    "system": 2
+   }
+  },
+  {
+   "id": "A06",
+   "title_zh": "AI药物研发产品",
+   "title_en": "AI drug discovery products",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "use": [
+     "2020-01-30",
+     "EVE7A4E4128F"
+    ]
+   },
+   "count": {
+    "use": 2
+   }
+  },
+  {
+   "id": "A07",
+   "title_zh": "AI游戏与交互内容",
+   "title_en": "AI games and interactive content",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "system": [
+     "2019-04-13",
+     "EVEFAF4F8C2D"
+    ]
+   },
+   "count": {
+    "system": 7
+   }
+  },
+  {
+   "id": "A08",
+   "title_zh": "教育与个性化学习",
+   "title_en": "Education and personalised learning",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "system": [
+     "2023-03-14",
+     "EVA7E6449B89"
+    ],
+    "use": [
+     "2024-10-03",
+     "EV463FFD36C3"
+    ]
+   },
+   "count": {
+    "system": 3,
+    "use": 2
+   }
+  },
+  {
+   "id": "A09",
+   "title_zh": "法律与专业服务",
+   "title_en": "Legal and professional services",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "system": [
+     "2021-03-10",
+     "EV0473B56630"
+    ]
+   },
+   "count": {
+    "system": 5
+   }
+  },
+  {
+   "id": "A10",
+   "title_zh": "农业物流与环境应用",
+   "title_en": "Agriculture, logistics and environmental applications",
+   "sector": "SECTORA",
+   "sector_zh": "AI应用与行业交付",
+   "sector_en": "AI applications and industry delivery",
+   "first": {
+    "system": [
+     "2022-01",
+     "EV3EA1876801"
+    ],
+    "method": [
+     "2024-03-20",
+     "EVA3B1BA6544"
+    ]
+   },
+   "count": {
+    "system": 2,
+    "method": 1
+   }
+  },
+  {
+   "id": "C01",
+   "title_zh": "芯片架构与设计",
+   "title_en": "Chip architecture and design",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2018-10-10",
+     "EVCEE6465E06"
+    ],
+    "use": [
+     "2023-04-04",
+     "EVF8067E32BB"
+    ]
+   },
+   "count": {
+    "system": 7,
+    "use": 2
+   }
+  },
+  {
+   "id": "C02",
+   "title_zh": "先进制程与制造设备材料",
+   "title_en": "Advanced process nodes, fab equipment and materials",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2019",
+     "EV21FE372AFC"
+    ],
+    "use": [
+     "2023-12",
+     "EV264A2C7079"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "use": 1
+   }
+  },
+  {
+   "id": "C03",
+   "title_zh": "先进封装与芯粒互连",
+   "title_en": "Advanced packaging and chiplet interconnect",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2019-08-07",
+     "EV54899474C1"
+    ]
+   },
+   "count": {
+    "system": 7
+   }
+  },
+  {
+   "id": "C04",
+   "title_zh": "HBM与内存子系统",
+   "title_en": "HBM and memory subsystems",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "use": [
+     "2022-06-08",
+     "EV8F3BD79927"
+    ],
+    "system": [
+     "2024-02-26",
+     "EV1C858EF029"
+    ]
+   },
+   "count": {
+    "use": 2,
+    "system": 4
+   }
+  },
+  {
+   "id": "C05",
+   "title_zh": "SSD与分层存储硬件",
+   "title_en": "SSD and tiered storage hardware",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2018-02-20",
+     "EVBFB7569662"
+    ]
+   },
+   "count": {
+    "system": 7
+   }
+  },
+  {
+   "id": "C06",
+   "title_zh": "光通信与光模块",
+   "title_en": "Optical communication and optical modules",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2018",
+     "EVDFF3D8B2FD"
+    ],
+    "use": [
+     "2022",
+     "EVE13D2CC380"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "use": 2
+   }
+  },
+  {
+   "id": "C07",
+   "title_zh": "交换芯片与高速网络",
+   "title_en": "Switch silicon and high-speed networking",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "method": [
+     "2019",
+     "EVC7CC04787E"
+    ],
+    "use": [
+     "2019-12-09",
+     "EV1F09752CE5"
+    ],
+    "system": [
+     "2023-06-20",
+     "EVBDA0F5DAA2"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "use": 3,
+    "system": 3
+   }
+  },
+  {
+   "id": "C08",
+   "title_zh": "AI服务器与机架集成",
+   "title_en": "AI servers and rack integration",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "use": [
+     "2020-05-14",
+     "EVC5B6E49635"
+    ],
+    "system": [
+     "2024-03-18",
+     "EV5023428D67"
+    ]
+   },
+   "count": {
+    "use": 2,
+    "system": 4
+   }
+  },
+  {
+   "id": "C09",
+   "title_zh": "液冷与散热系统",
+   "title_en": "Liquid cooling and thermal systems",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "use": [
+     "2021-04-06",
+     "EV20F6DBBA59"
+    ],
+    "system": [
+     "2023-08",
+     "EV9668B69F7F"
+    ]
+   },
+   "count": {
+    "use": 2,
+    "system": 4
+   }
+  },
+  {
+   "id": "C10",
+   "title_zh": "供配电与储能设施",
+   "title_en": "Power delivery and energy storage facilities",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "use": [
+     "2022-04-21",
+     "EV1D68E0A8BE"
+    ],
+    "system": [
+     "2022-06-16",
+     "EV1C29B6839E"
+    ],
+    "method": [
+     "2026-04-16",
+     "EV67542443A7"
+    ]
+   },
+   "count": {
+    "use": 2,
+    "system": 2,
+    "method": 1
+   }
+  },
+  {
+   "id": "C11",
+   "title_zh": "土地电力与园区许可",
+   "title_en": "Land, power and campus permitting",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {},
+   "count": {}
+  },
+  {
+   "id": "C12",
+   "title_zh": "算力中心集群",
+   "title_en": "Compute-centre clusters",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2018-06-08",
+     "EV451DC6BF0F"
+    ],
+    "use": [
+     "2020-04",
+     "EVCA6EBC353B"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "use": 1
+   }
+  },
+  {
+   "id": "C13",
+   "title_zh": "边缘与端侧计算",
+   "title_en": "Edge and on-device computing",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2018-10-10",
+     "EVCEE6465E06"
+    ]
+   },
+   "count": {
+    "system": 7
+   }
+  },
+  {
+   "id": "C14",
+   "title_zh": "太空计算与轨道数据中心",
+   "title_en": "Space computing and orbital data centres",
+   "sector": "SECTORC",
+   "sector_zh": "计算与物理基础设施",
+   "sector_en": "Compute and physical infrastructure",
+   "first": {
+    "system": [
+     "2026-10-30",
+     "EV4165EC6683"
+    ]
+   },
+   "count": {
+    "system": 1
+   }
+  },
+  {
+   "id": "D01",
+   "title_zh": "数据权利与获取",
+   "title_en": "Data rights and acquisition",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2019-12-13",
+     "EV1DE43D9615"
+    ]
+   },
+   "count": {
+    "system": 6
+   }
+  },
+  {
+   "id": "D02",
+   "title_zh": "数据工程与清洗",
+   "title_en": "Data engineering and cleaning",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2019-10-23",
+     "EV02F1BFB686"
+    ],
+    "use": [
+     "2026-02-25",
+     "EV01731A0262"
+    ]
+   },
+   "count": {
+    "system": 10,
+    "use": 1
+   }
+  },
+  {
+   "id": "D03",
+   "title_zh": "标注与人类反馈",
+   "title_en": "Annotation and human feedback",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2018-10-31",
+     "EVD4186D2303"
+    ],
+    "method": [
+     "2020-09-02",
+     "EV39DFE5BF5D"
+    ],
+    "use": [
+     "2022-01-27",
+     "EV523216E5F0"
+    ]
+   },
+   "count": {
+    "system": 5,
+    "method": 2,
+    "use": 1
+   }
+  },
+  {
+   "id": "D04",
+   "title_zh": "合成数据与生成管线",
+   "title_en": "Synthetic data and generation pipelines",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2022-09-30",
+     "EV43FB0F2769"
+    ],
+    "method": [
+     "2023-06-20",
+     "EV556E30A25C"
+    ]
+   },
+   "count": {
+    "system": 5,
+    "method": 2
+   }
+  },
+  {
+   "id": "D05",
+   "title_zh": "知识工程与本体图谱",
+   "title_en": "Knowledge engineering and ontology graphs",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2018-05-23",
+     "EV73E21F6E8B"
+    ]
+   },
+   "count": {
+    "system": 4
+   }
+  },
+  {
+   "id": "D06",
+   "title_zh": "向量检索与混合检索",
+   "title_en": "Vector and hybrid retrieval",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2020-04-10",
+     "EVFE452C3B1A"
+    ],
+    "method": [
+     "2020-04-27",
+     "EVD4073FEB9B"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "method": 2
+   }
+  },
+  {
+   "id": "D07",
+   "title_zh": "数据版本与血缘",
+   "title_en": "Data versioning and lineage",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2020",
+     "EV249E3093DD"
+    ]
+   },
+   "count": {
+    "system": 6
+   }
+  },
+  {
+   "id": "D08",
+   "title_zh": "评测数据与基准设计",
+   "title_en": "Evaluation data and benchmark design",
+   "sector": "SECTORD",
+   "sector_zh": "数据与知识工程",
+   "sector_en": "Data and knowledge engineering",
+   "first": {
+    "system": [
+     "2019-02-13",
+     "EV3E99948BA8"
+    ],
+    "method": [
+     "2020-07",
+     "EVE169A9AC7C"
+    ]
+   },
+   "count": {
+    "system": 19,
+    "method": 2
+   }
+  },
+  {
+   "id": "E01",
+   "title_zh": "AI软件工程与Vibe Coding",
+   "title_en": "AI software engineering and vibe coding",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2019-05-30",
+     "EV96095FC794"
+    ],
+    "use": [
+     "2025-07-12",
+     "EVFF6B5C9915"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "use": 1
+   }
+  },
+  {
+   "id": "E02",
+   "title_zh": "AI辅助芯片设计",
+   "title_en": "AI-assisted chip design",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2019",
+     "EVEB1F1570DE"
+    ],
+    "use": [
+     "2021-06",
+     "EVE8A737ABDD"
+    ],
+    "method": [
+     "2021-12-05",
+     "EV176B34C0EB"
+    ]
+   },
+   "count": {
+    "system": 3,
+    "use": 3,
+    "method": 1
+   }
+  },
+  {
+   "id": "E03",
+   "title_zh": "AI算子移植与系统优化",
+   "title_en": "AI operator porting and systems optimisation",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2018-10",
+     "EVC80A34208C"
+    ],
+    "method": [
+     "2022-07-09",
+     "EVC0B9575029"
+    ]
+   },
+   "count": {
+    "system": 5,
+    "method": 1
+   }
+  },
+  {
+   "id": "E04",
+   "title_zh": "工业设计制造与数字孪生",
+   "title_en": "Industrial design, manufacturing and digital twins",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2018",
+     "EV50180762EB"
+    ],
+    "use": [
+     "2019-04-22",
+     "EV00A5EF6DAC"
+    ],
+    "method": [
+     "2024-12-18",
+     "EVA43D90FCF7"
+    ]
+   },
+   "count": {
+    "system": 3,
+    "use": 3,
+    "method": 1
+   }
+  },
+  {
+   "id": "E05",
+   "title_zh": "自动驾驶与移动自主系统",
+   "title_en": "Autonomous driving and mobile autonomy",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2019-08-21",
+     "EV2630F98709"
+    ],
+    "use": [
+     "2023-08-10",
+     "EVE5E1C9F426"
+    ]
+   },
+   "count": {
+    "system": 4,
+    "use": 3
+   }
+  },
+  {
+   "id": "E06",
+   "title_zh": "商业航天与自主任务",
+   "title_en": "Commercial space and autonomous missions",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2020-09-03",
+     "EVD27FA52226"
+    ],
+    "use": [
+     "2020-10-20",
+     "EV6B4B8CBFC1"
+    ]
+   },
+   "count": {
+    "system": 4,
+    "use": 7
+   }
+  },
+  {
+   "id": "E07",
+   "title_zh": "脑机接口与神经工程",
+   "title_en": "Brain-computer interfaces and neural engineering",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "system": [
+     "2018-09-05",
+     "EVCF8AA8D962"
+    ],
+    "method": [
+     "2019-04-24",
+     "EVCA94A233F4"
+    ],
+    "use": [
+     "2024-08-14",
+     "EV0635A37A45"
+    ]
+   },
+   "count": {
+    "system": 1,
+    "method": 6,
+    "use": 1
+   }
+  },
+  {
+   "id": "E08",
+   "title_zh": "通信网络与基础设施优化",
+   "title_en": "Telecom network and infrastructure optimisation",
+   "sector": "SECTORE",
+   "sector_zh": "工程智能",
+   "sector_en": "AI for engineering",
+   "first": {
+    "use": [
+     "2018-04",
+     "EV6ED244A8B5"
+    ],
+    "system": [
+     "2024-03-26",
+     "EV8C4D88129D"
+    ]
+   },
+   "count": {
+    "use": 6,
+    "system": 2
+   }
+  },
+  {
+   "id": "F01",
+   "title_zh": "数学推理与形式验证",
+   "title_en": "Mathematical reasoning and formal verification",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "system": [
+     "2019-10-21",
+     "EVADABDD5A6E"
+    ],
+    "method": [
+     "2026-05-21",
+     "EV23EDF44106"
+    ]
+   },
+   "count": {
+    "system": 11,
+    "method": 2
+   }
+  },
+  {
+   "id": "F02",
+   "title_zh": "物理与工程代理模型",
+   "title_en": "Physics and engineering surrogate models",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "system": [
+     "2018-06-19",
+     "EVB72962C716"
+    ],
+    "method": [
+     "2019-06-04",
+     "EV1089E5D034"
+    ],
+    "use": [
+     "2025-02-25",
+     "EVB1D0E02357"
+    ]
+   },
+   "count": {
+    "system": 10,
+    "method": 6,
+    "use": 2
+   }
+  },
+  {
+   "id": "F03",
+   "title_zh": "生物序列与结构模型",
+   "title_en": "Biological sequence and structure models",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "system": [
+     "2019-06-11",
+     "EV65F45A586E"
+    ]
+   },
+   "count": {
+    "system": 8
+   }
+  },
+  {
+   "id": "F04",
+   "title_zh": "分子生成与药物设计",
+   "title_en": "Molecule generation and drug design",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "method": [
+     "2018-11-02",
+     "EV1B6FEC7742"
+    ],
+    "system": [
+     "2019",
+     "EVF676996266"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 3
+   }
+  },
+  {
+   "id": "F05",
+   "title_zh": "化学材料逆向设计",
+   "title_en": "Inverse design of chemicals and materials",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "system": [
+     "2019",
+     "EV4C090B6909"
+    ],
+    "method": [
+     "2021",
+     "EVD9FEB9E704"
+    ]
+   },
+   "count": {
+    "system": 4,
+    "method": 2
+   }
+  },
+  {
+   "id": "F06",
+   "title_zh": "干湿闭环自动实验室",
+   "title_en": "Closed-loop dry/wet autonomous laboratories",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "system": [
+     "2019-08-28",
+     "EV15956000FD"
+    ]
+   },
+   "count": {
+    "system": 9
+   }
+  },
+  {
+   "id": "F07",
+   "title_zh": "组学与细胞系统模型",
+   "title_en": "Omics and cellular system models",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "system": [
+     "2018-10-03",
+     "EV47329DB6AE"
+    ]
+   },
+   "count": {
+    "system": 6
+   }
+  },
+  {
+   "id": "F08",
+   "title_zh": "能源气候与聚变智能",
+   "title_en": "AI for energy, climate and fusion",
+   "sector": "SECTORF",
+   "sector_zh": "科学智能",
+   "sector_en": "AI for science",
+   "first": {
+    "use": [
+     "2019-02",
+     "EV3B97774ED7"
+    ],
+    "system": [
+     "2022-02-16",
+     "EV40805AA00D"
+    ],
+    "method": [
+     "2022-11-03",
+     "EVF7764163AF"
+    ]
+   },
+   "count": {
+    "use": 2,
+    "system": 4,
+    "method": 4
+   }
+  },
+  {
+   "id": "G01",
+   "title_zh": "算力市场与容量交易",
+   "title_en": "Compute markets and capacity trading",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {
+    "system": [
+     "2023-10-31",
+     "EV8BB6C3C04F"
+    ]
+   },
+   "count": {
+    "system": 5
+   }
+  },
+  {
+   "id": "G02",
+   "title_zh": "算力租赁金融与衍生品",
+   "title_en": "Compute leasing finance and derivatives",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {},
+   "count": {}
+  },
+  {
+   "id": "G03",
+   "title_zh": "Token聚合与模型路由",
+   "title_en": "Token aggregation and model routing",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {
+    "method": [
+     "2023-05-09",
+     "EV1A4058BDE2"
+    ],
+    "system": [
+     "2024-03-18",
+     "EVDA091FA495"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 5
+   }
+  },
+  {
+   "id": "G04",
+   "title_zh": "Token标准化资产与金融化",
+   "title_en": "Standardised token assets and financialisation",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {},
+   "count": {}
+  },
+  {
+   "id": "G05",
+   "title_zh": "AI安全与对齐保障",
+   "title_en": "AI safety and alignment assurance",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {
+    "system": [
+     "2018-02-24",
+     "EVBE6D423736"
+    ],
+    "method": [
+     "2019-10-25",
+     "EVE59ED55FAB"
+    ]
+   },
+   "count": {
+    "system": 8,
+    "method": 1
+   }
+  },
+  {
+   "id": "G06",
+   "title_zh": "AI治理伦理与组织制度",
+   "title_en": "AI governance, ethics and organisational rules",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {
+    "method": [
+     "2020-01-03",
+     "EVF434A0882B"
+    ],
+    "system": [
+     "2022-05-26",
+     "EV2418B33047"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 4
+   }
+  },
+  {
+   "id": "G07",
+   "title_zh": "人类监督与交互反馈",
+   "title_en": "Human oversight and interactive feedback",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {
+    "method": [
+     "2020-01-27",
+     "EV4517D5691C"
+    ]
+   },
+   "count": {
+    "method": 6
+   }
+  },
+  {
+   "id": "G08",
+   "title_zh": "内容溯源与社会信任",
+   "title_en": "Content provenance and social trust",
+   "sector": "SECTORG",
+   "sector_zh": "智能社会与治理",
+   "sector_en": "AI society and governance",
+   "first": {
+    "system": [
+     "2022-01-26",
+     "EV9AEDF47A63"
+    ]
+   },
+   "count": {
+    "system": 3
+   }
+  },
+  {
+   "id": "M01",
+   "title_zh": "大语言与代码基础模型",
+   "title_en": "Large language and code foundation models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "system": [
+     "2018-06-11",
+     "EVC4C6A683DC"
+    ],
+    "method": [
+     "2020-01-23",
+     "EVE9B72BA995"
+    ],
+    "use": [
+     "2023-11-06",
+     "EV001EBCF6BD"
+    ]
+   },
+   "count": {
+    "system": 30,
+    "method": 7,
+    "use": 2
+   }
+  },
+  {
+   "id": "M02",
+   "title_zh": "视觉理解与图像生成",
+   "title_en": "Visual understanding and image generation",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "system": [
+     "2020-06-19",
+     "EV28B5065677"
+    ]
+   },
+   "count": {
+    "system": 7
+   }
+  },
+  {
+   "id": "M03",
+   "title_zh": "语音识别ASR",
+   "title_en": "Speech recognition (ASR)",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2020-05-16",
+     "EVD449C3DE11"
+    ],
+    "system": [
+     "2022-09-21",
+     "EV43675AC117"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 1
+   }
+  },
+  {
+   "id": "M04",
+   "title_zh": "语音合成TTS",
+   "title_en": "Speech synthesis (TTS)",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2020-06-08",
+     "EVD229892680"
+    ]
+   },
+   "count": {
+    "method": 1
+   }
+  },
+  {
+   "id": "M05",
+   "title_zh": "音频音乐与实时语音模型",
+   "title_en": "Audio, music and real-time voice models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "system": [
+     "2023-06-08",
+     "EV674F5C05AA"
+    ]
+   },
+   "count": {
+    "system": 2
+   }
+  },
+  {
+   "id": "M06",
+   "title_zh": "视频与多模态基础模型",
+   "title_en": "Video and multimodal foundation models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2021-02-26",
+     "EVE00AAEB3C8"
+    ],
+    "system": [
+     "2022-03-23",
+     "EVC18B932E60"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 7
+   }
+  },
+  {
+   "id": "M07",
+   "title_zh": "嵌入与表征模型",
+   "title_en": "Embedding and representation models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2018-10-11",
+     "EV7F1389D35A"
+    ],
+    "system": [
+     "2021-01-05",
+     "EVBBA4291536"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 2
+   }
+  },
+  {
+   "id": "M08",
+   "title_zh": "重排与相关性模型",
+   "title_en": "Reranking and relevance models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2020-03-14",
+     "EV7657EB0C04"
+    ],
+    "system": [
+     "2021-04-17",
+     "EV5FF6E6F3CC"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 1
+   }
+  },
+  {
+   "id": "M09",
+   "title_zh": "世界模型与可交互环境",
+   "title_en": "World models and interactive environments",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2018-03-27",
+     "EV4312CBB503"
+    ],
+    "system": [
+     "2025-08-05",
+     "EVC8175BF7B9"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 1
+   }
+  },
+  {
+   "id": "M10",
+   "title_zh": "决策与强化学习模型",
+   "title_en": "Decision-making and reinforcement learning models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2018-12",
+     "EV3FF4C67B9A"
+    ],
+    "system": [
+     "2021-06-02",
+     "EV2508B46F20"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 3
+   }
+  },
+  {
+   "id": "M11",
+   "title_zh": "个性化与持续学习模型",
+   "title_en": "Personalisation and continual learning models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2020-04-15",
+     "EV37AE2D7A54"
+    ]
+   },
+   "count": {
+    "method": 1
+   }
+  },
+  {
+   "id": "M12",
+   "title_zh": "通用智能与递归自改进研究",
+   "title_en": "General intelligence and recursive self-improvement research",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {},
+   "count": {}
+  },
+  {
+   "id": "M13",
+   "title_zh": "传统机器学习与时序预测",
+   "title_en": "Classical machine learning and time-series forecasting",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2018-12-28",
+     "EV1926B9E09B"
+    ],
+    "system": [
+     "2025-01-08",
+     "EVA4023C1E78"
+    ]
+   },
+   "count": {
+    "method": 4,
+    "system": 1
+   }
+  },
+  {
+   "id": "M14",
+   "title_zh": "图学习与关系模型",
+   "title_en": "Graph learning and relational models",
+   "sector": "SECTORM",
+   "sector_zh": "模型与学习系统",
+   "sector_en": "Models and learning systems",
+   "first": {
+    "method": [
+     "2018-10-01",
+     "EV82C4CB285A"
+    ],
+    "system": [
+     "2019-11-13",
+     "EV8CBA8B9FF8"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 1
+   }
+  },
+  {
+   "id": "P01",
+   "title_zh": "云与资源虚拟化",
+   "title_en": "Cloud and resource virtualisation",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2018-05-03",
+     "EV3970DF0B75"
+    ],
+    "use": [
+     "2020-02",
+     "EV1B99BD5D00"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "use": 1
+   }
+  },
+  {
+   "id": "P02",
+   "title_zh": "容器与集群编排",
+   "title_en": "Containers and cluster orchestration",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2018-05-22",
+     "EVB13B7E7CE9"
+    ]
+   },
+   "count": {
+    "system": 6
+   }
+  },
+  {
+   "id": "P03",
+   "title_zh": "数据库与事务系统",
+   "title_en": "Databases and transactional systems",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2018-04-19",
+     "EVAA7DA97020"
+    ]
+   },
+   "count": {
+    "system": 4
+   }
+  },
+  {
+   "id": "P04",
+   "title_zh": "对象存储与数据湖",
+   "title_en": "Object storage and data lakes",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2020",
+     "EV249E3093DD"
+    ],
+    "method": [
+     "2021-01",
+     "EVB06B66C0CD"
+    ]
+   },
+   "count": {
+    "system": 5,
+    "method": 1
+   }
+  },
+  {
+   "id": "P05",
+   "title_zh": "分布式训练平台",
+   "title_en": "Distributed training platforms",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "method": [
+     "2018-04-11",
+     "EV1BFFAEA952"
+    ],
+    "system": [
+     "2019-09-17",
+     "EV2A860930C6"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 4
+   }
+  },
+  {
+   "id": "P06",
+   "title_zh": "编译器算子与加速运行时",
+   "title_en": "Compilers, operators and accelerated runtimes",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2018-10",
+     "EVC80A34208C"
+    ],
+    "use": [
+     "2023-06-07",
+     "EV53C720A7E1"
+    ]
+   },
+   "count": {
+    "system": 5,
+    "use": 1
+   }
+  },
+  {
+   "id": "P07",
+   "title_zh": "模型推理服务",
+   "title_en": "Model inference serving",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2020-06-11",
+     "EV13119A71B3"
+    ]
+   },
+   "count": {
+    "system": 5
+   }
+  },
+  {
+   "id": "P08",
+   "title_zh": "可观测性与可靠性",
+   "title_en": "Observability and reliability",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2019-11-20",
+     "EVF35BAA7F4D"
+    ]
+   },
+   "count": {
+    "system": 4
+   }
+  },
+  {
+   "id": "P09",
+   "title_zh": "安全与隐私平台",
+   "title_en": "Security and privacy platforms",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "method": [
+     "2018-07-31",
+     "EV077FDEC6AC"
+    ],
+    "system": [
+     "2019-03-06",
+     "EVBB114E934D"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 4
+   }
+  },
+  {
+   "id": "P10",
+   "title_zh": "MLOps与模型生命周期",
+   "title_en": "MLOps and the model lifecycle",
+   "sector": "SECTORP",
+   "sector_zh": "系统与平台软件",
+   "sector_en": "Systems and platform software",
+   "first": {
+    "system": [
+     "2018-06-05",
+     "EV561BDF57A6"
+    ]
+   },
+   "count": {
+    "system": 4
+   }
+  },
+  {
+   "id": "R01",
+   "title_zh": "人形与通用机器人本体",
+   "title_en": "Humanoid and general-purpose robot bodies",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "use": [
+     "2023-08-10",
+     "EVE5E1C9F426"
+    ],
+    "system": [
+     "2024-04-17",
+     "EVFDBC896F2B"
+    ]
+   },
+   "count": {
+    "use": 4,
+    "system": 2
+   }
+  },
+  {
+   "id": "R02",
+   "title_zh": "执行器与灵巧操作硬件",
+   "title_en": "Actuators and dexterous manipulation hardware",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2018-07-30",
+     "EVE431B19068"
+    ],
+    "use": [
+     "2025-12",
+     "EVA3D8773EEC"
+    ]
+   },
+   "count": {
+    "system": 7,
+    "use": 1
+   }
+  },
+  {
+   "id": "R03",
+   "title_zh": "传感器与实时嵌入式",
+   "title_en": "Sensors and real-time embedded systems",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2018-04-17",
+     "EVFFD8174501"
+    ]
+   },
+   "count": {
+    "system": 6
+   }
+  },
+  {
+   "id": "R04",
+   "title_zh": "运动控制与安全控制",
+   "title_en": "Motion control and safety control",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2018",
+     "EV1A8534E2CE"
+    ]
+   },
+   "count": {
+    "system": 6
+   }
+  },
+  {
+   "id": "R05",
+   "title_zh": "定位导航与空间感知",
+   "title_en": "Localisation, navigation and spatial perception",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2020-07-01",
+     "EV891E56CAC4"
+    ],
+    "use": [
+     "2026-01-30",
+     "EVEA03688220"
+    ]
+   },
+   "count": {
+    "system": 6,
+    "use": 1
+   }
+  },
+  {
+   "id": "R06",
+   "title_zh": "仿真数字孪生与Sim2Real",
+   "title_en": "Simulation, digital twins and sim-to-real",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2018-07-30",
+     "EVE431B19068"
+    ],
+    "method": [
+     "2018-10-12",
+     "EV20DCDD4603"
+    ]
+   },
+   "count": {
+    "system": 8,
+    "method": 1
+   }
+  },
+  {
+   "id": "R07",
+   "title_zh": "VLA与动作基础模型",
+   "title_en": "Vision-language-action and action foundation models",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2022-04-04",
+     "EV4C729E4E55"
+    ],
+    "method": [
+     "2023-07-28",
+     "EVEDE22E5BA9"
+    ]
+   },
+   "count": {
+    "system": 7,
+    "method": 2
+   }
+  },
+  {
+   "id": "R08",
+   "title_zh": "机器人群体与部署运维",
+   "title_en": "Robot fleets, deployment and operations",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2021-05",
+     "EV117A01EA6F"
+    ],
+    "use": [
+     "2024-06-27",
+     "EVAE29995EAE"
+    ]
+   },
+   "count": {
+    "system": 3,
+    "use": 2
+   }
+  },
+  {
+   "id": "R09",
+   "title_zh": "工业机械臂与移动空中本体",
+   "title_en": "Industrial arms and mobile and aerial platforms",
+   "sector": "SECTORR",
+   "sector_zh": "机器人与具身系统",
+   "sector_en": "Robotics and embodied systems",
+   "first": {
+    "system": [
+     "2020-06-16",
+     "EV963041CCE4"
+    ],
+    "use": [
+     "2024-01-25",
+     "EV1235AF7C57"
+    ]
+   },
+   "count": {
+    "system": 4,
+    "use": 2
+   }
+  },
+  {
+   "id": "S01",
+   "title_zh": "访谈与人类行为数据",
+   "title_en": "Interviews and human behaviour data",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "system": [
+     "2020-03-10",
+     "EVC57092D617"
+    ],
+    "method": [
+     "2022-09-14",
+     "EV76B09B35D2"
+    ],
+    "use": [
+     "2026-04-14",
+     "EVC71BC4E771"
+    ]
+   },
+   "count": {
+    "system": 4,
+    "method": 3,
+    "use": 1
+   }
+  },
+  {
+   "id": "S02",
+   "title_zh": "心理贝叶斯与因果推断",
+   "title_en": "Psychological, Bayesian and causal inference",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "method": [
+     "2018",
+     "EVE2E991CB70"
+    ],
+    "system": [
+     "2020-11-09",
+     "EV77DF3E328D"
+    ]
+   },
+   "count": {
+    "method": 5,
+    "system": 2
+   }
+  },
+  {
+   "id": "S03",
+   "title_zh": "心智与意图模型",
+   "title_en": "Models of mind and intent",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "method": [
+     "2018-07",
+     "EV171D6F1DD7"
+    ],
+    "system": [
+     "2023-10-24",
+     "EV191DF2151F"
+    ]
+   },
+   "count": {
+    "method": 3,
+    "system": 3
+   }
+  },
+  {
+   "id": "S04",
+   "title_zh": "多智能体社会仿真",
+   "title_en": "Multi-agent social simulation",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "method": [
+     "2018-03",
+     "EVCC655F5631"
+    ],
+    "system": [
+     "2023-12-06",
+     "EV769A42DF90"
+    ]
+   },
+   "count": {
+    "method": 7,
+    "system": 6
+   }
+  },
+  {
+   "id": "S05",
+   "title_zh": "经济与市场模拟",
+   "title_en": "Economic and market simulation",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "system": [
+     "2019-04-26",
+     "EV29C814B450"
+    ],
+    "method": [
+     "2019-07",
+     "EV476B024D57"
+    ],
+    "use": [
+     "2025-02-10",
+     "EVDADAD97627"
+    ]
+   },
+   "count": {
+    "system": 7,
+    "method": 3,
+    "use": 2
+   }
+  },
+  {
+   "id": "S06",
+   "title_zh": "博弈论与机制设计",
+   "title_en": "Game theory and mechanism design",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "system": [
+     "2019-02-01",
+     "EV725DF543E3"
+    ],
+    "method": [
+     "2019-06",
+     "EVFF9E1FE993"
+    ]
+   },
+   "count": {
+    "system": 5,
+    "method": 4
+   }
+  },
+  {
+   "id": "S07",
+   "title_zh": "社会智能基础模型",
+   "title_en": "Social intelligence foundation models",
+   "sector": "SECTORS",
+   "sector_zh": "社会智能",
+   "sector_en": "Social intelligence",
+   "first": {
+    "system": [
+     "2019-11",
+     "EVC30D7BCD3E"
+    ],
+    "method": [
+     "2020-01-27",
+     "EV4517D5691C"
+    ]
+   },
+   "count": {
+    "system": 8,
+    "method": 1
+   }
+  },
+  {
+   "id": "T01",
+   "title_zh": "工具调用与连接协议",
+   "title_en": "Tool calling and connection protocols",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "method": [
+     "2022-10-06",
+     "EV1EBB17440F"
+    ],
+    "system": [
+     "2023-06-13",
+     "EV9E18F5BB74"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 4
+   }
+  },
+  {
+   "id": "T02",
+   "title_zh": "上下文与长期记忆",
+   "title_en": "Context and long-term memory",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "system": [
+     "2023-10-12",
+     "EV79EAB6BF86"
+    ]
+   },
+   "count": {
+    "system": 1
+   }
+  },
+  {
+   "id": "T03",
+   "title_zh": "提示工程与确定性工作流",
+   "title_en": "Prompt engineering and deterministic workflows",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "method": [
+     "2021-10-04",
+     "EVFB192FBFBC"
+    ],
+    "system": [
+     "2023-10-05",
+     "EVF199BF8437"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 1
+   }
+  },
+  {
+   "id": "T04",
+   "title_zh": "Harness与Loop工程",
+   "title_en": "Harness and loop engineering",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "method": [
+     "2022-10-06",
+     "EV1EBB17440F"
+    ],
+    "system": [
+     "2023-03-20",
+     "EVD5D7F40E0F"
+    ]
+   },
+   "count": {
+    "method": 2,
+    "system": 5
+   }
+  },
+  {
+   "id": "T05",
+   "title_zh": "单智能体与计算机操作",
+   "title_en": "Single agents and computer use",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "system": [
+     "2024-10-22",
+     "EV3A605FCE34"
+    ]
+   },
+   "count": {
+    "system": 7
+   }
+  },
+  {
+   "id": "T06",
+   "title_zh": "多智能体编排与协同",
+   "title_en": "Multi-agent orchestration and collaboration",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "system": [
+     "2023-08-16",
+     "EV4F256599EE"
+    ]
+   },
+   "count": {
+    "system": 2
+   }
+  },
+  {
+   "id": "T07",
+   "title_zh": "智能体评测与红队",
+   "title_en": "Agent evaluation and red-teaming",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "method": [
+     "2022-10-06",
+     "EV1EBB17440F"
+    ],
+    "system": [
+     "2023-08-07",
+     "EV1FB13DD6DC"
+    ]
+   },
+   "count": {
+    "method": 1,
+    "system": 6
+   }
+  },
+  {
+   "id": "T08",
+   "title_zh": "自动研究与自我改进闭环",
+   "title_en": "Automated research and self-improvement loops",
+   "sector": "SECTORT",
+   "sector_zh": "智能体与运行系统",
+   "sector_en": "Agents and runtime systems",
+   "first": {
+    "system": [
+     "2024-08-12",
+     "EV176E09AE61"
+    ],
+    "use": [
+     "2025-05-14",
+     "EVE32880CA84"
+    ]
+   },
+   "count": {
+    "system": 1,
+    "use": 1
+   }
+  }
+ ],
+ "families": [
+  {
+   "id": "X01",
+   "title_zh": "前沿通用模型",
+   "title_en": "Frontier general-purpose models",
+   "descriptors": [
+    "M01",
+    "G05"
+   ]
+  },
+  {
+   "id": "X02",
+   "title_zh": "开放权重扩散",
+   "title_en": "Open-weight proliferation",
+   "descriptors": [
+    "M01",
+    "K16"
+   ]
+  },
+  {
+   "id": "X03",
+   "title_zh": "生成内容与深度伪造",
+   "title_en": "Generated content and deepfakes",
+   "descriptors": [
+    "G08",
+    "M02",
+    "M06"
+   ]
+  },
+  {
+   "id": "X04",
+   "title_zh": "训练数据与版权",
+   "title_en": "Training data and copyright",
+   "descriptors": [
+    "D01"
+   ]
+  },
+  {
+   "id": "X05",
+   "title_zh": "算力芯片与能源",
+   "title_en": "Compute, chips and energy",
+   "descriptors": [
+    "C01",
+    "C04",
+    "C12",
+    "C10"
+   ]
+  },
+  {
+   "id": "X06",
+   "title_zh": "自主智能体与网络安全",
+   "title_en": "Autonomous agents and cybersecurity",
+   "descriptors": [
+    "T05",
+    "T07",
+    "K12",
+    "P09"
+   ]
+  },
+  {
+   "id": "X07",
+   "title_zh": "生化双用途",
+   "title_en": "Biological and chemical dual use",
+   "descriptors": [
+    "F03",
+    "F04",
+    "G05"
+   ]
+  },
+  {
+   "id": "X08",
+   "title_zh": "算法决策与歧视",
+   "title_en": "Algorithmic decisions and discrimination",
+   "descriptors": [
+    "K50",
+    "G06"
+   ]
+  },
+  {
+   "id": "X09",
+   "title_zh": "生物识别与监控",
+   "title_en": "Biometrics and surveillance",
+   "descriptors": [
+    "K12",
+    "P09"
+   ]
+  },
+  {
+   "id": "X10",
+   "title_zh": "自动驾驶与机器人",
+   "title_en": "Autonomous driving and robots",
+   "descriptors": [
+    "E05",
+    "R01",
+    "R04"
+   ]
+  },
+  {
+   "id": "X11",
+   "title_zh": "医疗与科学 AI",
+   "title_en": "Medical and scientific AI",
+   "descriptors": [
+    "A05",
+    "F03"
+   ]
+  },
+  {
+   "id": "X12",
+   "title_zh": "劳动与就业",
+   "title_en": "Labour and employment",
+   "descriptors": [
+    "K51",
+    "I22",
+    "I23"
+   ]
+  },
+  {
+   "id": "X13",
+   "title_zh": "未成年人与陪伴聊天",
+   "title_en": "Minors and companion chatbots",
+   "descriptors": [
+    "G07",
+    "K14"
+   ]
+  },
+  {
+   "id": "X14",
+   "title_zh": "军事与自主武器",
+   "title_en": "Military and autonomous weapons",
+   "descriptors": [
+    "G05",
+    "G06"
+   ]
+  },
+  {
+   "id": "X15",
+   "title_zh": "选举与信息生态",
+   "title_en": "Elections and the information ecosystem",
+   "descriptors": [
+    "G08"
+   ]
+  },
+  {
+   "id": "X16",
+   "title_zh": "平台推荐与内容治理",
+   "title_en": "Platform recommendation and content governance",
+   "descriptors": [
+    "G08",
+    "K41"
+   ]
+  },
+  {
+   "id": "X17",
+   "title_zh": "AI 夸大宣传与消费者保护",
+   "title_en": "AI hype and consumer protection",
+   "descriptors": [
+    "K50",
+    "A03"
+   ]
+  }
+ ],
+ "ladders": [
+  {
+   "family": "X01",
+   "bloc": "china",
+   "events": 10,
+   "first": {
+    "text": [
+     "2019-06-17",
+     "EV96BD00F3DF"
+    ],
+    "in_force": [
+     "2023-08-15",
+     "EV30FD64F454"
+    ],
+    "enforced": [
+     "2026-11-20",
+     "EV82905FE32E"
+    ]
+   }
+  },
+  {
+   "family": "X01",
+   "bloc": "europe",
+   "events": 22,
+   "first": {
+    "text": [
+     "2020-07-17",
+     "EV6A2896C847"
+    ],
+    "enforced": [
+     "2023-03-30",
+     "EV8D3B9E35D5"
+    ],
+    "in_force": [
+     "2023-04-24",
+     "EV2D3D0BA819"
+    ]
+   }
+  },
+  {
+   "family": "X01",
+   "bloc": "global_south",
+   "events": 2,
+   "first": {
+    "text": [
+     "2024-03-01",
+     "EV17A4E9EE29"
+    ],
+    "in_force": [
+     "2026-03-01",
+     "EVFFF8253B7E"
+    ]
+   }
+  },
+  {
+   "family": "X01",
+   "bloc": "international",
+   "events": 25,
+   "first": {
+    "text": [
+     "2019-05-22",
+     "EV2250209C1C"
+    ],
+    "in_force": [
+     "2023-10-26",
+     "EVE51F53FF35"
+    ],
+    "enforced": [
+     "2026-07-06",
+     "EVAB5FB75EF9"
+    ]
+   }
+  },
+  {
+   "family": "X01",
+   "bloc": "other_high_income",
+   "events": 9,
+   "first": {
+    "text": [
+     "2023-09-27",
+     "EV30DDA0EAF7"
+    ],
+    "in_force": [
+     "2024-02-14",
+     "EVC51BDC59D4"
+    ]
+   }
+  },
+  {
+   "family": "X01",
+   "bloc": "us",
+   "events": 21,
+   "first": {
+    "text": [
+     "2023-01-26",
+     "EVD7C5819C04"
+    ],
+    "in_force": [
+     "2023-10-30",
+     "EVAA94E72B2A"
+    ],
+    "enforced": [
+     "2025-07-01",
+     "EV8A51D3E567"
+    ]
+   }
+  },
+  {
+   "family": "X02",
+   "bloc": "europe",
+   "events": 2,
+   "first": {
+    "enforced": [
+     "2025-01-30",
+     "EVF6E98861EF"
+    ],
+    "in_force": [
+     "2025-08-02",
+     "EVD0E6BC2308"
+    ]
+   }
+  },
+  {
+   "family": "X02",
+   "bloc": "other_high_income",
+   "events": 1,
+   "first": {
+    "enforced": [
+     "2025-02-17",
+     "EV6C858DCF13"
+    ]
+   }
+  },
+  {
+   "family": "X02",
+   "bloc": "us",
+   "events": 3,
+   "first": {
+    "text": [
+     "2025-01-13",
+     "EV282F57CC42"
+    ],
+    "enforced": [
+     "2025-09",
+     "EVB36A3A32E1"
+    ]
+   }
+  },
+  {
+   "family": "X03",
+   "bloc": "china",
+   "events": 9,
+   "first": {
+    "in_force": [
+     "2022-12-11",
+     "EV0F84955A66"
+    ],
+    "text": [
+     "2023-04-11",
+     "EVBC4D9D83D9"
+    ],
+    "enforced": [
+     "2023-06-20",
+     "EV048BB0C730"
+    ]
+   }
+  },
+  {
+   "family": "X03",
+   "bloc": "europe",
+   "events": 9,
+   "first": {
+    "text": [
+     "2021-04-21",
+     "EVD2BCC83867"
+    ],
+    "enforced": [
+     "2026-01-02",
+     "EVFD636E801C"
+    ],
+    "in_force": [
+     "2026-08-02",
+     "EV2A920543A0"
+    ]
+   }
+  },
+  {
+   "family": "X03",
+   "bloc": "global_south",
+   "events": 3,
+   "first": {
+    "text": [
+     "2025-10-22",
+     "EVC3187DD3B0"
+    ],
+    "enforced": [
+     "2026-01-10",
+     "EVFB95062AFD"
+    ]
+   }
+  },
+  {
+   "family": "X03",
+   "bloc": "international",
+   "events": 4,
+   "first": {
+    "text": [
+     "2023-05-20",
+     "EV2408BBBC53"
+    ],
+    "in_force": [
+     "2024-11-20",
+     "EV4B9C309A9A"
+    ]
+   }
+  },
+  {
+   "family": "X03",
+   "bloc": "other_high_income",
+   "events": 3,
+   "first": {
+    "text": [
+     "2023-09-27",
+     "EV30DDA0EAF7"
+    ],
+    "in_force": [
+     "2026-01-22",
+     "EVAC2DC8FA9C"
+    ]
+   }
+  },
+  {
+   "family": "X03",
+   "bloc": "us",
+   "events": 11,
+   "first": {
+    "in_force": [
+     "2023-07-14",
+     "EV9F0F3E5F56"
+    ],
+    "text": [
+     "2024-09-17",
+     "EVF2DFB03AA4"
+    ],
+    "enforced": [
+     "2024-09-25",
+     "EV28F0A2EFA6"
+    ]
+   }
+  },
+  {
+   "family": "X04",
+   "bloc": "china",
+   "events": 2,
+   "first": {
+    "enforced": [
+     "2024-02-08",
+     "EVE87807D3E0"
+    ],
+    "text": [
+     "2024-02-29",
+     "EV2C6043B575"
+    ]
+   }
+  },
+  {
+   "family": "X04",
+   "bloc": "europe",
+   "events": 4,
+   "first": {
+    "enforced": [
+     "2024-06-14",
+     "EV5352F57328"
+    ],
+    "text": [
+     "2025-07-10",
+     "EV0286CB834C"
+    ]
+   }
+  },
+  {
+   "family": "X04",
+   "bloc": "global_south",
+   "events": 3,
+   "first": {
+    "text": [
+     "2023-08-11",
+     "EV31EE841327"
+    ],
+    "enforced": [
+     "2024-07-02",
+     "EV53B5136A64"
+    ]
+   }
+  },
+  {
+   "family": "X04",
+   "bloc": "other_high_income",
+   "events": 1,
+   "first": {
+    "text": [
+     "2026-07-20",
+     "EV32BD75A041"
+    ]
+   }
+  },
+  {
+   "family": "X04",
+   "bloc": "us",
+   "events": 11,
+   "first": {
+    "in_force": [
+     "2023-01-13",
+     "EVBCDEFDEB0E"
+    ],
+    "text": [
+     "2024-09-28",
+     "EV241CEC2355"
+    ],
+    "enforced": [
+     "2025-02-11",
+     "EVD7E7D6BA3E"
+    ]
+   }
+  },
+  {
+   "family": "X05",
+   "bloc": "china",
+   "events": 6,
+   "first": {
+    "in_force": [
+     "2023-07-03",
+     "EVBB353C2517"
+    ],
+    "enforced": [
+     "2024-12-03",
+     "EV14F1E5E9ED"
+    ],
+    "text": [
+     "2025-10-09",
+     "EV6348134E9C"
+    ]
+   }
+  },
+  {
+   "family": "X05",
+   "bloc": "europe",
+   "events": 2,
+   "first": {
+    "in_force": [
+     "2024-05-17",
+     "EV021B6CA9BD"
+    ]
+   }
+  },
+  {
+   "family": "X05",
+   "bloc": "us",
+   "events": 9,
+   "first": {
+    "in_force": [
+     "2022-10-07",
+     "EV11D491676A"
+    ],
+    "text": [
+     "2025-01-13",
+     "EV282F57CC42"
+    ],
+    "enforced": [
+     "2025-04-15",
+     "EV7D2CD949CD"
+    ]
+   }
+  },
+  {
+   "family": "X06",
+   "bloc": "china",
+   "events": 3,
+   "first": {
+    "text": [
+     "2025-09-15",
+     "EV35D25B1A4B"
+    ]
+   }
+  },
+  {
+   "family": "X06",
+   "bloc": "europe",
+   "events": 4,
+   "first": {
+    "in_force": [
+     "2023-11-02",
+     "EVE87BFF105E"
+    ],
+    "enforced": [
+     "2026-08-04",
+     "EV9C25A7085C"
+    ],
+    "text": [
+     "2026-09",
+     "EV02ED953748"
+    ]
+   }
+  },
+  {
+   "family": "X06",
+   "bloc": "international",
+   "events": 5,
+   "first": {
+    "text": [
+     "2023-10-30",
+     "EVF39E2CE2D8"
+    ]
+   }
+  },
+  {
+   "family": "X06",
+   "bloc": "other_high_income",
+   "events": 1,
+   "first": {
+    "text": [
+     "2026-08-05",
+     "EVCF703CC61F"
+    ]
+   }
+  },
+  {
+   "family": "X06",
+   "bloc": "us",
+   "events": 6,
+   "first": {
+    "in_force": [
+     "2026-02-17",
+     "EV0944C7C3A9"
+    ],
+    "enforced": [
+     "2026-06-12",
+     "EV254D9B21CF"
+    ],
+    "text": [
+     "2026-08-04",
+     "EVAC3C33D006"
+    ]
+   }
+  },
+  {
+   "family": "X07",
+   "bloc": "china",
+   "events": 2,
+   "first": {
+    "text": [
+     "2023-10-08",
+     "EV34AD184558"
+    ]
+   }
+  },
+  {
+   "family": "X07",
+   "bloc": "europe",
+   "events": 1,
+   "first": {
+    "in_force": [
+     "2023-11-02",
+     "EVE87BFF105E"
+    ]
+   }
+  },
+  {
+   "family": "X07",
+   "bloc": "international",
+   "events": 4,
+   "first": {
+    "text": [
+     "2024-05-21",
+     "EVD571F3981E"
+    ],
+    "in_force": [
+     "2024-11-20",
+     "EV4B9C309A9A"
+    ]
+   }
+  },
+  {
+   "family": "X07",
+   "bloc": "us",
+   "events": 4,
+   "first": {
+    "in_force": [
+     "2023-10-30",
+     "EVAA94E72B2A"
+    ],
+    "text": [
+     "2025-05-05",
+     "EVF7156F5C3A"
+    ]
+   }
+  },
+  {
+   "family": "X08",
+   "bloc": "china",
+   "events": 5,
+   "first": {
+    "in_force": [
+     "2019-11-01",
+     "EV6DB002C955"
+    ],
+    "enforced": [
+     "2022-08-12",
+     "EV551C2872CC"
+    ],
+    "text": [
+     "2023-10-08",
+     "EV34AD184558"
+    ]
+   }
+  },
+  {
+   "family": "X08",
+   "bloc": "europe",
+   "events": 15,
+   "first": {
+    "in_force": [
+     "2018-05-25",
+     "EV35C1C4AD84"
+    ],
+    "text": [
+     "2019-04-08",
+     "EV455A8D5D74"
+    ]
+   }
+  },
+  {
+   "family": "X08",
+   "bloc": "global_south",
+   "events": 2,
+   "first": {
+    "text": [
+     "2024-12-10",
+     "EV5979634E34"
+    ],
+    "in_force": [
+     "2026-03-01",
+     "EVFFF8253B7E"
+    ]
+   }
+  },
+  {
+   "family": "X08",
+   "bloc": "international",
+   "events": 3,
+   "first": {
+    "text": [
+     "2019-06-09",
+     "EVE666438E43"
+    ],
+    "in_force": [
+     "2024-09-05",
+     "EVEF5BF7FBF2"
+    ]
+   }
+  },
+  {
+   "family": "X08",
+   "bloc": "other_high_income",
+   "events": 10,
+   "first": {
+    "text": [
+     "2018-11-12",
+     "EV752A70F26C"
+    ],
+    "in_force": [
+     "2019-04-01",
+     "EV21C9C05CD4"
+    ],
+    "enforced": [
+     "2024-02-14",
+     "EV9CD51A623D"
+    ]
+   }
+  },
+  {
+   "family": "X08",
+   "bloc": "us",
+   "events": 15,
+   "first": {
+    "in_force": [
+     "2020-01-01",
+     "EV86D05B6047"
+    ],
+    "enforced": [
+     "2022-06-27",
+     "EV675EB35239"
+    ],
+    "text": [
+     "2022-10-04",
+     "EV2DCB806C09"
+    ]
+   }
+  },
+  {
+   "family": "X09",
+   "bloc": "china",
+   "events": 3,
+   "first": {
+    "in_force": [
+     "2021-11-01",
+     "EV081BEF28C9"
+    ],
+    "text": [
+     "2024-06-11",
+     "EV157979A599"
+    ]
+   }
+  },
+  {
+   "family": "X09",
+   "bloc": "europe",
+   "events": 20,
+   "first": {
+    "in_force": [
+     "2018-05-25",
+     "EV35C1C4AD84"
+    ],
+    "text": [
+     "2019-04-08",
+     "EV455A8D5D74"
+    ],
+    "enforced": [
+     "2022-05-23",
+     "EV6F41379376"
+    ]
+   }
+  },
+  {
+   "family": "X09",
+   "bloc": "global_south",
+   "events": 2,
+   "first": {
+    "text": [
+     "2023-08-11",
+     "EV31EE841327"
+    ],
+    "enforced": [
+     "2024-07-02",
+     "EV53B5136A64"
+    ]
+   }
+  },
+  {
+   "family": "X09",
+   "bloc": "international",
+   "events": 2,
+   "first": {
+    "text": [
+     "2024-05-17",
+     "EV40C582D86D"
+    ],
+    "in_force": [
+     "2024-09-05",
+     "EVEF5BF7FBF2"
+    ]
+   }
+  },
+  {
+   "family": "X09",
+   "bloc": "other_high_income",
+   "events": 2,
+   "first": {
+    "enforced": [
+     "2025-02-17",
+     "EV6C858DCF13"
+    ],
+    "text": [
+     "2026-07-20",
+     "EV32BD75A041"
+    ]
+   }
+  },
+  {
+   "family": "X09",
+   "bloc": "us",
+   "events": 6,
+   "first": {
+    "text": [
+     "2020-01-16",
+     "EV28EF0B603C"
+    ],
+    "enforced": [
+     "2022-05-09",
+     "EV2C78D19EBA"
+    ],
+    "in_force": [
+     "2024-03-28",
+     "EV92DD6336BF"
+    ]
+   }
+  },
+  {
+   "family": "X10",
+   "bloc": "china",
+   "events": 1,
+   "first": {
+    "in_force": [
+     "2025-04-04",
+     "EV80576CA909"
+    ]
+   }
+  },
+  {
+   "family": "X11",
+   "bloc": "international",
+   "events": 1,
+   "first": {
+    "text": [
+     "2021-10-27",
+     "EV2D9375806A"
+    ]
+   }
+  },
+  {
+   "family": "X11",
+   "bloc": "us",
+   "events": 2,
+   "first": {
+    "text": [
+     "2025-08-01",
+     "EVFB7A4A41B4"
+    ],
+    "in_force": [
+     "2026-01-01",
+     "EV8976BF55DA"
+    ]
+   }
+  },
+  {
+   "family": "X12",
+   "bloc": "europe",
+   "events": 2,
+   "first": {
+    "enforced": [
+     "2023-12-27",
+     "EV97B7C3756C"
+    ]
+   }
+  },
+  {
+   "family": "X12",
+   "bloc": "international",
+   "events": 2,
+   "first": {
+    "text": [
+     "2024-09-03",
+     "EV26EAE07AD4"
+    ]
+   }
+  },
+  {
+   "family": "X12",
+   "bloc": "us",
+   "events": 4,
+   "first": {
+    "in_force": [
+     "2023-05-02",
+     "EV2AD3A78D9C"
+    ],
+    "enforced": [
+     "2023-07-05",
+     "EV0A5F81C5B5"
+    ]
+   }
+  },
+  {
+   "family": "X13",
+   "bloc": "china",
+   "events": 1,
+   "first": {
+    "in_force": [
+     "2026-07-15",
+     "EV81E9D64309"
+    ]
+   }
+  },
+  {
+   "family": "X13",
+   "bloc": "europe",
+   "events": 7,
+   "first": {
+    "text": [
+     "2023-10-26",
+     "EV64FA9002A2"
+    ],
+    "enforced": [
+     "2024-12-20",
+     "EVA7DB40C855"
+    ]
+   }
+  },
+  {
+   "family": "X13",
+   "bloc": "global_south",
+   "events": 2,
+   "first": {
+    "enforced": [
+     "2026-01-10",
+     "EVFB95062AFD"
+    ]
+   }
+  },
+  {
+   "family": "X13",
+   "bloc": "international",
+   "events": 1,
+   "first": {
+    "text": [
+     "2024-09-03",
+     "EV26EAE07AD4"
+    ]
+   }
+  },
+  {
+   "family": "X13",
+   "bloc": "other_high_income",
+   "events": 2,
+   "first": {
+    "text": [
+     "2024-11-29",
+     "EV31F63D12D0"
+    ],
+    "in_force": [
+     "2025-12-10",
+     "EVA4910CE168"
+    ]
+   }
+  },
+  {
+   "family": "X13",
+   "bloc": "us",
+   "events": 11,
+   "first": {
+    "in_force": [
+     "2024-10-22",
+     "EV0E21A1CCA3"
+    ],
+    "text": [
+     "2025-08-01",
+     "EVFB7A4A41B4"
+    ],
+    "enforced": [
+     "2025-09-11",
+     "EV8B9D6821D5"
+    ]
+   }
+  },
+  {
+   "family": "X14",
+   "bloc": "international",
+   "events": 4,
+   "first": {
+    "text": [
+     "2023-02-16",
+     "EVE7119264D6"
+    ],
+    "in_force": [
+     "2023-11-13",
+     "EV9317D55100"
+    ]
+   }
+  },
+  {
+   "family": "X15",
+   "bloc": "europe",
+   "events": 4,
+   "first": {
+    "in_force": [
+     "2022-11-16",
+     "EV7EEFCA2319"
+    ],
+    "enforced": [
+     "2023-08-25",
+     "EV9420B47491"
+    ]
+   }
+  },
+  {
+   "family": "X15",
+   "bloc": "global_south",
+   "events": 1,
+   "first": {
+    "text": [
+     "2024-03-01",
+     "EV17A4E9EE29"
+    ]
+   }
+  },
+  {
+   "family": "X15",
+   "bloc": "us",
+   "events": 3,
+   "first": {
+    "in_force": [
+     "2024-02-08",
+     "EVB7A6A2C5A1"
+    ],
+    "text": [
+     "2024-09-17",
+     "EVF2DFB03AA4"
+    ],
+    "enforced": [
+     "2024-09-26",
+     "EV6EDDE3A2DE"
+    ]
+   }
+  },
+  {
+   "family": "X16",
+   "bloc": "china",
+   "events": 2,
+   "first": {
+    "in_force": [
+     "2022-03-01",
+     "EV437A64F17B"
+    ],
+    "enforced": [
+     "2022-08-12",
+     "EV551C2872CC"
+    ]
+   }
+  },
+  {
+   "family": "X16",
+   "bloc": "europe",
+   "events": 5,
+   "first": {
+    "in_force": [
+     "2022-11-16",
+     "EV7EEFCA2319"
+    ],
+    "enforced": [
+     "2023-08-25",
+     "EV9420B47491"
+    ],
+    "text": [
+     "2023-10-26",
+     "EV64FA9002A2"
+    ]
+   }
+  },
+  {
+   "family": "X16",
+   "bloc": "other_high_income",
+   "events": 2,
+   "first": {
+    "text": [
+     "2024-11-29",
+     "EV31F63D12D0"
+    ],
+    "in_force": [
+     "2025-12-10",
+     "EVA4910CE168"
+    ]
+   }
+  },
+  {
+   "family": "X16",
+   "bloc": "us",
+   "events": 1,
+   "first": {
+    "text": [
+     "2026-09-10",
+     "EVAE6900D3A3"
+    ]
+   }
+  },
+  {
+   "family": "X17",
+   "bloc": "europe",
+   "events": 2,
+   "first": {
+    "enforced": [
+     "2025-10-01",
+     "EV9F03106721"
+    ]
+   }
+  },
+  {
+   "family": "X17",
+   "bloc": "other_high_income",
+   "events": 1,
+   "first": {
+    "enforced": [
+     "2024-02-14",
+     "EV9CD51A623D"
+    ]
+   }
+  },
+  {
+   "family": "X17",
+   "bloc": "us",
+   "events": 4,
+   "first": {
+    "enforced": [
+     "2024-03-18",
+     "EVCE3D8C62B7"
+    ]
+   }
+  }
+ ],
+ "sectors": [
+  {
+   "id": "SECTORC",
+   "title_en": "Compute and physical infrastructure",
+   "title_zh": "计算与物理基础设施"
+  },
+  {
+   "id": "SECTORD",
+   "title_en": "Data and knowledge engineering",
+   "title_zh": "数据与知识工程"
+  },
+  {
+   "id": "SECTORP",
+   "title_en": "Systems and platform software",
+   "title_zh": "系统与平台软件"
+  },
+  {
+   "id": "SECTORM",
+   "title_en": "Models and learning systems",
+   "title_zh": "模型与学习系统"
+  },
+  {
+   "id": "SECTORT",
+   "title_en": "Agents and runtime systems",
+   "title_zh": "智能体与运行系统"
+  },
+  {
+   "id": "SECTORR",
+   "title_en": "Robotics and embodied systems",
+   "title_zh": "机器人与具身系统"
+  },
+  {
+   "id": "SECTORS",
+   "title_en": "Social intelligence",
+   "title_zh": "社会智能"
+  },
+  {
+   "id": "SECTORG",
+   "title_en": "AI society and governance",
+   "title_zh": "智能社会与治理"
+  },
+  {
+   "id": "SECTORF",
+   "title_en": "AI for science",
+   "title_zh": "科学智能"
+  },
+  {
+   "id": "SECTORE",
+   "title_en": "AI for engineering",
+   "title_zh": "工程智能"
+  },
+  {
+   "id": "SECTORA",
+   "title_en": "AI applications and industry delivery",
+   "title_zh": "AI应用与行业交付"
+  }
+ ]
+}

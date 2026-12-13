@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "description": "字段表：全平台唯一的字段出处。导入、导出、校验、diff 都读它。字段在 fields 里的先后就是数据文件里键的先后，也是导出 Excel 时栏的先后。字段属性：key 存储键名；excel 对应的 Excel 栏名；label 中文显示名；type 类型；vocab 词表（见 vocab.json）；required 必填；storage 为 stored 存盘、derived 派生不存、projected 存在另一个实体里；derive 派生规则；max_items 列表上限；allow_legacy 方向栏可用旧编号 Z01–Z12；import_default 表里没有这一栏时（不是格子为空时）导入取哪个字段；width 导出栏宽。",
+  "entities": {
+    "node": {
+      "label": "节点",
+      "sheet": "节点",
+      "id_pattern": "^N[0-9]+$",
+      "freeze": { "columns": 2, "rows": 1 },
+      "fields": [
+        { "key": "id", "excel": "编号", "label": "编号", "type": "id", "required": true, "width": 12 },
+        { "key": "name", "excel": "名字", "label": "名字", "type": "text", "required": true, "width": 30 },
+        { "key": "criteria", "excel": "达成标准", "label": "达成标准", "type": "text", "required": true, "width": 60 },
+        { "key": "leads_to", "excel": "通向", "label": "通向", "type": "text", "storage": "derived", "derive": "node_leads_to", "width": 40, "description": "由终局表和连线表算出：先列本节点所在的终局，再按连线编号列出去路，抑制和前提线前面写关系，用“；”隔开" },
+        { "key": "category", "excel": "类别", "label": "类别", "type": "enum", "vocab": "category", "required": true, "width": 12 },
+        { "key": "scope", "excel": "范围", "label": "范围", "type": "text", "required": true, "width": 12 },
+        { "key": "status", "excel": "现状", "label": "现状", "type": "enum", "vocab": "status", "required": true, "width": 12 },
+        { "key": "examples", "excel": "可能的样子", "label": "可能的样子", "type": "text", "width": 30 },
+        { "key": "year", "excel": "粗略年份", "label": "粗略年份", "type": "integer", "required": true, "width": 12 },
+        { "key": "note", "excel": "注意", "label": "注意", "type": "text", "width": 30 },
+        { "key": "layer", "excel": "层", "label": "层", "type": "text", "width": 12 },
+        { "key": "status_basis", "excel": "现状的依据", "label": "现状的依据", "type": "text", "width": 40, "description": "旧依据（自由文本），原样保留；结构化的文献引用见 data/refs/" },
+        { "key": "direction", "excel": "年表技术方向", "label": "主方向", "type": "direction", "allow_legacy": true, "required": true, "width": 12, "description": "一个技术方向或社会议题的编号；Z01–Z12 是待重新归类的旧编号" },
+        { "key": "group", "excel": "所属组", "label": "所属组", "type": "enum", "vocab": "group", "required": true, "width": 12, "description": "节点按它分文件" },
+        { "key": "home_ending", "excel": "所属终局", "label": "所属终局", "type": "text", "width": 12, "description": "节点所在链条原本为哪个终局而建；应为终局编号" },
+        { "key": "endings", "excel": "通向的终局", "label": "通向的终局", "type": "ending_list", "storage": "projected", "derive": "node_endings", "width": 12, "description": "不存在节点上，存在终局记录的 nodes 里；导入时据此建终局，导出时由终局记录写回" },
+        { "key": "change_log", "excel": "改动记录", "label": "改动记录", "type": "text", "width": 30 },
+        { "key": "agent_reason", "excel": "选择代理的理由", "label": "选择代理的理由", "type": "text", "width": 12 },
+        { "key": "evidence_strength", "excel": "证据强度", "label": "证据强度", "type": "enum", "vocab": "evidence_strength", "width": 12 },
+        { "key": "node_type", "excel": "节点类型", "label": "节点类型", "type": "enum", "vocab": "node_type", "required": true, "width": 12 },
+        { "key": "year_min", "excel": "年份下限", "label": "年份下限", "type": "integer", "width": 12 },
+        { "key": "year_max", "excel": "年份上限", "label": "年份上限", "type": "integer", "width": 12 },
+        { "key": "threshold", "excel": "所属门槛", "label": "所属门槛", "type": "threshold_ref", "width": 12, "description": "阶梯挂在哪个门槛节点或哪个方向下：节点编号或方向编号" },
+        { "key": "step", "excel": "阶梯序号", "label": "阶梯序号", "type": "integer", "width": 12 },
+        { "key": "event_type", "excel": "事件类型", "label": "事件类型", "type": "enum", "vocab": "event_type", "width": 12 },
+        { "key": "jurisdiction", "excel": "辖区", "label": "辖区", "type": "text", "width": 12 },
+        { "key": "industry", "excel": "行业", "label": "行业", "type": "text", "width": 12 },
+        { "key": "origin", "excel": "来源做法", "label": "来源做法", "type": "enum", "vocab": "origin", "width": 12 },
+        { "key": "granularity", "excel": "细度", "label": "细度", "type": "enum", "vocab": "granularity", "width": 12 },
+        { "key": "credibility", "excel": "可信度", "label": "可信度", "type": "enum", "vocab": "credibility", "width": 8 },
+        { "key": "perspective", "excel": "思想视角", "label": "思想视角", "type": "text", "width": 30 },
+        { "key": "constraints", "excel": "关键约束", "label": "关键约束", "type": "text", "width": 40 },
+        { "key": "impact", "excel": "社会影响与分叉", "label": "社会影响与分叉", "type": "text", "width": 40 },
+        { "key": "directions_secondary", "excel": "副方向", "label": "副方向", "type": "direction_list", "max_items": 3, "width": 12, "description": "平台新增。其它相关的技术方向或社会议题，0 到 3 个，Excel 里用“、”隔开" },
+        { "key": "skills", "excel": "技能", "label": "技能", "type": "skill_list", "max_items": 4, "width": 12, "description": "平台新增。相关的二级技能，0 到 4 个，Excel 里用“、”隔开" },
+        { "key": "direction_original", "excel": "原技术方向", "label": "原技术方向", "type": "direction", "allow_legacy": true, "required": true, "import_default": "direction", "width": 12, "description": "平台新增。导入时 Excel 里的方向编号，只读，用于追溯；表里没有这一栏时取“年表技术方向”；有这一栏而格子为空时留空，校验器报必填缺失" }
+      ]
+    },
+    "edge": {
+      "label": "连线",
+      "sheet": "连线",
+      "id_pattern": "^E[0-9]+$",
+      "freeze": { "columns": 2, "rows": 1 },
+      "fields": [
+        { "key": "id", "excel": "编号", "label": "编号", "type": "id", "required": true, "width": 12 },
+        { "key": "from", "excel": "起点编号", "label": "起点编号", "type": "node_ref", "required": true, "width": 12 },
+        { "key": "relation", "excel": "关系", "label": "关系", "type": "enum", "vocab": "relation", "required": true, "width": 12 },
+        { "key": "to", "excel": "终点编号", "label": "终点编号", "type": "node_ref", "required": true, "width": 12 },
+        { "key": "reason", "excel": "一句理由", "label": "一句理由", "type": "text", "required": true, "width": 60 },
+        { "key": "basis", "excel": "依据", "label": "依据", "type": "text", "width": 30, "description": "旧依据（自由文本），原样保留" },
+        { "key": "basis_type", "excel": "依据种类", "label": "依据种类", "type": "enum", "vocab": "basis_type", "width": 12 },
+        { "key": "counterexample", "excel": "反例", "label": "反例", "type": "text", "width": 12, "description": "旧依据（自由文本），原样保留" },
+        { "key": "note", "excel": "注意", "label": "注意", "type": "text", "width": 30 },
+        { "key": "group", "excel": "所属组", "label": "所属组", "type": "enum", "vocab": "group", "required": true, "width": 12, "description": "连线按它分文件。不能由端点算出，所以存盘：原表 9,371 条线里 390 条不等于起点节点的组，其中 13 条两端的组都不等于它" },
+        { "key": "from_name", "excel": "起点名字", "label": "起点名字", "type": "text", "storage": "derived", "derive": "edge_from_name", "width": 12 },
+        { "key": "to_name", "excel": "终点名字", "label": "终点名字", "type": "text", "storage": "derived", "derive": "edge_to_name", "width": 12 },
+        { "key": "change_log", "excel": "改动记录", "label": "改动记录", "type": "text", "width": 30 },
+        { "key": "agent_reason", "excel": "选择代理的理由", "label": "选择代理的理由", "type": "text", "width": 12 },
+        { "key": "evidence_strength", "excel": "证据强度", "label": "证据强度", "type": "enum", "vocab": "evidence_strength", "width": 12 },
+        { "key": "purpose", "excel": "线的用途", "label": "线的用途", "type": "enum", "vocab": "edge_purpose", "width": 12 },
+        { "key": "refined_from", "excel": "细化自", "label": "细化自", "type": "text", "width": 12, "description": "这条线从哪条旧线细化而来（连线编号，可能已删）" }
+      ]
+    },
+    "tombstone": {
+      "label": "墓碑记录",
+      "sheet": "已删或已合并",
+      "log": true,
+      "freeze": { "columns": 0, "rows": 1 },
+      "fields": [
+        { "key": "kind", "excel": "对象", "label": "对象", "type": "enum", "vocab": "tombstone_kind", "required": true, "width": 12 },
+        { "key": "id", "excel": "编号", "label": "旧编号", "type": "id", "required": true, "width": 12 },
+        { "key": "content", "excel": "名字或内容", "label": "名字或内容", "type": "text", "width": 12 },
+        { "key": "action", "excel": "处理", "label": "处理方式", "type": "enum", "vocab": "tombstone_action", "required": true, "width": 12 },
+        { "key": "merged_into", "excel": "并入哪个编号", "label": "并入哪个编号", "type": "text", "width": 12 },
+        { "key": "change_log", "excel": "改动记录", "label": "改动记录", "type": "text", "width": 30 },
+        { "key": "source", "excel": "来源", "label": "来源", "type": "text", "width": 12 }
+      ]
+    },
+    "ending": {
+      "label": "终局",
+      "id_pattern": "^[A-Z][0-9]+$",
+      "fields": [
+        { "key": "id", "label": "编号", "type": "id", "required": true },
+        { "key": "name", "label": "名称", "type": "text", "required": true },
+        { "key": "family", "label": "家族", "type": "text", "required": true, "description": "家族字母，应与编号开头的字母一致" },
+        { "key": "nodes", "label": "终点节点", "type": "node_list", "description": "组成这个终局的终点节点，按编号排序；节点的“通向的终局”栏由它写回" }
+      ]
+    },
+    "source": {
+      "label": "文献",
+      "id_pattern": "^S[0-9]{3,}$",
+      "fields": [
+        { "key": "id", "label": "编号", "type": "id", "required": true },
+        { "key": "type", "label": "类型", "type": "enum", "vocab": "source_type", "required": true },
+        { "key": "title", "label": "题名", "type": "text", "required": true },
+        { "key": "author", "label": "作者或机构", "type": "text" },
+        { "key": "year", "label": "年份", "type": "integer" },
+        { "key": "url", "label": "链接", "type": "text" },
+        { "key": "doi", "label": "DOI", "type": "text" },
+        { "key": "isbn", "label": "ISBN", "type": "text" },
+        { "key": "event", "label": "年表事件", "type": "text", "description": "类型为“时间线事件”时，填历史年表里的事件编号（如 EV1A8534E2CE）" },
+        { "key": "note", "label": "备注", "type": "text" }
+      ]
+    },
+    "citation": {
+      "label": "引用",
+      "id_pattern": "^CIT[0-9]{4,}$",
+      "fields": [
+        { "key": "id", "label": "编号", "type": "id", "required": true },
+        { "key": "source", "label": "文献", "type": "source_ref", "required": true },
+        { "key": "target", "label": "挂在哪里", "type": "graph_ref", "required": true, "description": "节点、连线或终局的编号" },
+        { "key": "use", "label": "用途", "type": "enum", "vocab": "citation_use", "required": true },
+        { "key": "locator", "label": "定位", "type": "text", "description": "页码、章节" },
+        { "key": "quote", "label": "摘句", "type": "text", "description": "简短原文或转述" },
+        { "key": "status", "label": "核实状态", "type": "enum", "vocab": "citation_status", "required": true },
+        { "key": "added_by", "label": "添加人", "type": "text" }
+      ]
+    }
+  }
+}

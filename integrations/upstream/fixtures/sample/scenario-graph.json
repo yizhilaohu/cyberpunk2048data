@@ -1,0 +1,190 @@
+{
+  "format": "cyberpunk2048data/scenario-graph",
+  "format_version": 1,
+  "release": {
+    "project": "cyberpunk2048data",
+    "repository": "https://example.org/cyberpunk2048data",
+    "version": "v0.0.1-sample",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "commit_date": "2026-01-02T03:04:05+08:00"
+  },
+  "license": {
+    "spdx": "CC-BY-NC-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "copyright": "Copyright (c) 2026 样例团队",
+    "note": "本发布包（情景图谱数据和分类表）按 license 里的许可证发布，版权见 license.copyright。其中来自上游的材料另有署名，见 attribution；转用时两处署名都要保留。"
+  },
+  "attribution": [
+    {"source":"upstream","repository":"https://example.org/upstream","commit":"1111111111111111111111111111111111111111","file":"data/timeline/history.json","copyright":"Copyright (c) 2026 样例上游作者","license":"CC BY-NC 4.0","changes":"字段名译成英文，事件原文不变","covers":"分类表里来自上游年表的部分：产业主线、技术方向、学科、技能的编号和名称"}
+  ],
+  "based_on": {
+    "repository": "https://example.org/upstream",
+    "commit": "1111111111111111111111111111111111111111",
+    "timeline_as_of": "2026-01-01",
+    "timeline": {
+      "repository": "https://example.org/upstream",
+      "commit": "1111111111111111111111111111111111111111",
+      "file": "data/timeline/history.json",
+      "as_of": "2026-01-01",
+      "events": 3,
+      "licence": "CC BY-NC 4.0",
+      "copyright": "Copyright (c) 2026 样例上游作者",
+      "changes": "字段名译成英文，事件原文不变"
+    },
+    "taxonomy": {
+      "repository": "https://example.org/upstream",
+      "file": "data/timeline/history.json",
+      "read_on": "2026-01-01"
+    }
+  },
+  "counts": {
+    "nodes": 4,
+    "edges": 3,
+    "endings": 1,
+    "terminal_nodes": 1,
+    "tombstones": 1,
+    "taxonomy_extension": {
+      "sectors": 1,
+      "directions": 1,
+      "disciplines": 1,
+      "skills": 1,
+      "legacy_codes": 1
+    }
+  },
+  "content_sha256": "cdb30c2586f657fd84dca355a4e660ffe7ec5a7de82043751afd9d3c7c2ed825",
+  "notes": [
+    "记录里空的字段不写出来（节点的 endings 除外）；字段的先后见 fields。",
+    "记录里的 extra 是团队 Excel 里平台不认识的栏，原样保留，键是栏名。",
+    "每个节点都带 endings：本节点所在的终局（由 content.endings 各终局的 nodes 算出），不在任何终局里时是空数组；终点节点就是 endings 不为空的节点。",
+    "墓碑记录（已删或已合并）是日志，按发生先后排列，编号可能重复，也可能后来又被现存记录用上；按编号解析时先找现存记录。",
+    "派生栏（节点的“通向”、连线两端的名字）不在 scenario-graph.json 里，由连线算出；CSV 里有，便于在 Excel 里看。",
+    "连线的 relation 有四种：前提、促进、抑制、互斥。互斥表示两个节点不能在 2055 年前都达成，没有方向，from 是编号小的一端；沿线走的时候（例如找一个节点能走到哪些终局）不要把互斥线当路。",
+    "content_sha256 是对 content 按规范写法（键按码位排序、无空白、UTF-8）算的 SHA-256，等同于 Python 的 json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))。"
+  ],
+  "types": {
+    "id": "编号，字符串。节点 N 加数字，连线 E 加数字，终局一个大写字母加数字",
+    "text": "文字，字符串，原样保留",
+    "integer": "整数，JSON 数字",
+    "enum": "枚举，字符串，取值见该字段的 values",
+    "node_ref": "节点编号",
+    "node_list": "节点编号的数组",
+    "direction": "方向编号：技术方向（上游）、社会议题（见 content.taxonomy_extension），或待重新归类的旧编号 Z01–Z12（见 legacy_map）",
+    "direction_list": "方向编号的数组",
+    "skill_list": "技能编号的数组：上游的二级技能，或平台扩展的技能（见 content.taxonomy_extension）",
+    "threshold_ref": "门槛节点的编号，或方向编号（方向阶梯）",
+    "ending_list": "终局编号的数组",
+    "source_ref": "文献编号",
+    "graph_ref": "节点、连线或终局的编号"
+  },
+  "fields": {
+    "node": [
+      {"key":"id","label":"编号","type":"id","required":true,"excel":"编号"},
+      {"key":"name","label":"名字","type":"text","required":true,"excel":"名字"},
+      {"key":"criteria","label":"达成标准","type":"text","required":true,"excel":"达成标准"},
+      {"key":"category","label":"类别","type":"enum","required":true,"excel":"类别","values":["能力","落地","规则","社会","突发","格局","自然"]},
+      {"key":"scope","label":"范围","type":"text","required":true,"excel":"范围"},
+      {"key":"status","label":"现状","type":"enum","required":true,"excel":"现状","values":["已达成","已起步","尚无迹象"]},
+      {"key":"examples","label":"可能的样子","type":"text","excel":"可能的样子"},
+      {"key":"year","label":"粗略年份","type":"integer","required":true,"excel":"粗略年份"},
+      {"key":"note","label":"注意","type":"text","excel":"注意"},
+      {"key":"layer","label":"层","type":"text","excel":"层"},
+      {"key":"status_basis","label":"现状的依据","type":"text","excel":"现状的依据","description":"旧依据（自由文本），原样保留；结构化的文献引用见 data/refs/"},
+      {"key":"direction","label":"主方向","type":"direction","required":true,"excel":"年表技术方向","description":"一个技术方向或社会议题的编号；Z01–Z12 是待重新归类的旧编号"},
+      {"key":"group","label":"所属组","type":"enum","required":true,"excel":"所属组","values":["1 经济与分配","2 科学与技术","3 生命与健康","4 AI 能力与控制","5 治理与权力","6 人类失去主导","7 失序与灾难","8 能源、算力与环境","9 人的生活与关系","10 太空"],"description":"节点按它分文件"},
+      {"key":"home_ending","label":"所属终局","type":"text","excel":"所属终局","description":"节点所在链条原本为哪个终局而建；应为终局编号"},
+      {"key":"endings","label":"通向的终局","type":"ending_list","list":true,"excel":"通向的终局","description":"本节点所在的终局编号，由 content.endings 里各终局的 nodes 算出"},
+      {"key":"change_log","label":"改动记录","type":"text","excel":"改动记录"},
+      {"key":"agent_reason","label":"选择代理的理由","type":"text","excel":"选择代理的理由"},
+      {"key":"evidence_strength","label":"证据强度","type":"enum","excel":"证据强度","values":["逐条看","抽查","快速过目"]},
+      {"key":"node_type","label":"节点类型","type":"enum","required":true,"excel":"节点类型","values":["门槛","里程碑","事件"]},
+      {"key":"year_min","label":"年份下限","type":"integer","excel":"年份下限"},
+      {"key":"year_max","label":"年份上限","type":"integer","excel":"年份上限"},
+      {"key":"threshold","label":"所属门槛","type":"threshold_ref","excel":"所属门槛","description":"阶梯挂在哪个门槛节点或哪个方向下：节点编号或方向编号"},
+      {"key":"step","label":"阶梯序号","type":"integer","excel":"阶梯序号"},
+      {"key":"event_type","label":"事件类型","type":"enum","excel":"事件类型","values":["论文或基准","产品或服务发布","部署证据","投资或基建","法规政策","执法或诉讼","机构设立或协议","社会动员","事故","撤销或回退"]},
+      {"key":"jurisdiction","label":"辖区","type":"text","excel":"辖区"},
+      {"key":"industry","label":"行业","type":"text","excel":"行业"},
+      {"key":"origin","label":"来源做法","type":"enum","excel":"来源做法","values":["原有","方向阶梯","门槛阶梯","终点分段","后果反弹","辖区行业展开","突发","回推","起点锚","主题补充","后期回推"]},
+      {"key":"granularity","label":"细度","type":"enum","excel":"细度","values":["具体","概括"]},
+      {"key":"credibility","label":"可信度","type":"enum","excel":"可信度","values":["A","B","C"]},
+      {"key":"perspective","label":"思想视角","type":"text","excel":"思想视角"},
+      {"key":"constraints","label":"关键约束","type":"text","excel":"关键约束"},
+      {"key":"impact","label":"社会影响与分叉","type":"text","excel":"社会影响与分叉"},
+      {"key":"directions_secondary","label":"副方向","type":"direction_list","list":true,"excel":"副方向","max_items":3,"description":"平台新增。其它相关的技术方向或社会议题，0 到 3 个，Excel 里用“、”隔开"},
+      {"key":"skills","label":"技能","type":"skill_list","list":true,"excel":"技能","max_items":4,"description":"平台新增。相关的二级技能，0 到 4 个，Excel 里用“、”隔开"},
+      {"key":"direction_original","label":"原技术方向","type":"direction","required":true,"excel":"原技术方向","description":"平台新增。导入时 Excel 里的方向编号，只读，用于追溯；表里没有这一栏时取“年表技术方向”；有这一栏而格子为空时留空，校验器报必填缺失"}
+    ],
+    "edge": [
+      {"key":"id","label":"编号","type":"id","required":true,"excel":"编号"},
+      {"key":"from","label":"起点编号","type":"node_ref","required":true,"excel":"起点编号"},
+      {"key":"relation","label":"关系","type":"enum","required":true,"excel":"关系","values":["前提","促进","抑制","互斥"]},
+      {"key":"to","label":"终点编号","type":"node_ref","required":true,"excel":"终点编号"},
+      {"key":"reason","label":"一句理由","type":"text","required":true,"excel":"一句理由"},
+      {"key":"basis","label":"依据","type":"text","excel":"依据","description":"旧依据（自由文本），原样保留"},
+      {"key":"basis_type","label":"依据种类","type":"enum","excel":"依据种类","values":["按定义","2018 到 2026 年的事实","历史先例","实证研究","同类事件的统计","权威机构预测","无依据"]},
+      {"key":"counterexample","label":"反例","type":"text","excel":"反例","description":"旧依据（自由文本），原样保留"},
+      {"key":"note","label":"注意","type":"text","excel":"注意"},
+      {"key":"group","label":"所属组","type":"enum","required":true,"excel":"所属组","values":["1 经济与分配","2 科学与技术","3 生命与健康","4 AI 能力与控制","5 治理与权力","6 人类失去主导","7 失序与灾难","8 能源、算力与环境","9 人的生活与关系","10 太空"],"description":"连线按它分文件。不能由端点算出，所以存盘：原表 9,371 条线里 390 条不等于起点节点的组，其中 13 条两端的组都不等于它"},
+      {"key":"change_log","label":"改动记录","type":"text","excel":"改动记录"},
+      {"key":"agent_reason","label":"选择代理的理由","type":"text","excel":"选择代理的理由"},
+      {"key":"evidence_strength","label":"证据强度","type":"enum","excel":"证据强度","values":["逐条看","抽查","快速过目"]},
+      {"key":"purpose","label":"线的用途","type":"enum","excel":"线的用途","values":["主干","阶梯","跨接","挂接","后果","分岔"]},
+      {"key":"refined_from","label":"细化自","type":"text","excel":"细化自","description":"这条线从哪条旧线细化而来（连线编号，可能已删）"}
+    ],
+    "ending": [
+      {"key":"id","label":"编号","type":"id","required":true},
+      {"key":"name","label":"名称","type":"text","required":true},
+      {"key":"family","label":"家族","type":"text","required":true,"description":"家族字母，应与编号开头的字母一致"},
+      {"key":"nodes","label":"终点节点","type":"node_list","list":true,"description":"组成这个终局的终点节点，按编号排序；节点的“通向的终局”栏由它写回"}
+    ],
+    "tombstone": [
+      {"key":"kind","label":"对象","type":"enum","required":true,"excel":"对象","values":["节点","连线"]},
+      {"key":"id","label":"旧编号","type":"id","required":true,"excel":"编号"},
+      {"key":"content","label":"名字或内容","type":"text","excel":"名字或内容"},
+      {"key":"action","label":"处理方式","type":"enum","required":true,"excel":"处理","values":["删除","合并"]},
+      {"key":"merged_into","label":"并入哪个编号","type":"text","excel":"并入哪个编号"},
+      {"key":"change_log","label":"改动记录","type":"text","excel":"改动记录"},
+      {"key":"source","label":"来源","type":"text","excel":"来源"}
+    ]
+  },
+  "content": {
+    "nodes": [
+      {"id":"N1","name":"富国建成分享渠道","criteria":"多数高收入国家立法设立常设机制","category":"能力","scope":"全球","status":"已达成","year":2026,"note":"含逗号, \"引号\"\n和换行","direction":"A01","group":"1 经济与分配","endings":[],"node_type":"门槛","directions_secondary":["ZA1"],"skills":["K01","KX01"],"direction_original":"A01"},
+      {"id":"N2","name":"机器人进入千家万户","criteria":"过半家庭拥有通用机器人","category":"能力","scope":"全球","status":"尚无迹象","year":2035,"direction":"C10","group":"1 经济与分配","endings":[],"node_type":"里程碑","threshold":"N3","step":1,"direction_original":"C10"},
+      {"id":"N3","name":"全民基本收入立法通过","criteria":"首个主要经济体立法设立全民基本收入","category":"能力","scope":"全球","status":"尚无迹象","year":2040,"direction":"ZA1","group":"1 经济与分配","endings":["D1"],"node_type":"门槛","direction_original":"Z01","extra":{"团队备注":"平台不认识的栏"}},
+      {"id":"N4","name":"不在任何终局里的节点","criteria":"节点N4的达成标准","category":"能力","scope":"全球","status":"尚无迹象","year":2045,"direction":"A01","group":"1 经济与分配","endings":[],"node_type":"门槛","direction_original":"A01"}
+    ],
+    "edges": [
+      {"id":"E1","from":"N1","relation":"促进","to":"N2","reason":"N1 推动 N2","basis_type":"无依据","group":"1 经济与分配"},
+      {"id":"E2","from":"N2","relation":"前提","to":"N3","reason":"N2 推动 N3","basis_type":"按定义","group":"1 经济与分配"},
+      {"id":"E3","from":"N2","relation":"互斥","to":"N4","reason":"两者争同一批资源，不能都在 2055 年前达成","group":"1 经济与分配","purpose":"分岔"}
+    ],
+    "endings": [
+      {"id":"D1","name":"共同繁荣","family":"D","nodes":["N3"]}
+    ],
+    "tombstones": [
+      {"kind":"节点","id":"N9","content":"被并掉的节点","action":"合并","merged_into":"N3","change_log":"查重合并","source":"主表"}
+    ],
+    "taxonomy_extension": {
+      "lines": [
+        {"id":"society","title":"社会议题线"}
+      ],
+      "sectors": [
+        {"id":"ZA","title":"经济与分配","line":"society","source":"platform"}
+      ],
+      "directions": [
+        {"id":"ZA1","title":"就业与收入分配","sector":"ZA","line":"society","source":"platform","legacy":["Z01"]}
+      ],
+      "disciplines": [
+        {"id":"DISCX1","title":"地球科学","source":"platform"}
+      ],
+      "skills": [
+        {"id":"KX01","title":"气候科学与地球系统","discipline":"DISCX1","source":"platform"}
+      ],
+      "legacy_map": [
+        {"legacy":"Z01","rule":"all","to":["ZA1"]}
+      ],
+      "legacy_map_note": "旧的 Z 类方向编号并入社会议题线"
+    }
+  }
+}

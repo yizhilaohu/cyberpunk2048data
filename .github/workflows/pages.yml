@@ -1,0 +1,74 @@
+name: 发布网站
+
+# 推送到 main 时：打包数据、构建只读网站、发布到 GitHub Pages。
+# 仓库设置里 Pages 的来源要选「GitHub Actions」。体检和测试由 ci.yml 负责。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 要完整历史，才能找到最近一次改数据的提交，作为网站上显示的数据版本。
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 取数据版本
+        id: version
+        run: |
+          echo "commit=$(git log -1 --format=%h -- data/ schema/)" >> "$GITHUB_OUTPUT"
+          echo "date=$(git log -1 --format=%cs -- data/ schema/)" >> "$GITHUB_OUTPUT"
+
+      - name: 读取 Pages 设置
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 打包数据并构建网站
+        run: pnpm web:build
+        env:
+          DATA_COMMIT: ${{ steps.version.outputs.commit }}
+          DATA_DATE: ${{ steps.version.outputs.date }}
+          # 项目站点挂在 /<仓库名>/ 下；base_path 不带结尾的斜杠。
+          WEB_BASE: ${{ steps.pages.outputs.base_path }}/
+          # 评论后端：仓库 Settings → Secrets and variables → Actions → Variables 里的两项；没设就是「评论暂未开放」。
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      - name: 上传网站
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
