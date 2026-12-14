@@ -4,9 +4,10 @@
  * - 评论篮（#/basket）：放进篮子的节点，2 个以上时对这一组写评论；带 ids 参数时看别人评论过的那一组。
  * - 管理（#/admin）：管理员登录；处理列表（筛选、改状态、隐藏、看隐藏的、导出 xlsx）；全站暂停开关。
  */
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { PageHead } from '../components/Common.tsx';
-import { BasketToggle, CommentItem, CommentSection, CommentsOff, ListSkeleton, TargetLink } from '../components/Comments.tsx';
+import { BasketToggle, CommentItem, CommentSection, CommentsOff, ListSkeleton, ReadFailed, TargetLink, useCommentList } from '../components/Comments.tsx';
+import { GoneLine, GoneVotes } from '../components/Gone.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { NodeRow } from '../components/NodeRow.tsx';
 import { useToast } from '../components/Toast.tsx';
@@ -14,9 +15,9 @@ import { Card, Empty, Seg } from '../components/ui.tsx';
 import { useComments } from '../comments/CommentsContext.tsx';
 import { DEMO_ADMIN } from '../comments/config.ts';
 import { downloadXlsx } from '../comments/export.ts';
-import { KIND_LABEL, rowTarget, rowTouchesEnding, rowTouchesGroup, targetHref, targetLabel } from '../comments/target.ts';
+import { goneText, KIND_LABEL, rowTarget, rowTouchesEnding, rowTouchesGroup, targetHref, targetLabel } from '../comments/target.ts';
 import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, type CommentRow, type Target } from '../comments/types.ts';
-import { useData } from '../data/DataContext.tsx';
+import { useData, useHistory } from '../data/DataContext.tsx';
 import { directionInfo, skillTitle, type GraphModel } from '../lib/model.ts';
 import { href, replaceParams, useRoute } from '../router.ts';
 
@@ -33,27 +34,20 @@ function RowTarget({ row, parent }: { row: CommentRow; parent?: CommentRow }) {
   return (
     <>
       <span className="muted">{row.parentId ? '回复了' : '评论的是'}{KIND_LABEL[t.kind]}：</span>
-      <TargetLink label={targetLabel(model, t)} to={targetHref(t)} />
+      <GoneLine target={t} fallback={<TargetLink label={targetLabel(model, t)} to={targetHref(t)} />} />
       {parent && !parent.deleted ? <span className="cm-parent">「{parent.body.slice(0, 40)}{parent.body.length > 40 ? '…' : ''}」</span> : null}
     </>
   );
 }
 
-function useRows(limit: number): CommentRow[] | null {
-  const { api, rev } = useComments();
-  const [rows, setRows] = useState<CommentRow[] | null>(null);
-  useEffect(() => {
-    if (!api) return;
-    let alive = true;
-    api.list({ limit }).then(
-      (r) => alive && setRows(r),
-      () => alive && setRows([]),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [api, rev, limit]);
-  return rows;
+/** 列表正在重新读时的小标记（旧内容照常显示，不整页变灰）。 */
+function Refreshing({ on }: { on: boolean }) {
+  return on ? (
+    <span className="cm-refreshing" role="status">
+      <span className="cm-refreshing-dot" aria-hidden="true" />
+      正在更新…
+    </span>
+  ) : null;
 }
 
 function Select({ label, value, onChange, options, all = '全部' }: { label: string; value: string; onChange(v: string): void; options: { value: string; label: string }[]; all?: string }) {
@@ -82,12 +76,20 @@ export function CommentsPage() {
 
 function EdgeComments({ id }: { id: string }) {
   const { model } = useData();
+  const history = useHistory();
   const k = model.bundle.edges.id.indexOf(id);
   const target: Target = { kind: 'edge', ids: [id] };
   const e = model.bundle.edges;
+  const gone = k < 0 ? goneText(model, history, 'edge', id) : '';
+  const tomb = k < 0 ? history?.tomb('edge', id) : undefined;
   return (
     <div className="page">
-      <PageHead crumbs={[['最近的评论', href('comments')], [id, undefined]]} icon="chat" title="评论这条连线" lead={k < 0 ? '数据里已经没有这条连线了，评论照常保留。' : targetLabel(model, target)}>
+      <PageHead
+        crumbs={[['最近的评论', href('comments')], [id, undefined]]}
+        icon="chat"
+        title="评论这条连线"
+        lead={k >= 0 ? targetLabel(model, target) : gone ? `${tomb?.name ? `${tomb.name}：` : ''}${gone}。评论照常保留。` : '数据里已经没有这条连线了，评论照常保留。'}
+      >
         {k >= 0 ? (
           <p className="cm-edge-ends">
             从 <TargetLink label={model.bundle.nodes.name[e.from[k]!]!} to={`#/node/${model.bundle.nodes.id[e.from[k]!]}`} /> 到{' '}
@@ -95,7 +97,8 @@ function EdgeComments({ id }: { id: string }) {
           </p>
         ) : null}
       </PageHead>
-      <CommentSection target={target} title="这条线的评论" />
+      {k < 0 ? <GoneVotes target={target} /> : null}
+      <CommentSection target={target} title="这条线的评论" hideReactions={k < 0} />
     </div>
   );
 }
@@ -104,7 +107,8 @@ function RecentComments() {
   const { model } = useData();
   const { status } = useComments();
   const { params } = useRoute();
-  const rows = useRows(300);
+  const list$ = useCommentList(status === 'ready' ? { limit: 300 } : null);
+  const rows = list$.rows;
   const f = { dir: params.get('dir') ?? '', ending: params.get('ending') ?? '', type: params.get('type') ?? '', status: params.get('status') ?? '' };
   const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.id, r])), [rows]);
   const dirs = useMemo(() => [...new Set((rows ?? []).flatMap((r) => r.targetDirections))].map((d) => ({ value: d, label: dirName(model, d) })).sort((a, b) => a.label.localeCompare(b.label, 'zh')), [rows, model]);
@@ -129,11 +133,14 @@ function RecentComments() {
             <Select label="类型" value={f.type} onChange={(v) => replaceParams({ type: v || null })} options={COMMENT_TYPES.map((t) => ({ value: t, label: t }))} />
             <Select label="状态" value={f.status} onChange={(v) => replaceParams({ status: v || null })} options={COMMENT_STATUSES.map((t) => ({ value: t, label: t }))} />
             <span className="cm-filter-n muted">
-              <span className="num">{shown.length}</span> 条
+              <Refreshing on={list$.loading && rows !== null} />
+              {rows === null ? '…' : <span className="num">{shown.length}</span>} 条
             </span>
           </div>
-          {rows === null ? (
-            <ListSkeleton />
+          {list$.error && !rows?.length ? (
+            <ReadFailed error={list$.error} onRetry={list$.reload} busy={list$.loading} />
+          ) : rows === null ? (
+            <ListSkeleton lines={4} items />
           ) : shown.length === 0 ? (
             <Empty icon="chat" title={rows.length ? '没有符合条件的评论' : '还没有人写评论'}>
               {rows.length ? '换个条件试试。' : '在节点页、预览面板或逐张看的卡片上点「写评论」。'}
@@ -319,9 +326,12 @@ export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: A
 
 function AdminConsole() {
   const { model } = useData();
-  const { api, session, settings, refresh } = useComments();
+  const { api, session, settings, applySettings, stats, statsState } = useComments();
+  const history = useHistory();
   const toast = useToast();
-  const rows = useRows(5000);
+  const list$ = useCommentList({ limit: 5000 });
+  const rows = list$.rows;
+  const [exporting, setExporting] = useState(false);
   const [f, setF] = useState<AdminFilter>(EMPTY_ADMIN_FILTER);
   const set = (k: keyof AdminFilter) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const shown = useMemo(() => filterAdminRows(model, rows ?? [], f), [model, rows, f]);
@@ -332,20 +342,27 @@ function AdminConsole() {
   const pending = (rows ?? []).filter((r) => !r.parentId && r.status === '待处理' && !r.deleted).length;
 
   const exportNow = async () => {
+    if (!api || exporting) return;
     const d = new Date();
     const p = (n: number) => String(n).padStart(2, '0');
+    setExporting(true);
     try {
-      await downloadXlsx(model, shown, `评论导出-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.xlsx`);
-      toast(`导出了 ${shown.length} 条评论。`);
+      // 两张表态表是全部的（不跟筛选）；明细取不到时表里写一行说明，评论照常导出。
+      const details = await api.reactionDetails().catch((e: unknown) => (e instanceof CommentsError ? e.message : '没取到'));
+      await downloadXlsx(model, shown, `评论导出-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.xlsx`, { stats: statsState === 'ready' ? stats : undefined, details, history });
+      toast(`导出了 ${shown.length} 条评论${typeof details === 'string' ? '（表态明细没取到，表里写了原因）' : `和 ${details.length} 条表态`}。`);
     } catch {
       toast('导出失败，请再试一次。', 'warn');
+    } finally {
+      setExporting(false);
     }
   };
   const togglePause = async () => {
     try {
-      await api!.setPaused(!settings.paused);
-      refresh();
-      toast(settings.paused ? '评论已恢复。' : '评论已暂停：游客现在不能评论和表态。');
+      const next = !settings.paused;
+      await api!.setPaused(next);
+      applySettings({ ...settings, paused: next });
+      toast(next ? '评论已暂停：游客现在不能评论和表态。' : '评论已恢复。');
     } catch (e) {
       toast(e instanceof CommentsError ? e.message : '没能改开关。', 'warn');
     }
@@ -413,13 +430,19 @@ function AdminConsole() {
         <button type="button" className="btn btn-sm" onClick={() => setF(EMPTY_ADMIN_FILTER)}>
           清除条件
         </button>
-        <button type="button" className="btn btn-sm btn-primary" disabled={!shown.length} onClick={() => void exportNow()}>
+        <Refreshing on={list$.loading && rows !== null} />
+        <button type="button" className="btn btn-sm btn-primary" disabled={!shown.length || exporting} onClick={() => void exportNow()} aria-describedby="admin-export-note">
           <Icon name="download" size={14} />
-          导出 xlsx
+          {exporting ? '正在导出…' : '导出 xlsx'}
         </button>
+        <span id="admin-export-note" className="admin-export-note muted small">
+          「评论」表按当前筛选（{shown.length} 条）；「表态汇总」「表态明细」两张表总是全部。
+        </span>
       </div>
-      {rows === null ? (
-        <ListSkeleton lines={4} />
+      {list$.error && !rows?.length ? (
+        <ReadFailed error={list$.error} onRetry={list$.reload} busy={list$.loading} />
+      ) : rows === null ? (
+        <ListSkeleton lines={4} items />
       ) : shown.length === 0 ? (
         <Empty icon="chat" title="没有符合条件的评论" />
       ) : (

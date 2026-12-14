@@ -18,6 +18,7 @@ import { BasketBar } from './components/Comments.tsx';
 import { useComments } from './comments/CommentsContext.tsx';
 import { MinePage } from './pages/MinePage.tsx';
 import { NodePage } from './pages/NodePage.tsx';
+import { SegmentPage } from './pages/SegmentPage.tsx';
 import { OverviewPage } from './pages/OverviewPage.tsx';
 import { PerspectivePage, PerspectivesPage } from './pages/PerspectivesPage.tsx';
 import { SearchPage } from './pages/SearchPage.tsx';
@@ -77,6 +78,8 @@ function Page({ route, starter }: { route: Route; starter: boolean }) {
       return <MapPage />;
     case 'cards':
       return <CardsPage />;
+    case 'segment':
+      return <SegmentPage id={b} />;
     case 'comments':
       return <CommentsPage />;
     case 'basket':

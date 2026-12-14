@@ -3,7 +3,8 @@
  * 节点详情按分片在打开节点时才取，取过的留在内存里。
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BUNDLE_FORMAT, type DetailShard, type IndexBundle, type SearchBundle } from '../lib/bundle.ts';
+import { BUNDLE_FORMAT, type DetailShard, type HistoryBundle, type IndexBundle, type SearchBundle } from '../lib/bundle.ts';
+import { makeHistory, type History } from '../lib/history.ts';
 import { buildModel, type GraphModel } from '../lib/model.ts';
 import { buildSearchIndex, type SearchIndex } from '../lib/search.ts';
 import { shardFileName, shardOf } from '../lib/shard.ts';
@@ -12,6 +13,8 @@ export interface DataSource {
   index(): Promise<IndexBundle>;
   search(hash: string): Promise<SearchBundle>;
   shard(n: number, hash: string): Promise<DetailShard>;
+  /** 评论用的指纹和墓碑（history.json）；没有这个文件的数据源不给。 */
+  history?(hash: string): Promise<HistoryBundle>;
 }
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -37,6 +40,7 @@ export function fetchSource(base: string): DataSource {
     },
     search: (hash) => getJson<SearchBundle>(`${root}search.json?v=${hash}`),
     shard: (n, hash) => getJson<DetailShard>(`${root}${shardFileName(n)}?v=${hash}`),
+    history: (hash) => getJson<HistoryBundle>(`${root}history.json?v=${hash}`),
   };
 }
 
@@ -49,6 +53,9 @@ export interface DataValue {
   shardFor(nodeId: string): Promise<DetailShard>;
   /** 已经取到的分片，用来同步读，避免闪一下「正在载入」。 */
   shardIfLoaded(nodeId: string): DetailShard | undefined;
+  /** 对象现状（指纹、墓碑）：只取一次；取不到时给一个什么都不知道的。 */
+  history(): Promise<History>;
+  historyIfLoaded(): History | undefined;
 }
 
 const DataContext = createContext<DataValue | null>(null);
@@ -63,6 +70,8 @@ export function makeDataValue(bundle: IndexBundle, criteria: string[] | null, so
   const model = buildModel(bundle);
   const pending = new Map<number, Promise<DetailShard>>();
   const loaded = new Map<number, DetailShard>();
+  let hist: Promise<History> | null = null;
+  let histLoaded: History | undefined;
   return {
     model,
     criteria,
@@ -83,6 +92,20 @@ export function makeDataValue(bundle: IndexBundle, criteria: string[] | null, so
     shardIfLoaded(nodeId) {
       return loaded.get(shardOf(nodeId, bundle.shards));
     },
+    history() {
+      if (!hist) {
+        const p: Promise<HistoryBundle | null> = source.history ? source.history(bundle.hash) : Promise.resolve(null);
+        hist = p.then(
+          (h) => (histLoaded = makeHistory(model, h)),
+          () => {
+            hist = null; // 下次再试
+            return makeHistory(model, null);
+          },
+        );
+      }
+      return hist;
+    },
+    historyIfLoaded: () => histLoaded,
   };
 }
 
@@ -184,4 +207,19 @@ export function useShard(nodeId: string | undefined): ShardState {
     };
   }, [nodeId, data]);
   return state;
+}
+
+/** 对象现状（指纹、墓碑）：第一次用到时才去取，取到之前是 null。 */
+export function useHistory(): History | null {
+  const data = useData();
+  const [h, setH] = useState<History | null>(() => data.historyIfLoaded() ?? null);
+  useEffect(() => {
+    if (h) return;
+    let alive = true;
+    void data.history().then((x) => alive && setH(x));
+    return () => {
+      alive = false;
+    };
+  }, [data, h]);
+  return h;
 }

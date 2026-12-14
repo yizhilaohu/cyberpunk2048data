@@ -6,11 +6,12 @@
  * - 前端的诱捕字段和最短填写时间只是挡掉最省事的机器人；真正的限频和权限在数据库里。
  */
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useComments } from '../comments/CommentsContext.tsx';
+import { applyPatch, rowMatches, useComments } from '../comments/CommentsContext.tsx';
 import { localTime } from '../comments/export.ts';
-import { targetDirections } from '../comments/target.ts';
-import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, displayName, LIMITS, REACTIONS, targetKey, type CommentRow, type CommentStatus, type CommentType, type ReactionValue, type Target } from '../comments/types.ts';
-import { useData } from '../data/DataContext.tsx';
+import { KIND_LABEL, targetDirections } from '../comments/target.ts';
+import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, displayName, LIMITS, MSG, nicknameReserved, REACTIONS, targetKey, type CommentRow, type CommentStatus, type CommentType, type ListQuery, type ReactionValue, type SegmentSnapshot, type Target } from '../comments/types.ts';
+import { segmentById } from '../lib/segments.ts';
+import { useData, useHistory } from '../data/DataContext.tsx';
 import { useSelection } from '../data/SelectionContext.tsx';
 import { directionInfo, skillTitle } from '../lib/model.ts';
 import { href, nodeHref, useRoute } from '../router.ts';
@@ -25,9 +26,92 @@ const KEY_ASKED = 'qidian.nickname.asked.v1';
 
 export const NOTICE = '评论公开可见；不要写个人隐私；称呼会显示出来。平台不收集邮箱和电话。';
 
-function errorText(e: unknown): string {
-  if (e instanceof CommentsError) return e.message;
-  return '没能完成，请稍后再试。';
+/** 对一段表态或评论时要带的快照：现在这一段的成员（按显示的先后）和数据版本。不是段时为 undefined；数据里已没有这一段时为 null。 */
+export function useSegmentSnapshot(target: Target): SegmentSnapshot | null | undefined {
+  const { model } = useData();
+  const { dataVersion } = useComments();
+  return useMemo(() => {
+    if (target.kind !== 'segment') return undefined;
+    const seg = segmentById(model, target.ids[0] ?? '');
+    return seg ? { members: seg.nodes.map((i) => model.bundle.nodes.id[i]!), dataVersion } : null;
+  }, [model, target, dataVersion]);
+}
+
+const listCache = new WeakMap<object, Map<string, CommentRow[]>>();
+
+/**
+ * 一个评论列表：从后端读一次，之后按本机的写操作就地更新（不重新读）；换了账号、点「重试」才重新读。
+ * 还在发送或没发出去的评论也并进来。q 为 null 时不读。
+ */
+export function useCommentList(q: ListQuery | null): { rows: CommentRow[] | null; error: CommentsError | null; loading: boolean; reload(): void } {
+  const { api, rev, subscribe, localRows, session } = useComments();
+  const qKey = q ? JSON.stringify(q) : '';
+  // 同一个列表上次读到的内容：再打开时先显示它（标「正在更新」），读到新的再换。
+  // 管理员（看得到隐藏的）和游客分开存；游客、没身份算同一个（拿到游客身份不用重读）。
+  const cacheKey = `${session && !session.isAnonymous ? session.userId : ''}|${qKey}`;
+  const qRef = useRef(q);
+  qRef.current = q;
+  const [attempt, setAttempt] = useState(0);
+  const [st, setSt] = useState<{ key: string; rows: CommentRow[] | null; error: CommentsError | null; loading: boolean }>(() => ({ key: qKey, rows: (api && listCache.get(api)?.get(cacheKey)) || null, error: null, loading: true }));
+  const cacheRef = useRef(cacheKey);
+  cacheRef.current = cacheKey;
+  useEffect(() => {
+    if (!api || !st.rows || st.key !== qKey) return;
+    let per = listCache.get(api);
+    if (!per) listCache.set(api, (per = new Map()));
+    per.set(cacheRef.current, st.rows.filter((r) => !r.local));
+  }, [api, st, qKey]);
+  useEffect(() => {
+    const query = qRef.current;
+    if (!api || !query) return;
+    let alive = true;
+    setSt((s) => (s.key === qKey ? { ...s, error: null, loading: true } : { key: qKey, rows: listCache.get(api)?.get(cacheRef.current) ?? null, error: null, loading: true }));
+    api.list(query).then(
+      (rows) => {
+        if (!alive) return;
+        const extra = localRows().filter((r) => rowMatches(query, r) && !rows.some((x) => x.id === r.id));
+        setSt({ key: qKey, rows: [...extra, ...rows], error: null, loading: false });
+      },
+      (e) => {
+        if (!alive) return;
+        const err = e instanceof CommentsError ? e : new CommentsError('network', MSG.readFail);
+        setSt((s) => ({ key: qKey, rows: s.key === qKey ? s.rows : null, error: err, loading: false }));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [api, qKey, rev, attempt, localRows]);
+  useEffect(
+    () =>
+      subscribe((p) => {
+        const query = qRef.current;
+        if (!query) return;
+        // 列表还没读到（或读不出来）时，本机刚发的评论也要能看到（发送中、没发出去可以重试）。
+        setSt((s) => (s.rows ? { ...s, rows: applyPatch(s.rows, p, query) } : p.op === 'upsert' && rowMatches(query, p.row) ? { ...s, rows: [p.row] } : s));
+      }),
+    [subscribe],
+  );
+  const same = st.key === qKey;
+  return { rows: same ? st.rows : null, error: same ? st.error : null, loading: !same || st.loading, reload: () => setAttempt((a) => a + 1) };
+}
+
+/** 评论读不出来：说清楚原因（多半是网络），给个「重试」，并说明图谱照常能看。不显示「还没有评论」，也不一直转圈。 */
+export function ReadFailed({ error, onRetry, busy = false }: { error: CommentsError | null; onRetry(): void; busy?: boolean }) {
+  const text = !error || error.code === 'network' ? MSG.readFail : error.message;
+  return (
+    <div className="cm-readfail" role="alert">
+      <p className="cm-readfail-main">
+        <Icon name="alert" size={16} />
+        {text}
+      </p>
+      <p className="cm-readfail-note">{MSG.readFailNote}</p>
+      <button type="button" className="btn btn-sm" onClick={onRetry} disabled={busy}>
+        <Icon name="restart" size={14} />
+        {busy ? '正在重试…' : '重试'}
+      </button>
+    </div>
+  );
 }
 
 /** 「3 分钟前」「昨天」这类说法，悬停看完整时间。 */
@@ -75,36 +159,19 @@ export function CommentBadge({ target }: { target: Target }) {
 
 /** 合理 / 存疑：每人每个对象一票，再点一次撤回，点另一个就改投。 */
 export function ReactionBar({ target }: { target: Target }) {
-  const { status, api, stats, mine, refresh, settings, session } = useComments();
+  const { status, stats, statsState, mine, react, settings, session } = useComments();
+  const snapshot = useSegmentSnapshot(target);
   const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  const [optimistic, setOptimistic] = useState<{ value: ReactionValue | null } | null>(null);
   if (status === 'off') return null;
   const key = targetKey(target);
   const s = stats.get(key) ?? { comments: 0, agree: 0, doubt: 0 };
-  const server = mine.get(key) ?? null;
-  const my = optimistic ? optimistic.value : server;
-  const count = (v: ReactionValue) => {
-    let n = v === '合理' ? s.agree : s.doubt;
-    if (optimistic) n += (my === v ? 1 : 0) - (server === v ? 1 : 0);
-    return Math.max(0, n);
-  };
+  const my = mine.get(key) ?? null;
+  // 汇总还没读到、读不出来时不显示数字（显示 0 会误导）。
+  const count = (v: ReactionValue) => (statsState !== 'ready' ? null : Math.max(0, v === '合理' ? s.agree : s.doubt));
   const paused = settings.paused && !session?.isAdmin;
-  const vote = async (v: ReactionValue) => {
-    if (!api || busy) return;
-    const next = my === v ? null : v;
-    setOptimistic({ value: next });
-    setBusy(true);
-    try {
-      await api.ensureGuest();
-      await api.react(target, next);
-      refresh();
-    } catch (e) {
-      toast(errorText(e), 'warn');
-    } finally {
-      setBusy(false);
-      setOptimistic(null);
-    }
+  const vote = (v: ReactionValue) => {
+    // 数字和按钮立刻变；后端拒绝了会退回去，并说一句为什么。
+    void react(target, my === v ? null : v, snapshot ? { members: snapshot.members } : undefined).then((err) => err && toast(err, 'warn'));
   };
   return (
     <span className="cm-react" role="group" aria-label="表态：合理还是存疑">
@@ -114,13 +181,13 @@ export function ReactionBar({ target }: { target: Target }) {
           type="button"
           className={`cm-react-btn is-${v === '合理' ? 'agree' : 'doubt'}`}
           aria-pressed={my === v}
-          disabled={paused || status !== 'ready'}
+          disabled={paused || status !== 'ready' || snapshot === null}
           title={paused ? '评论现在暂停了' : my === v ? '再点一次撤回' : `觉得${v}`}
-          onClick={() => void vote(v)}
+          onClick={() => vote(v)}
         >
           <Icon name={v === '合理' ? 'check' : 'alert'} size={14} />
           {v}
-          <span className="num">{count(v)}</span>
+          {count(v) === null ? null : <span className="num">{count(v)}</span>}
         </button>
       ))}
     </span>
@@ -187,12 +254,14 @@ function AuthorDirs({ ids }: { ids: string[] }) {
 }
 
 /** 写评论或回复的框。 */
-export function Composer({ target, parentId, onDone, onCancel, autoFocus = true }: { target?: Target; parentId?: string; onDone?: (row: CommentRow) => void; onCancel?: () => void; autoFocus?: boolean }) {
-  const { api, session, settings, nickname, setNickname, refresh, dataVersion } = useComments();
+export function Composer({ target, parent, onDone, onCancel, autoFocus = true }: { target?: Target; parent?: CommentRow; onDone?: () => void; onCancel?: () => void; autoFocus?: boolean }) {
+  const { api, session, settings, nickname, setNickname, createComment, dataVersion } = useComments();
+  const parentId = parent?.id;
   const { model } = useData();
   const { sel } = useSelection();
   const toast = useToast();
   const id = useId();
+  const snapshot = useSegmentSnapshot(target ?? { kind: 'node', ids: [] });
   const opened = useRef(Date.now());
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   // 展开时把光标放进输入框；不让浏览器为此滚动（框还在展开的过渡里，滚动会让它上半截被裁掉一下）。
@@ -203,7 +272,6 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
   const [body, setBody] = useState('');
   const [nick, setNick] = useState(nickname);
   const [trap, setTrap] = useState('');
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [asked] = useState(() => {
     try {
@@ -217,12 +285,17 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
   const paused = settings.paused && !session?.isAdmin;
   const len = body.trim().length;
 
-  const submit = async (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!api || busy) return;
+    if (!api) return;
     setError(null);
+    const who = (showNick ? nick : nickname).trim();
     if (!len) return setError('写点内容再发吧。');
     if (len > LIMITS.body) return setError(`内容最多 ${LIMITS.body} 个字，现在 ${len} 个。`);
+    if (!session?.isAdmin && nicknameReserved(who)) {
+      setShowNick(true);
+      return setError(MSG.nickReserved);
+    }
     if (Date.now() - opened.current < commentGuards.minFillMs) return setError('发得太快了，再看一眼内容？');
     if (trap) {
       // 诱捕字段被填了：多半是机器人。装作发出去了，其实什么也不做。
@@ -230,34 +303,31 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
       onCancel?.();
       return;
     }
-    setBusy(true);
+    if (showNick) setNickname(nick);
     try {
-      await api.ensureGuest();
-      if (showNick) setNickname(nick);
-      try {
-        localStorage.setItem(KEY_ASKED, '1');
-      } catch {
-        /* 存不了就算了 */
-      }
-      const row = await api.create({
-        target,
+      localStorage.setItem(KEY_ASKED, '1');
+    } catch {
+      /* 存不了就算了 */
+    }
+    // 立刻出现在列表里（发送中）；框马上收起。没发出去时列表里那一条会标出来，可以重试。
+    void createComment(
+      {
+        target: parent ? undefined : target,
         parentId,
         type: reply ? undefined : type,
         body,
-        nickname: (showNick ? nick : nickname).trim(),
+        nickname: who,
         authorDirections: [...sel.directions, ...sel.skills].slice(0, LIMITS.authorDirections),
         targetDirections: target ? targetDirections(model, target) : [],
         dataVersion,
-      });
-      setBody('');
-      toast(reply ? '回复已发出。' : '评论已发出，所有人都看得到。');
-      refresh();
-      onDone?.(row);
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+        ...(snapshot ? { members: snapshot.members } : {}),
+      },
+      parent,
+    ).then((row) => {
+      if (!row) toast(reply ? '回复没发出去，可以在下面点「重试」。' : '评论没发出去，可以在列表里点「重试」。', 'warn');
+    });
+    setBody('');
+    onDone?.();
   };
 
   if (paused) {
@@ -269,7 +339,7 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
     );
   }
   return (
-    <form className={`cm-composer${reply ? ' is-reply' : ''}`} onSubmit={(e) => void submit(e)} aria-label={reply ? '写回复' : '写评论'}>
+    <form className={`cm-composer${reply ? ' is-reply' : ''}`} onSubmit={submit} aria-label={reply ? '写回复' : '写评论'}>
       {!reply ? (
         <div className="cm-types" role="radiogroup" aria-label="评论类型">
           {COMMENT_TYPES.map((t) => (
@@ -292,7 +362,7 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
         placeholder={reply ? '写回复……' : '具体说说：哪里不对、为什么、有什么依据。'}
         onChange={(e) => setBody(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void submit(e);
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e);
           if (e.key === 'Escape') onCancel?.();
         }}
       />
@@ -333,8 +403,8 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
             取消
           </button>
         ) : null}
-        <button type="submit" className="btn btn-sm btn-primary" disabled={busy || !len}>
-          {busy ? '正在发送…' : reply ? '回复' : '发送'}
+        <button type="submit" className="btn btn-sm btn-primary" disabled={!len}>
+          {reply ? '回复' : '发送'}
         </button>
       </div>
       {!reply ? <p className="cm-notice">{NOTICE}</p> : null}
@@ -342,54 +412,91 @@ export function Composer({ target, parentId, onDone, onCancel, autoFocus = true 
   );
 }
 
-/** 一条评论（和它下面的回复）。 */
-export function CommentItem({ row, replies = [], showTarget }: { row: CommentRow; replies?: CommentRow[]; showTarget?: React.ReactNode }) {
-  const { api, session, refresh, dataVersion } = useComments();
+/** 写这条评论之后，对象自己的内容改过没有（老评论没有指纹的不标；对象已不在数据里的也不标，另有说明）。 */
+export function useChangedSince(row: CommentRow): string | null {
+  const h = useHistory();
+  const { model } = useData();
+  return useMemo(() => {
+    if (row.parentId || row.local) return null;
+    const id = row.targetIds[0] ?? '';
+    if (row.targetKind === 'segment') {
+      if (!row.members.length) return null;
+      const seg = segmentById(model, id);
+      if (!seg) return null;
+      const now = seg.nodes.map((i) => model.bundle.nodes.id[i]!);
+      return now.length === row.members.length && now.every((x, k) => x === row.members[k]) ? null : '写这条评论之后，这一段的节点变过';
+    }
+    if (!row.targetFp || !h) return null;
+    const cur = h.fp(row.targetKind, id);
+    if (!cur || cur === row.targetFp) return null;
+    return `写这条评论之后，这个${KIND_LABEL[row.targetKind]}改过`;
+  }, [row, h, model]);
+}
+
+/** 一条评论（和它下面的回复）。origin 是「原来评的是 N123」这类说明（并入的节点的评论）。 */
+export function CommentItem({ row, replies = [], showTarget, origin }: { row: CommentRow; replies?: CommentRow[]; showTarget?: React.ReactNode; origin?: React.ReactNode }) {
+  const { api, session, editComment, removeComment, setCommentStatus, setCommentHidden, retryComment, discardComment } = useComments();
   const toast = useToast();
+  const changed = useChangedSince(row);
   const [mode, setMode] = useState<'view' | 'edit' | 'reply' | 'confirm'>('view');
   const [draft, setDraft] = useState(row.body);
-  const [busy, setBusy] = useState(false);
-  const mineRow = session?.userId === row.authorId;
+  const mineRow = !!session && session.userId === row.authorId;
   const admin = !!session?.isAdmin;
   const top = !row.parentId;
+  const pending = row.local?.state === 'sending' || row.local?.state === 'saving';
+  const failed = row.local?.state === 'failed';
 
-  const act = async (fn: () => Promise<unknown>, ok: string) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await fn();
-      toast(ok);
-      setMode('view');
-      refresh();
-    } catch (e) {
-      toast(errorText(e), 'warn');
-    } finally {
-      setBusy(false);
-    }
+  /** 先在本机生效，失败时退回并说一句。 */
+  const act = (p: Promise<string | null>) => {
+    setMode('view');
+    void p.then((err) => err && toast(err, 'warn'));
   };
 
   return (
-    <li className={`cm-item${top ? '' : ' is-reply'}${row.hidden ? ' is-hidden' : ''}${row.deleted ? ' is-deleted' : ''}`} data-comment={row.id}>
+    <li className={`cm-item${top ? '' : ' is-reply'}${row.hidden ? ' is-hidden' : ''}${row.deleted ? ' is-deleted' : ''}${pending ? ' is-pending' : ''}${failed ? ' is-failed' : ''}`} data-comment={row.id}>
       <div className="cm-head">
         {top && row.type ? <span className="chip chip-outline cm-type-chip">{row.type}</span> : null}
         {top && row.status !== '待处理' ? <span className={`chip cm-status is-${COMMENT_STATUSES.indexOf(row.status)}`}>{row.status}</span> : null}
-        <span className="cm-name">{displayName(row)}</span>
+        {/* 管理员没填称呼时，名字就是标记本身，不重复写两遍 */}
+        {row.byAdmin && !row.nickname.trim() ? null : <span className="cm-name">{displayName(row)}</span>}
+        {row.byAdmin ? (
+          <span className="cm-admin-badge" title="这条是管理员写的（由评论服务标上，别人冒充不了）">
+            <Icon name="shield" size={12} />
+            管理员
+          </span>
+        ) : null}
         {mineRow ? <span className="cm-you">（我）</span> : null}
         <AuthorDirs ids={row.authorDirections} />
-        <time className="cm-time" dateTime={row.createdAt} title={localTime(row.createdAt)}>
-          {relTime(row.createdAt)}
-        </time>
+        {row.local?.state === 'sending' ? (
+          <span className="cm-sending" role="status">
+            发送中…
+          </span>
+        ) : row.local?.state === 'saving' ? (
+          <span className="cm-sending" role="status">
+            保存中…
+          </span>
+        ) : failed ? null : (
+          <time className="cm-time" dateTime={row.createdAt} title={localTime(row.createdAt)}>
+            {relTime(row.createdAt)}
+          </time>
+        )}
         {row.editedAt && !row.deleted ? <span className="cm-edited">已编辑</span> : null}
-        {row.dataVersion && row.dataVersion !== dataVersion ? <span className="cm-version" title="写这条评论时网站上的数据版本">数据 {row.dataVersion}</span> : null}
+        {changed ? (
+          <span className="cm-changed" title={`写的时候数据版本是 ${row.dataVersion || '（没记）'}`}>
+            {changed}
+          </span>
+        ) : null}
         {row.hidden ? <span className="cm-hidden-tag">{admin ? '已隐藏' : '已隐藏（只有你和管理员看得到）'}</span> : null}
       </div>
+      {origin ? <div className="cm-origin">{origin}</div> : null}
       {showTarget ? <div className="cm-target">{showTarget}</div> : null}
+      {top && (row.tags.length || row.flaggedIds.length || (admin && row.members.length)) ? <SegmentDetailLine row={row} members={admin} /> : null}
       {mode === 'edit' ? (
         <form
           className="cm-edit"
           onSubmit={(e) => {
             e.preventDefault();
-            void act(() => api!.edit(row.id, draft), '改好了。');
+            if (draft.trim()) act(editComment(row, draft));
           }}
         >
           <label className="visually-hidden" htmlFor={`edit-${row.id}`}>
@@ -403,7 +510,7 @@ export function CommentItem({ row, replies = [], showTarget }: { row: CommentRow
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setMode('view')}>
               取消
             </button>
-            <button type="submit" className="btn btn-sm btn-primary" disabled={busy || !draft.trim()}>
+            <button type="submit" className="btn btn-sm btn-primary" disabled={!draft.trim()}>
               保存
             </button>
           </div>
@@ -413,7 +520,18 @@ export function CommentItem({ row, replies = [], showTarget }: { row: CommentRow
       ) : (
         <p className="cm-body">{row.body}</p>
       )}
-      {!row.deleted && mode !== 'edit' ? (
+      {failed ? (
+        <div className="cm-failed" role="alert">
+          <span>没发出去：{row.local?.error ?? MSG.generic}</span>
+          <button type="button" className="linkish small" onClick={() => retryComment(row.id)}>
+            重试
+          </button>
+          <button type="button" className="linkish small" onClick={() => discardComment(row.id)}>
+            放弃
+          </button>
+        </div>
+      ) : null}
+      {!row.deleted && !row.local && mode !== 'edit' ? (
         <div className="cm-actions">
           {top && api ? (
             <button type="button" className="linkish small" aria-expanded={mode === 'reply'} onClick={() => setMode(mode === 'reply' ? 'view' : 'reply')}>
@@ -436,7 +554,7 @@ export function CommentItem({ row, replies = [], showTarget }: { row: CommentRow
               {mode === 'confirm' ? (
                 <span className="cm-confirm" role="group" aria-label="确认删除">
                   确定删除？
-                  <button type="button" className="linkish small is-danger" onClick={() => void act(() => api!.remove(row.id), '删掉了。')}>
+                  <button type="button" className="linkish small is-danger" onClick={() => act(removeComment(row))}>
                     删除
                   </button>
                   <button type="button" className="linkish small" onClick={() => setMode('view')}>
@@ -455,21 +573,21 @@ export function CommentItem({ row, replies = [], showTarget }: { row: CommentRow
               {top ? (
                 <label className="cm-status-pick">
                   <span className="visually-hidden">状态</span>
-                  <select className="input input-sm" value={row.status} disabled={busy} onChange={(e) => void act(() => api!.setStatus(row.id, e.target.value as CommentStatus), `改成「${e.target.value}」了。`)}>
+                  <select className="input input-sm" value={row.status} onChange={(e) => act(setCommentStatus(row, e.target.value as CommentStatus))}>
                     {COMMENT_STATUSES.map((s) => (
                       <option key={s}>{s}</option>
                     ))}
                   </select>
                 </label>
               ) : null}
-              <button type="button" className="linkish small" disabled={busy} onClick={() => void act(() => api!.setHidden(row.id, !row.hidden), row.hidden ? '取消隐藏了。' : '隐藏了，只有作者和管理员看得到。')}>
+              <button type="button" className="linkish small" onClick={() => act(setCommentHidden(row, !row.hidden))}>
                 {row.hidden ? '取消隐藏' : '隐藏'}
               </button>
             </span>
           ) : null}
         </div>
       ) : null}
-      <Collapse open={mode === 'reply'}>{mode === 'reply' ? <Composer parentId={row.id} onDone={() => setMode('view')} onCancel={() => setMode('view')} /> : null}</Collapse>
+      <Collapse open={mode === 'reply'}>{mode === 'reply' ? <Composer parent={row} onDone={() => setMode('view')} onCancel={() => setMode('view')} /> : null}</Collapse>
       {replies.length ? (
         <ol className="plain cm-replies">
           {replies.map((r) => (
@@ -478,6 +596,44 @@ export function CommentItem({ row, replies = [], showTarget }: { row: CommentRow
         </ol>
       ) : null}
     </li>
+  );
+}
+
+/** 对一段的评论：选的原因和在小图上点出的节点。 */
+function SegmentDetailLine({ row, members = false }: { row: CommentRow; members?: boolean }) {
+  const { model } = useData();
+  const name = (id: string) => {
+    const i = model.indexOf.get(id);
+    return i === undefined ? `${id}（数据里已没有）` : model.bundle.nodes.name[i] || id;
+  };
+  return (
+    <div className="cm-seg-detail">
+      {row.tags.length ? (
+        <span className="cm-seg-tags">
+          {row.tags.map((t) => (
+            <span key={t} className="chip chip-warn">
+              {t}
+            </span>
+          ))}
+        </span>
+      ) : null}
+      {members && row.members.length ? (
+        <span className="cm-seg-members" title="写这条评论时这一段的成员">
+          当时的成员：<span className="mono">{row.members.join('、')}</span>
+        </span>
+      ) : null}
+      {row.flaggedIds.length ? (
+        <span className="cm-seg-flagged">
+          点出的节点：
+          {row.flaggedIds.map((id, k) => (
+            <span key={id}>
+              {k ? '、' : ''}
+              <a href={nodeHref(id)}>{name(id)}</a>
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -498,34 +654,39 @@ export function threads(rows: readonly CommentRow[]): { top: CommentRow; replies
     .sort((a, b) => -asc(a.top, b.top));
 }
 
-/** 一个对象的评论区：标题、表态、写评论、列表（已解决的默认折叠）。 */
-export function CommentSection({ target, title = '评论', compact = false, groupsFor }: { target: Target; title?: string; compact?: boolean; groupsFor?: string }) {
-  const { status, api, rev, stats } = useComments();
+/** 一个对象的评论区：标题、表态、写评论、列表（已解决的默认折叠）。节点的评论区还带上并入它的节点的评论和表态。 */
+export function CommentSection({ target, title = '评论', compact = false, groupsFor, hideReactions = false }: { target: Target; title?: string; compact?: boolean; groupsFor?: string; hideReactions?: boolean }) {
+  const { status, stats, statsState } = useComments();
+  const h = useHistory();
   const key = targetKey(target);
-  const [rows, setRows] = useState<CommentRow[] | null>(null);
-  const [groupRows, setGroupRows] = useState<CommentRow[]>([]);
+  // 并入这个节点的旧节点：它们的评论也列在这里，标「原来评的是 N123」。
+  const merged = useMemo(() => (target.kind === 'node' && h ? h.mergedInto(target.ids[0] ?? '') : []), [target, h]);
+  const keys = useMemo(() => [key, ...merged.map((id) => targetKey({ kind: 'node', ids: [id] }))], [key, merged]);
+  const list$ = useCommentList(status === 'ready' ? (keys.length > 1 ? { targetKeys: keys } : { targetKey: key }) : null);
+  const groups$ = useCommentList(status === 'ready' && groupsFor ? { inGroupWith: groupsFor, limit: 50 } : null);
+  const groupRows = useMemo(() => (groups$.rows ?? []).filter((x) => !x.parentId && !x.deleted), [groups$.rows]);
   const [writing, setWriting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const headId = useId();
 
-  useEffect(() => {
-    if (!api) return;
-    let alive = true;
-    setError(null);
-    api.list({ targetKey: key }).then(
-      (r) => alive && setRows(r),
-      (e) => alive && (setError(errorText(e)), setRows([])),
-    );
-    if (groupsFor) api.list({ inGroupWith: groupsFor, limit: 50 }).then((r) => alive && setGroupRows(r.filter((x) => !x.parentId && !x.deleted)), () => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [api, key, rev, groupsFor]);
-
+  const rows = list$.rows;
   const list = useMemo(() => threads(rows ?? []), [rows]);
   const open = list.filter((t) => t.top.status !== '已解决');
   const solved = list.filter((t) => t.top.status === '已解决');
-  const n = stats.get(key)?.comments ?? list.reduce((a, t) => a + (t.top.deleted ? 0 : 1) + t.replies.length, 0);
+  const counted = statsState === 'ready' ? keys.reduce((a, k) => a + (stats.get(k)?.comments ?? 0), 0) : null;
+  const n = counted ?? (rows ? list.reduce((a, t) => a + (t.top.deleted ? 0 : 1) + t.replies.length, 0) : null);
+  const origin = (r: CommentRow) =>
+    r.targetKey === key ? undefined : (
+      <>
+        原来评的是{' '}
+        <a href={`#/node/${r.targetIds[0]}`} data-full="">
+          {r.targetIds[0]}
+        </a>
+        （已并入这里）
+      </>
+    );
+  const mergedVotes = merged
+    .map((id) => ({ id, s: stats.get(targetKey({ kind: 'node', ids: [id] })) }))
+    .filter((x) => x.s && (x.s.agree || x.s.doubt));
 
   return (
     <section className={`card cm-section${compact ? ' is-compact' : ''}`} aria-labelledby={headId}>
@@ -533,9 +694,9 @@ export function CommentSection({ target, title = '评论', compact = false, grou
         <h2 id={headId} className="cm-title">
           <Icon name="chat" size={18} />
           {title}
-          {status !== 'off' ? <span className="num cm-title-n">{n}</span> : null}
+          {status !== 'off' && n !== null ? <span className="num cm-title-n">{n}</span> : null}
         </h2>
-        <ReactionBar target={target} />
+        {hideReactions ? null : <ReactionBar target={target} />}
         {status === 'ready' && !writing ? (
           <button type="button" className="btn btn-sm btn-primary cm-write" onClick={() => setWriting(true)}>
             <Icon name="chat" size={14} />
@@ -543,6 +704,17 @@ export function CommentSection({ target, title = '评论', compact = false, grou
           </button>
         ) : null}
       </header>
+      {mergedVotes.length && !hideReactions ? (
+        <p className="cm-merged-votes">
+          并入这里的节点原来的表态（分开算）：
+          {mergedVotes.map(({ id, s }, k) => (
+            <span key={id}>
+              {k ? '；' : ''}
+              {id} 合理 <span className="num">{s!.agree}</span> · 存疑 <span className="num">{s!.doubt}</span>
+            </span>
+          ))}
+        </p>
+      ) : null}
       {status === 'off' ? (
         <CommentsOff compact={compact} />
       ) : status === 'loading' ? (
@@ -552,19 +724,21 @@ export function CommentSection({ target, title = '评论', compact = false, grou
       ) : (
         <>
           <Collapse open={writing}>{writing ? <Composer target={target} onDone={() => setWriting(false)} onCancel={() => setWriting(false)} /> : null}</Collapse>
-          {error ? <p className="cm-error">{error}</p> : null}
-          {rows === null ? (
+          {list$.error && !rows?.length ? (
+            <ReadFailed error={list$.error} onRetry={list$.reload} busy={list$.loading} />
+          ) : rows === null ? (
             <ListSkeleton lines={2} />
           ) : list.length === 0 && !writing ? (
             <p className="cm-empty">还没有评论。您熟悉这一块的话，写一句就很有用。</p>
           ) : (
             <ol className="plain cm-list">
               {open.map((t) => (
-                <CommentItem key={t.top.id} row={t.top} replies={t.replies} />
+                <CommentItem key={t.top.id} row={t.top} replies={t.replies} origin={origin(t.top)} />
               ))}
             </ol>
           )}
-          {solved.length ? <SolvedFold items={solved} /> : null}
+          {list$.error && rows?.length ? <ReadFailed error={list$.error} onRetry={list$.reload} busy={list$.loading} /> : null}
+          {solved.length ? <SolvedFold items={solved} origin={origin} /> : null}
           {groupRows.length ? (
             <p className="cm-groups">
               <Icon name="basket" size={14} />
@@ -583,9 +757,21 @@ export function CommentSection({ target, title = '评论', compact = false, grou
   );
 }
 
-/** 评论还没载入时的骨架。 */
-export function ListSkeleton({ lines = 3 }: { lines?: number }) {
+/** 评论还没载入时的骨架。items 时画成一条条评论的样子（整页的列表用）。 */
+export function ListSkeleton({ lines = 3, items = false }: { lines?: number; items?: boolean }) {
   const widths = ['60%', '85%', '45%', '75%', '55%'];
+  if (items)
+    return (
+      <div className="cm-skeleton-items" role="status" aria-label="正在载入评论">
+        {Array.from({ length: lines }, (_, k) => (
+          <div key={k} className="cm-skeleton-item">
+            <span className="skeleton-line" style={{ width: '28%' }} />
+            <span className="skeleton-line" style={{ width: widths[k % widths.length] }} />
+            <span className="skeleton-line" style={{ width: widths[(k + 2) % widths.length] }} />
+          </div>
+        ))}
+      </div>
+    );
   return (
     <div className="skeleton cm-skeleton" role="status" aria-label="正在载入评论">
       {Array.from({ length: lines }, (_, k) => (
@@ -595,7 +781,7 @@ export function ListSkeleton({ lines = 3 }: { lines?: number }) {
   );
 }
 
-function SolvedFold({ items }: { items: { top: CommentRow; replies: CommentRow[] }[] }) {
+function SolvedFold({ items, origin }: { items: { top: CommentRow; replies: CommentRow[] }[]; origin?: (r: CommentRow) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -607,7 +793,7 @@ function SolvedFold({ items }: { items: { top: CommentRow; replies: CommentRow[]
       <Collapse open={open} id={id}>
         <ol className="plain cm-list">
           {items.map((t) => (
-            <CommentItem key={t.top.id} row={t.top} replies={t.replies} />
+            <CommentItem key={t.top.id} row={t.top} replies={t.replies} origin={origin?.(t.top)} />
           ))}
         </ol>
       </Collapse>
@@ -616,7 +802,7 @@ function SolvedFold({ items }: { items: { top: CommentRow; replies: CommentRow[]
 }
 
 /** 节点卡、预览面板上的一行：评论数、表态，点「评论」展开评论区。 */
-export function CommentsInline({ target }: { target: Target }) {
+export function CommentsInline({ target, hideReactions = false, label = '评论' }: { target: Target; hideReactions?: boolean; label?: string }) {
   const { status } = useComments();
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -626,10 +812,10 @@ export function CommentsInline({ target }: { target: Target }) {
       <div className="cm-inline-row">
         <button type="button" className="btn btn-sm cm-inline-open" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
           <Icon name="chat" size={14} />
-          评论
+          {label}
           <CommentBadge target={target} />
         </button>
-        <ReactionBar target={target} />
+        {hideReactions ? null : <ReactionBar target={target} />}
       </div>
       <Collapse open={open} id={id}>
         {open ? <CommentSection target={target} compact /> : null}

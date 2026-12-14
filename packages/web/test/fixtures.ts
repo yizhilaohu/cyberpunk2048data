@@ -123,8 +123,9 @@ function jsonl(records: N[]): string {
   return records.map((r) => JSON.stringify(r)).join('\n') + '\n';
 }
 
-export function fixtureFiles(nodes = NODES, edges = EDGES, endings = ENDINGS): FileMap {
+export function fixtureFiles(nodes = NODES, edges = EDGES, endings = ENDINGS, tombstones: N[] = []): FileMap {
   const files: FileMap = new Map();
+  if (tombstones.length) files.set('graph/tombstones.jsonl', jsonl(tombstones));
   files.set('graph/meta.json', JSON.stringify({ format: 'cyberpunk2048data/graph', version: 1 }));
   files.set('graph/nodes/01.jsonl', jsonl(nodes));
   files.set('graph/edges/01.jsonl', jsonl(edges));
@@ -132,9 +133,9 @@ export function fixtureFiles(nodes = NODES, edges = EDGES, endings = ENDINGS): F
   return files;
 }
 
-export function fixtureBundle(over: Partial<{ nodes: N[]; edges: N[]; endings: N[]; taxonomy: unknown; affinity: unknown }> = {}): BundleOutput {
+export function fixtureBundle(over: Partial<{ nodes: N[]; edges: N[]; endings: N[]; tombstones: N[]; taxonomy: unknown; affinity: unknown }> = {}): BundleOutput {
   return buildBundle({
-    files: fixtureFiles(over.nodes, over.edges, over.endings),
+    files: fixtureFiles(over.nodes, over.edges, over.endings, over.tombstones),
     fieldsDoc: readRepoJson('schema/fields.json'),
     vocabDoc: readRepoJson('schema/vocab.json'),
     taxonomyDoc: over.taxonomy ?? TAXONOMY,

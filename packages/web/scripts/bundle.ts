@@ -2,6 +2,7 @@
  * 把数据集编成网站用的静态 JSON（格式见 src/lib/bundle.ts）。纯函数：不碰磁盘，冒烟测试直接调用它。
  * 读数据用 graph-core；分类表、关联表按 JSON 原样读，认不出的字段忽略，缺的字段给空值，不写死任何个数或名称。
  */
+import { createHash } from 'node:crypto';
 import {
   getId,
   getInt,
@@ -15,6 +16,9 @@ import {
 } from '@cyberpunk2048data/graph-core';
 import {
   BUNDLE_FORMAT,
+  FP_LEN,
+  type HistoryBundle,
+  type TombstoneRec,
   type Affinity,
   type AffinitySkill,
   type DataVersion,
@@ -68,7 +72,40 @@ export interface BundleOutput {
   index: IndexBundle;
   search: SearchBundle;
   details: DetailShard[];
+  /** 评论用的指纹和墓碑（hash 由调用方填）。 */
+  history: HistoryBundle;
   warnings: string[];
+}
+
+/** 不算「内容」的栏：编号、变更记录、来源这类记账用的。 */
+const NOT_CONTENT = new Set(['id', 'change_log', 'origin', 'direction_original', 'source']);
+
+/** 一条记录自己内容的短指纹：按栏名排序后取散列，空栏不算（以后加了新栏、旧记录没填，指纹不变）。 */
+export function contentFp(rec: Rec, keys?: readonly string[]): string {
+  const ks = (keys ?? Object.keys(rec)).filter((k) => !NOT_CONTENT.has(k)).sort();
+  const parts: [string, unknown][] = [];
+  for (const k of ks) {
+    const v = rec[k];
+    if (v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)) continue;
+    parts.push([k, v]);
+  }
+  return createHash('sha1').update(JSON.stringify(parts)).digest('hex').slice(0, FP_LEN);
+}
+
+const TOMB_KIND: Record<string, TombstoneRec['kind']> = { 节点: 'node', 连线: 'edge', 终局: 'ending' };
+
+/** 墓碑：同一个编号取最后一条；编号现在又在数据里的不收。 */
+function tombstonesOf(rows: readonly Rec[], alive: { node: Set<string>; edge: Set<string>; ending: Set<string> }): TombstoneRec[] {
+  const last = new Map<string, TombstoneRec>();
+  for (const r of rows) {
+    const kind = TOMB_KIND[getStr(r, 'kind') ?? ''];
+    const id = getId(r);
+    const action = getStr(r, 'action');
+    if (!kind || !id || (action !== '删除' && action !== '合并')) continue;
+    const to = getStr(r, 'merged_into') ?? '';
+    last.set(`${kind}:${id}`, { kind, id, action, ...(action === '合并' && to ? { to } : {}), name: getStr(r, 'content') ?? '', why: getStr(r, 'change_log') ?? '' });
+  }
+  return [...last.values()].filter((t) => !alive[t.kind].has(t.id));
 }
 
 type Obj = Record<string, unknown>;
@@ -425,5 +462,14 @@ export function buildBundle(input: BundleInput): BundleOutput {
     derived,
     stats: { directionCounts, skillCounts, yearCounts, degree, hubs, missingBasis, perspectives },
   };
-  return { index, search: { hash: '', criteria }, details, warnings };
+  const history: HistoryBundle = {
+    hash: '',
+    fp: {
+      node: nodeRecs.map((n) => contentFp(n, nodeKeys)).join(''),
+      edge: edgeRecs.map((e) => contentFp(e, schema.entities.edge.storedFields.map((f) => f.key).filter((k) => k !== 'group'))).join(''),
+      ending: ds.endings.map((d) => contentFp(d)).join(''),
+    },
+    tombstones: tombstonesOf(ds.tombstones, { node: new Set(nodes.id), edge: new Set(edges.id), ending: new Set(endings.map((d) => d.id)) }),
+  };
+  return { index, search: { hash: '', criteria }, details, history, warnings };
 }

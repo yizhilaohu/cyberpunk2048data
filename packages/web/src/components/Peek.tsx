@@ -79,6 +79,9 @@ function markRow(a: HTMLAnchorElement | null): void {
 
 export function PeekProvider({ children }: { children: ReactNode }) {
   const route = useRoute();
+  const { model } = useData();
+  const modelRef = useRef(model);
+  modelRef.current = model;
   const [id, setId] = useState<string | null>(null);
   const listEl = useRef<Element | null>(null);
   const anchorEl = useRef<HTMLAnchorElement | null>(null);
@@ -109,6 +112,8 @@ export function PeekProvider({ children }: { children: ReactNode }) {
       if (!(a instanceof HTMLAnchorElement) || a.hasAttribute('data-full') || a.target) return;
       const next = nodeIdOf(a);
       if (!next) return;
+      // 已经不在数据里的节点（删掉的、并入别的）：去完整页面，那里写明去向。
+      if (!modelRef.current.indexOf.has(next)) return;
       // 已经在这个节点的完整页面上，不必再预览它自己。
       if (location.hash.replace(/^#\/?/, '').split('?')[0] === `node/${encodeURIComponent(next)}`) return;
       e.preventDefault();

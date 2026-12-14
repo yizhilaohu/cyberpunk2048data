@@ -4,7 +4,7 @@
  * 不把「往回走能到多少门槛」的总数当标题数字（几千个，没有区分度）。
  */
 import { useMemo } from 'react';
-import { NotFound, PageHead, ScopeBar } from '../components/Common.tsx';
+import { PageHead, ScopeBar } from '../components/Common.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { LadderExpand } from '../components/Ladder.tsx';
 import { NodeRow } from '../components/NodeRow.tsx';
@@ -17,6 +17,7 @@ import { targetsOf } from '../lib/paths.ts';
 import { endingHref, href, replaceParams, useRoute } from '../router.ts';
 import { ExploreHead, exploreCrumbs } from '../components/Explore.tsx';
 import { CommentSection } from '../components/Comments.tsx';
+import { GoneEndingPage } from '../components/Gone.tsx';
 
 export function EndingsPage() {
   const { model } = useData();
@@ -64,7 +65,7 @@ export function EndingsPage() {
 export function EndingPage({ id }: { id: string }) {
   const { model } = useData();
   const di = model.endingIndex.get(id);
-  if (di === undefined) return <NotFound what={`终局 ${id}`} />;
+  if (di === undefined) return <GoneEndingPage id={id} />;
   return <EndingView di={di} />;
 }
 

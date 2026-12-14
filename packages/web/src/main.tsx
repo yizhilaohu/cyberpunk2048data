@@ -9,6 +9,7 @@ import './styles/app.css';
 import './styles/reading.css';
 import './styles/m1c.css';
 import './styles/comments.css';
+import './styles/segments.css';
 
 const source = fetchSource(import.meta.env.BASE_URL);
 

@@ -19,6 +19,8 @@ import { THRESHOLD_TYPE } from '../lib/vocab.ts';
 import { href } from '../router.ts';
 import { exploreCrumbs } from '../components/Explore.tsx';
 import { CommentSection } from '../components/Comments.tsx';
+import { SegmentLine } from '../components/Segment.tsx';
+import { PHASES, timelineSegments } from '../lib/segments.ts';
 
 export function SelectToggle({ kind, id, title }: { kind: 'direction' | 'skill'; id: string; title: string }) {
   const { sel, setSel, trees } = useSelection();
@@ -169,6 +171,7 @@ export function DirectionPage({ id }: { id: string }) {
             这个方向从 2026 年往后的故事线：里程碑和事件交替出现，按年份排成一行。它不是阶梯——相邻两张之间不一定有连线，也不表示一级接一级。点一张先看预览。
           </p>
           <TimelineStrip timeline={tlIndex} />
+          <TimelineSegmentLines timeline={tlIndex} />
         </Card>
       ) : null}
 
@@ -191,6 +194,25 @@ export function DirectionPage({ id }: { id: string }) {
       ) : null}
 
       <CommentSection target={{ kind: 'direction', ids: [id] }} title="对这个方向的评论" />
+    </div>
+  );
+}
+
+function phaseLabel(phase: string | undefined): string {
+  const p = PHASES.find((x) => x.key === phase);
+  return p ? `${p.label}（${p.from}–${p.to}）` : '这一段';
+}
+
+/** 方向时间线按近期、中期、远期切成的段：每段一行汇总和入口（空的阶段不出现）。 */
+function TimelineSegmentLines({ timeline }: { timeline: number }) {
+  const { model } = useData();
+  const segs = useMemo(() => timelineSegments(model, timeline), [model, timeline]);
+  if (!segs.length) return null;
+  return (
+    <div className="sg-lines">
+      {segs.map((seg) => (
+        <SegmentLine key={seg.id} seg={seg} label={phaseLabel(seg.phase)} />
+      ))}
     </div>
   );
 }

@@ -4,8 +4,8 @@
  * 只往数据库送允许的栏、超过 1000 行时一页一页取、数据库的错误码变成给人看的话、匿名登录和管理员判断。
  */
 import { describe, expect, it, vi } from 'vitest';
-import { createSupabaseApi, toCommentsError } from '../src/comments/supabase.ts';
-import { CommentsError } from '../src/comments/types.ts';
+import { createSupabaseApi, guestError, robustFetch, toCommentsError } from '../src/comments/supabase.ts';
+import { CommentsError, MSG } from '../src/comments/types.ts';
 
 const URL_ = 'https://example.supabase.co';
 const KEY = 'test-anon-key';
@@ -117,12 +117,21 @@ describe('Supabase 实现（假的服务器）', () => {
         return { json: Array.from({ length: n }, (_, k) => ({ target_key: `node:N${off + k}`, comments: 1, agree: 2, doubt: '3' })) };
       }
       if (r.path === '/rest/v1/reactions') return { json: [{ target_key: 'node:N1', value: '合理' }] };
+      if (r.path === '/rest/v1/rpc/segment_reasons') return { json: [{ target_key: 'segment:T:N1', tag: '因果牵强', n: 2 }, { target_key: 'node:N3', tag: '先后顺序不对', n: '1' }] };
+      if (r.path === '/auth/v1/signup') return { json: session(true) };
       return undefined;
     });
     const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+    // 还没有身份：不问我的表态（问了也是 401），当作没投过
+    expect((await api.myReactions()).size).toBe(0);
+    expect(log.some((r) => r.path === '/rest/v1/reactions')).toBe(false);
+    await api.ensureGuest();
     const stats = await api.stats();
-    expect(stats.size).toBe(1003);
+    expect(stats.size).toBe(1004); // 1003 个对象，加上只有原因的那一段
     expect(stats.get('node:N1002')).toEqual({ comments: 1, agree: 2, doubt: 3 });
+    // 一段被选的原因并进同一张表
+    expect(stats.get('segment:T:N1')).toEqual({ comments: 0, agree: 0, doubt: 0, reasons: { 因果牵强: 2 } });
+    expect(stats.get('node:N3')!.reasons).toEqual({ 先后顺序不对: 1 });
     expect(log.filter((r) => r.path === '/rest/v1/rpc/comment_stats').map((r) => r.query.get('offset'))).toEqual(['0', '1000']);
     expect((await api.myReactions()).get('node:N1')).toBe('合理');
   });
@@ -141,10 +150,162 @@ describe('Supabase 实现（假的服务器）', () => {
     expect(top).toEqual({ target_kind: 'node', target_ids: ['N3'], target_directions: ['D2'], type: '质疑', body: '内容', nickname: '李工', author_directions: ['D3'], data_version: 'abc' });
     await api.create({ parentId: 'c1', body: '回复', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc' });
     expect(log.at(-1)!.body).toEqual({ parent_id: 'c1', body: '回复', nickname: '', author_directions: [], data_version: 'abc' });
+    // 对一段的评论：带成员快照、原因、点出的节点；选了原因可以不写内容
+    await api.create({ target: { kind: 'segment', ids: ['T:N1'] }, type: '质疑', body: '', nickname: '', authorDirections: [], targetDirections: ['D1'], dataVersion: 'abc', members: ['N2', 'N3', 'N1'], tags: ['先后顺序不对'], flaggedIds: ['N3'] });
+    expect(log.at(-1)!.body).toEqual({ target_kind: 'segment', target_ids: ['T:N1'], target_directions: ['D1'], type: '质疑', body: '', nickname: '', author_directions: [], data_version: 'abc', members: ['N2', 'N3', 'N1'], tags: ['先后顺序不对'], flagged_ids: ['N3'] });
+    // 带指纹的评论：多送一栏 target_fp
+    await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '质疑', body: 'x', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc', targetFp: 'a1b2c3' });
+    expect((log.at(-1)!.body as Record<string, unknown>).target_fp).toBe('a1b2c3');
+    // 对一段表态：带成员和数据版本
+    await api.react({ kind: 'segment', ids: ['T:N1'] }, '存疑', { members: ['N2', 'N3', 'N1'], dataVersion: 'abc' });
+    expect(log.at(-1)!.body).toEqual({ p_kind: 'segment', p_ids: ['T:N1'], p_value: '存疑', p_members: ['N2', 'N3', 'N1'], p_version: 'abc' });
     await api.react({ kind: 'group', ids: ['N3', 'N1'] }, '存疑');
     expect(log.at(-1)!.body).toEqual({ p_kind: 'group', p_ids: ['N3', 'N1'], p_value: '存疑' });
     await api.react({ kind: 'node', ids: ['N3'] }, null);
     expect(log.at(-1)!.body).toEqual({ p_kind: 'node', p_ids: ['N3'], p_value: null });
+    // 节点的表态带数据版本和指纹
+    await api.react({ kind: 'node', ids: ['N3'] }, '合理', { dataVersion: 'abc', fp: 'a1b2c3' });
+    expect(log.at(-1)!.body).toEqual({ p_kind: 'node', p_ids: ['N3'], p_value: '合理', p_version: 'abc', p_fp: 'a1b2c3' });
+  });
+
+  it('库里还没执行第二份迁移时也能用：评论不带指纹重发、表态退回三个参数、段的原因当没有；之后一直用老写法', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const { fetchImpl, log } = fakeServer((r) => {
+        if (r.path === '/rest/v1/comments' && r.method === 'POST') {
+          if ('target_fp' in (r.body as object)) return { status: 400, json: { code: 'PGRST204', message: "Could not find the 'target_fp' column of 'comments' in the schema cache" } };
+          return { status: 201, json: { ...dbRow(1), ...(r.body as object) } };
+        }
+        if (r.path === '/rest/v1/rpc/react') {
+          const b = r.body as Record<string, unknown>;
+          if ('p_version' in b || 'p_fp' in b || 'p_members' in b) return { status: 404, json: { code: 'PGRST202', message: 'Could not find the function public.react(p_fp, p_ids, p_kind, p_value, p_version)' } };
+          return { status: 204, json: null };
+        }
+        if (r.path === '/rest/v1/rpc/comment_stats') return { json: [{ target_key: 'node:N3', comments: 2, agree: 1, doubt: 0 }] };
+        if (r.path === '/rest/v1/rpc/segment_reasons') return { status: 404, json: { code: 'PGRST202', message: 'Could not find the function public.segment_reasons' } };
+        return undefined;
+      });
+      const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+      const row = await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '质疑', body: 'x', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc', targetFp: 'a1b2c3' });
+      expect(row.body).toBe('x');
+      expect(log.filter((r) => r.path === '/rest/v1/comments').map((r) => 'target_fp' in (r.body as object))).toEqual([true, false]);
+      await api.react({ kind: 'node', ids: ['N3'] }, '合理', { dataVersion: 'abc', fp: 'a1b2c3' });
+      expect(log.at(-1)!.body).toEqual({ p_kind: 'node', p_ids: ['N3'], p_value: '合理' });
+      // 之后直接用老写法，不再先试新的
+      const n = log.length;
+      await api.react({ kind: 'node', ids: ['N3'] }, '存疑', { dataVersion: 'abc', fp: 'a1b2c3' });
+      expect(log.length).toBe(n + 1);
+      await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '质疑', body: 'y', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc', targetFp: 'a1b2c3' });
+      expect('target_fp' in (log.at(-1)!.body as object)).toBe(false);
+      expect((await api.stats()).get('node:N3')).toEqual({ comments: 2, agree: 1, doubt: 0 });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('读回来的评论带「管理员写的」和指纹；表态明细一页一页取，投票人只有短代号', async () => {
+    const { fetchImpl } = fakeServer((r) => {
+      if (r.path === '/rest/v1/comments') return { json: [{ ...dbRow(1), by_admin: true, target_fp: 'a1b2c3' }, dbRow(2)] };
+      if (r.path === '/rest/v1/rpc/reaction_details') {
+        const off = Number(r.query.get('offset'));
+        return { json: Array.from({ length: off === 0 ? 1000 : 2 }, (_, k) => ({ seq: off + k + 1, target_key: 'node:N3', target_kind: 'node', value: '合理', voter: '游客-BEEF', created_at: 't1', updated_at: 't2', data_version: 'abc', target_fp: 'a1b2c3', members: null })) };
+      }
+      return undefined;
+    });
+    const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+    const rows = await api.list({ targetKey: 'node:N3' });
+    expect(rows.map((r) => [r.byAdmin, r.targetFp])).toEqual([
+      [true, 'a1b2c3'],
+      [false, ''],
+    ]);
+    const d = await api.reactionDetails();
+    expect(d).toHaveLength(1002);
+    expect(d[0]).toEqual({ seq: 1, targetKey: 'node:N3', targetKind: 'node', value: '合理', voter: '游客-BEEF', createdAt: 't1', updatedAt: 't2', dataVersion: 'abc', targetFp: 'a1b2c3', members: [] });
+  });
+
+  it('网络不好：读失败自动再试一次；超时算网络失败；给读者的话说明评论服务在境外、可能要开代理', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      let fails = 1;
+      const { fetchImpl, log } = fakeServer((r) => {
+        if (r.path === '/rest/v1/comments') return { json: [dbRow(1)] };
+        return undefined;
+      });
+      const flaky = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (fails-- > 0) throw new TypeError('Failed to fetch');
+        return fetchImpl(input, init);
+      }) as typeof fetch;
+      const api = createSupabaseApi(URL_, KEY, { fetch: flaky, storage: memStorage() });
+      expect(await api.list({ targetKey: 'node:N3' })).toHaveLength(1); // 第一次失败，自动再试成功
+      expect(log).toHaveLength(1);
+      fails = 2; // 两次都失败
+      const e = await api.list({ targetKey: 'node:N3' }).catch((x: CommentsError) => x);
+      expect([(e as CommentsError).code, (e as CommentsError).message]).toEqual(['network', MSG.network]);
+      // 写评论（POST）不自动再试，免得发重
+      fails = 1;
+      const w = await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '其他', body: 'x', nickname: '', authorDirections: [], targetDirections: [], dataVersion: '' }).catch((x: CommentsError) => x);
+      expect((w as CommentsError).code).toBe('network');
+      expect(fails).toBe(0);
+      // 超时：一直不回应的服务器，等到时限就放弃
+      const hang = (() => new Promise<Response>(() => undefined)) as unknown as typeof fetch;
+      const slow = robustFetch((input, init) => new Promise((resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        void hang(input, init).then(resolve);
+      }), 30);
+      const t = await slow('https://example.supabase.co/rest/v1/comments').catch((x: Error) => x);
+      expect(String(t)).toContain('NetworkError');
+      expect(toCommentsError({ message: String(t) }).message).toBe(MSG.network);
+      expect(toCommentsError({ message: 'x' }, undefined, 429).message).toBe(MSG.tooFast);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('拿游客身份失败时说清楚原因：网络（自动再试一次）、太频繁、项目没开匿名登录（控制台也记一笔）、别的原因；英文原文只进控制台', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      let mode: 'net' | '429' | 'off' | 'other' | 'ok' = 'net';
+      let signups = 0;
+      const { fetchImpl } = fakeServer((r) => {
+        if (r.path !== '/auth/v1/signup') return undefined;
+        signups++;
+        if (mode === '429') return { status: 429, json: { code: 'over_request_rate_limit', msg: 'Request rate limit reached' } };
+        if (mode === 'off') return { status: 422, json: { code: 'anonymous_provider_disabled', msg: 'Anonymous sign-ins are disabled' } };
+        if (mode === 'other') return { status: 500, json: { code: 'unexpected_failure', msg: 'Database error creating anonymous user' } };
+        return { json: session(true) };
+      });
+      let netFails = 0;
+      const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (mode === 'net' && netFails-- > 0) throw new TypeError('Failed to fetch');
+        return fetchImpl(input, init);
+      }) as typeof fetch;
+      const msgOf = async () => {
+        const api = createSupabaseApi(URL_, KEY, { fetch: f, storage: memStorage() });
+        try {
+          await api.ensureGuest();
+          return 'ok';
+        } catch (e) {
+          return (e as CommentsError).message;
+        }
+      };
+      netFails = 10;
+      expect(await msgOf()).toBe(MSG.network);
+      netFails = 1; // 第一次网络失败，自动再试一次就成了
+      expect(await msgOf()).toBe('ok');
+      mode = '429';
+      expect(await msgOf()).toBe(MSG.tooFast);
+      mode = 'off';
+      expect(await msgOf()).toBe(MSG.anonOff);
+      expect(error.mock.calls.some((c) => String(c[0]).includes('匿名登录'))).toBe(true);
+      mode = 'other';
+      expect(await msgOf()).toBe(MSG.guestFail);
+      expect(signups).toBeGreaterThan(0);
+      expect(guestError({ name: 'AuthRetryableFetchError', message: '', status: 0 }).message).toBe(MSG.network);
+    } finally {
+      warn.mockRestore();
+      error.mockRestore();
+    }
   });
 
   it('数据库的错误码变成给人看的话：限频、暂停、没权限、内容不合要求', async () => {
@@ -195,7 +356,7 @@ describe('Supabase 实现（假的服务器）', () => {
     }
   });
 
-  it('游客身份：没有时匿名登录拿一个，并查管理员表；不是管理员的账号登录后马上退出', async () => {
+  it('游客身份：没有时匿名登录拿一个（游客不查管理员表）；邮箱账号登录时查管理员表，查过的这次打开网页期间不再查；不是管理员的账号登录后马上退出', async () => {
     let admin = false;
     const { fetchImpl, log } = fakeServer((r) => {
       if (r.path === '/auth/v1/signup') return { json: session(true) };
@@ -210,7 +371,7 @@ describe('Supabase 实现（假的服务器）', () => {
     const s = await api.ensureGuest();
     expect(s).toMatchObject({ userId: UID, isAnonymous: true, isAdmin: false });
     expect(log.filter((r) => r.path === '/auth/v1/signup')).toHaveLength(1);
-    expect(log.find((r) => r.path === '/rest/v1/admins')!.query.get('user_id')).toBe(`eq.${UID}`);
+    expect(log.some((r) => r.path === '/rest/v1/admins')).toBe(false);
     expect(storage.getItem('qidian.auth')).toContain('header.payload.sig'); // 身份存在本机
     expect(await api.ensureGuest()).toMatchObject({ userId: UID }); // 再要一次不再登录
     expect(log.filter((r) => r.path === '/auth/v1/signup')).toHaveLength(1);
@@ -219,8 +380,14 @@ describe('Supabase 实现（假的服务器）', () => {
     expect((err as CommentsError).code).toBe('auth');
     expect((err as CommentsError).message).toContain('不是管理员');
     expect(log.some((r) => r.path === '/auth/v1/logout')).toBe(true);
-    // 是管理员
+    expect(log.find((r) => r.path === '/rest/v1/admins')!.query.get('user_id')).toBe(`eq.${UID}`);
+    // 是管理员（登录时总是重新查）
     admin = true;
     expect(await api.signInAdmin('boss@example.org', 'pw')).toMatchObject({ isAdmin: true, isAnonymous: false, email: 'boss@example.org' });
+    // 之后再问身份，不再查管理员表
+    const n = log.filter((r) => r.path === '/rest/v1/admins').length;
+    expect(await api.getSession()).toMatchObject({ isAdmin: true });
+    expect(await api.getSession()).toMatchObject({ isAdmin: true });
+    expect(log.filter((r) => r.path === '/rest/v1/admins').length).toBe(n);
   });
 });

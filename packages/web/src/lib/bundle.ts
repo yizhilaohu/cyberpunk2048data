@@ -274,3 +274,30 @@ export interface DetailShard {
   /** 碰到本分片里任一节点的连线。一条线最多出现在两个分片里。 */
   edges: Record<string, EdgeDetail>;
 }
+
+/**
+ * history.json：评论要用的「对象现状」，有评论的地方才取。
+ * - 指纹：每个节点、连线、终局自己内容的短散列（6 位十六进制），按 index.json 里的顺序首尾相接。
+ *   评论和表态写入时记下当时的指纹，之后指纹变了，才标「写这条评论之后，这个节点改过」。
+ * - 墓碑：已经不在数据里的节点、连线、终局（删除的、并入别的节点的），来自 data/graph/tombstones.jsonl；
+ *   同一个编号有几条时取最后一条，编号又被重新用上的不收。
+ */
+export const FP_LEN = 6;
+
+export interface TombstoneRec {
+  kind: 'node' | 'edge' | 'ending';
+  id: string;
+  action: '删除' | '合并';
+  /** 并入了哪个节点（合并时才有）。 */
+  to?: string;
+  /** 删除前的名字或内容。 */
+  name: string;
+  /** 为什么删、为什么并（数据的变更记录）。 */
+  why: string;
+}
+
+export interface HistoryBundle {
+  hash: string;
+  fp: { node: string; edge: string; ending: string };
+  tombstones: TombstoneRec[];
+}

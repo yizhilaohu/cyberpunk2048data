@@ -7,7 +7,7 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App.tsx';
 import { createMemoryApi, type MemoryCommentsApi } from '../src/comments/memory.ts';
-import type { CommentsApi } from '../src/comments/types.ts';
+import { CommentsError, MSG, type CommentRow, type CommentsApi, type NewComment } from '../src/comments/types.ts';
 import { commentGuards } from '../src/components/Comments.tsx';
 import { Providers, click, flush, getByText, queryByText, render } from './dom.tsx';
 
@@ -18,11 +18,20 @@ async function settle(n = 4) {
   for (let k = 0; k < n; k++) await flush();
 }
 
-async function openApp(hash: string, comments: CommentsApi | null | undefined) {
+/** 一直等到条件成立（最多约 2 秒）。 */
+async function until(cond: () => boolean, ms = 2000) {
+  const end = Date.now() + ms;
+  while (!cond() && Date.now() < end) {
+    await flush();
+    await act(async () => new Promise((r) => setTimeout(r, 10)));
+  }
+}
+
+async function openApp(hash: string, comments: CommentsApi | null | undefined, over?: Parameters<typeof Providers>[0]['over']) {
   localStorage.setItem('qidian.onboarded.v1', '1');
   history.replaceState(null, '', hash);
   const r = await render(
-    <Providers comments={comments}>
+    <Providers comments={comments} over={over}>
       <App />
     </Providers>,
   );
@@ -134,7 +143,7 @@ describe('游客发评论、改、删、回复', () => {
     expect(item.querySelector('.cm-you')).not.toBeNull();
     expect(item.querySelector('.cm-type-chip')!.textContent).toBe('年份偏早');
     expect(item.querySelector('.cm-body')!.textContent).toBe('这一步的年份偏早，\n参考去年的行业报告。');
-    expect(document.body.textContent).toContain('评论已发出');
+    expect(item.querySelector('.cm-sending')).toBeNull(); // 发出去了，不再标「发送中」
     expect(sec.querySelector('.cm-title-n')!.textContent).toBe('1');
     expect(localStorage.getItem('qidian.nickname.v1')).toBe('李工');
     // 第二次：不再问称呼，写明以什么身份发言
@@ -379,7 +388,7 @@ describe('管理员', () => {
     };
     try {
       await click(button(container, '导出 xlsx'));
-      await settle(8);
+      await until(() => blobs.length > 0); // 生成 xlsx 要先按需载入写入代码，满载时慢一些
       expect(blobs).toHaveLength(1);
       expect(blobs[0]!.size).toBeGreaterThan(1000);
       expect(files).toHaveLength(1);
@@ -412,3 +421,269 @@ describe('管理员', () => {
     expect(sec.querySelector('form.cm-composer')).toBeNull();
   });
 });
+
+/** 一个可以手动放行的请求：resolve/reject 之前一直挂着（模拟慢网络）。 */
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  let reject!: (e: unknown) => void;
+  const promise = new Promise<T>((a, b) => {
+    resolve = a;
+    reject = b;
+  });
+  return { promise, resolve, reject };
+}
+
+const TOMBS = [
+  { kind: '节点', id: 'N90', content: '旧的台阶', action: '合并', merged_into: 'N3', change_log: '和 N3 是同一步' },
+  { kind: '节点', id: 'N92', content: '删掉的节点', action: '删除', change_log: '审阅：现状已达成，删除' },
+  { kind: '连线', id: 'E90', content: 'N1 促进 N92', action: '删除', change_log: '端点删除' },
+  { kind: '终局', id: 'D90', content: '改掉的终局', action: '删除', change_log: '并进 D9' },
+];
+
+describe('上线后修正', () => {
+  it('评论读不出来（网络）：说明可能要开代理、给「重试」、说明图谱照常；不显示「还没有评论」，也不一直转圈；重试成功后列出评论', async () => {
+    const api = memory();
+    api.seed([{ id: 'x1', targetIds: ['N3'], body: '一条老评论' }]);
+    let down = true;
+    const flaky: CommentsApi = { ...api, list: (q) => (down ? Promise.reject(new CommentsError('network', MSG.network)) : api.list(q)) };
+    const { container } = await openApp('#/node/N3', flaky);
+    const sec = section(container, '评论');
+    expect(sec.textContent).toContain(MSG.readFail);
+    expect(sec.textContent).toContain(MSG.readFailNote);
+    expect(sec.textContent).not.toContain('还没有评论');
+    expect(sec.querySelector('.cm-skeleton')).toBeNull();
+    // 图谱照常：节点页的标题还在
+    expect(getByText(container, '台阶二', 'h1')).toBeTruthy();
+    down = false;
+    await click(button(sec, '重试'));
+    await settle();
+    expect(sec.textContent).not.toContain(MSG.readFail);
+    expect(sec.querySelector('.cm-body')!.textContent).toBe('一条老评论');
+  });
+
+  it('表态：数字立刻变（不等后端）；后端拒绝了退回去并说明；投完不重新读评论列表', async () => {
+    const api = memory();
+    let gate = deferred<void>();
+    let lists = 0;
+    const slow: CommentsApi = {
+      ...api,
+      list: (q) => (lists++, api.list(q)),
+      react: async (t, v, meta) => {
+        await gate.promise;
+        return api.react(t, v, meta);
+      },
+    };
+    const { container } = await openApp('#/node/N3', slow);
+    const sec = section(container, '评论');
+    const before = lists;
+    const agree = () => sec.querySelector<HTMLButtonElement>('.cm-react-btn.is-agree')!;
+    await click(agree());
+    expect(agree().getAttribute('aria-pressed')).toBe('true');
+    expect(agree().querySelector('.num')!.textContent).toBe('1'); // 后端还没回
+    gate.resolve();
+    await settle();
+    expect(agree().querySelector('.num')!.textContent).toBe('1');
+    expect(lists).toBe(before); // 没有重新读列表
+    // 后端拒绝：退回去
+    gate = deferred<void>();
+    await click(sec.querySelector('.cm-react-btn.is-doubt')!);
+    expect(sec.querySelector('.cm-react-btn.is-doubt .num')!.textContent).toBe('1');
+    expect(agree().querySelector('.num')!.textContent).toBe('0');
+    gate.reject(new CommentsError('rate', MSG.tooFast));
+    await settle();
+    expect(sec.querySelector('.cm-react-btn.is-doubt .num')!.textContent).toBe('0');
+    expect(agree().querySelector('.num')!.textContent).toBe('1');
+    expect(agree().getAttribute('aria-pressed')).toBe('true');
+    expect(document.body.textContent).toContain(MSG.tooFast);
+  });
+
+  it('发评论：立刻出现、标「发送中」，后端回来后换成真的那一行（不重新读）；没发出去时标出来，可以重试或放弃', async () => {
+    const api = memory();
+    let gate = deferred<void>();
+    let fail: CommentsError | null = null;
+    let lists = 0;
+    const slow: CommentsApi = {
+      ...api,
+      list: (q) => (lists++, api.list(q)),
+      create: async (c: NewComment) => {
+        await gate.promise;
+        if (fail) throw fail;
+        return api.create(c);
+      },
+    };
+    const { container } = await openApp('#/node/N3', slow);
+    const sec = section(container, '评论');
+    const before = lists;
+    await writeComment(sec, '慢网络下发的评论');
+    let item = sec.querySelector('.cm-item')!;
+    expect(item.querySelector('.cm-body')!.textContent).toBe('慢网络下发的评论');
+    expect(item.querySelector('.cm-sending')!.textContent).toContain('发送中');
+    expect(sec.querySelector('.cm-title-n')!.textContent).toBe('1');
+    gate.resolve();
+    await settle();
+    item = sec.querySelector('.cm-item')!;
+    expect(item.querySelector('.cm-sending')).toBeNull();
+    expect(item.getAttribute('data-comment')).toBe(api.snapshot().comments[0]!.id);
+    expect(lists).toBe(before); // 没有重新读列表
+    // 没发出去
+    gate = deferred<void>();
+    fail = new CommentsError('network', MSG.network);
+    await writeComment(sec, '这条会失败');
+    gate.resolve();
+    await settle();
+    const failed = sec.querySelector('.cm-item.is-failed')!;
+    expect(failed.textContent).toContain('没发出去');
+    expect(failed.textContent).toContain(MSG.network);
+    expect(sec.querySelector('.cm-title-n')!.textContent).toBe('1');
+    expect(document.body.textContent).toContain('可以在列表里点「重试」');
+    // 重试成功
+    fail = null;
+    gate = deferred<void>();
+    await click(button(failed, '重试'));
+    expect(sec.querySelector('.cm-item .cm-sending')).not.toBeNull();
+    gate.resolve();
+    await settle();
+    expect(sec.querySelector('.cm-item.is-failed')).toBeNull();
+    expect(api.snapshot().comments.map((c) => c.body).sort()).toEqual(['慢网络下发的评论', '这条会失败'].sort());
+    // 放弃：从列表里拿掉
+    gate = deferred<void>();
+    fail = new CommentsError('rate', MSG.tooFast);
+    await writeComment(sec, '放弃这条');
+    gate.resolve();
+    await settle();
+    await click(button(sec.querySelector('.cm-item.is-failed')!, '放弃'));
+    expect(sec.querySelector('.cm-item.is-failed')).toBeNull();
+    expect(sec.textContent).not.toContain('放弃这条');
+  });
+
+  it('改、删：立刻生效，失败退回', async () => {
+    const api = memory();
+    let fail = false;
+    const flaky: CommentsApi = { ...api, edit: (id, b) => (fail ? Promise.reject(new CommentsError('network', MSG.network)) : api.edit(id, b)) };
+    const { container } = await openApp('#/node/N3', flaky);
+    const sec = section(container, '评论');
+    await writeComment(sec, '原来的');
+    fail = true;
+    await click(button(sec, '改'));
+    await fill(sec.querySelector('.cm-edit textarea'), '改过的');
+    await click(button(sec, '保存'));
+    await settle();
+    expect(sec.querySelector('.cm-body')!.textContent).toBe('原来的');
+    expect(document.body.textContent).toContain(MSG.network);
+  });
+
+  it('管理员写的评论有和称呼分开的「管理员」标记；游客的称呼不能冒充管理员（先在网页上拦下）', async () => {
+    const api = memory();
+    api.seed([
+      { id: 'a1', targetIds: ['N3'], body: '官方说明', nickname: '管理员', byAdmin: true },
+      { id: 'a2', targetIds: ['N3'], body: '游客的', nickname: '小王' },
+    ]);
+    const { container } = await openApp('#/node/N3', api);
+    const sec = section(container, '评论');
+    expect(sec.querySelector('[data-comment="a1"] .cm-admin-badge')!.textContent).toContain('管理员');
+    expect(sec.querySelector('[data-comment="a1"] .cm-name')!.textContent).toBe('管理员');
+    expect(sec.querySelector('[data-comment="a2"] .cm-admin-badge')).toBeNull();
+    await writeComment(sec, '我来冒充', { nickname: '网站 Admin' });
+    expect(sec.querySelector('.cm-error')!.textContent).toBe(MSG.nickReserved);
+    expect(api.snapshot().comments).toHaveLength(2);
+  });
+
+  it('写这条评论之后节点改过才标出来（按内容指纹）；老评论没指纹的、内容没变的不标', async () => {
+    const out = (await import('./fixtures.ts')).fixtureBundle();
+    const { makeHistory } = await import('../src/lib/history.ts');
+    const { buildModel } = await import('../src/lib/model.ts');
+    const fp = makeHistory(buildModel(out.index), out.history).fp('node', 'N3');
+    const api = memory();
+    api.seed([
+      { id: 'f1', targetIds: ['N3'], body: '内容没变', targetFp: fp },
+      { id: 'f2', targetIds: ['N3'], body: '之后改过', targetFp: 'ffffff' },
+      { id: 'f3', targetIds: ['N3'], body: '老评论没指纹' },
+    ]);
+    const { container } = await openApp('#/node/N3', api);
+    await settle();
+    const sec = section(container, '评论');
+    expect(sec.querySelector('[data-comment="f1"] .cm-changed')).toBeNull();
+    expect(sec.querySelector('[data-comment="f2"] .cm-changed')!.textContent).toBe('写这条评论之后，这个节点改过');
+    expect(sec.querySelector('[data-comment="f3"] .cm-changed')).toBeNull();
+    expect(sec.querySelector('.cm-version')).toBeNull(); // 不再显示粗糙的「数据 xxx」
+  });
+
+  it('并入的节点：它的评论列在并到的节点上，标「原来评的是 N90」，表态分开算；打开旧编号写明去向；删除的写明原因，评论照常能看', async () => {
+    const api = memory();
+    api.seed([
+      { id: 'm1', targetIds: ['N90'], body: '对旧台阶的评论' },
+      { id: 'm2', targetIds: ['N3'], body: '对台阶二的评论' },
+      { id: 'd1', targetIds: ['N92'], body: '对删掉的节点的评论' },
+      { id: 'e1', targetKind: 'edge', targetIds: ['E90'], body: '对删掉的线的评论' },
+      { id: 'g1', targetKind: 'ending', targetIds: ['D90'], body: '对删掉的终局的评论' },
+    ]);
+    await api.ensureGuest();
+    await api.react({ kind: 'node', ids: ['N90'] }, '存疑');
+    await api.signOut();
+    const { container } = await openApp('#/node/N3', api, { tombstones: TOMBS });
+    await settle();
+    const sec = section(container, '评论');
+    expect(sec.querySelectorAll('.cm-item')).toHaveLength(2);
+    expect(sec.querySelector('[data-comment="m1"] .cm-origin')!.textContent).toContain('原来评的是 N90');
+    expect(sec.querySelector('[data-comment="m2"] .cm-origin')).toBeNull();
+    expect(sec.querySelector('.cm-merged-votes')!.textContent).toContain('N90 合理 0 · 存疑 1');
+    expect(sec.querySelector('.cm-react-btn.is-doubt .num')!.textContent).toBe('0'); // 不并进 N3 自己的表态
+    // 打开旧编号
+    await go('#/node/N90');
+    await settle();
+    expect(container.textContent).toContain('N90 已并入 N3《台阶二》');
+    // 旧编号上原来的表态只读显示，不能再投
+    expect(container.querySelector('.gone-votes')!.textContent).toContain('存疑 1');
+    expect(container.querySelector('.cm-react')).toBeNull();
+    expect(container.querySelector('.cm-body')!.textContent).toBe('对旧台阶的评论');
+    await go('#/node/N92');
+    await settle();
+    expect(container.textContent).toContain('N92 已删除');
+    expect(container.textContent).toContain('审阅：现状已达成，删除');
+    expect(container.querySelector('.cm-body')!.textContent).toBe('对删掉的节点的评论');
+    // 最近的评论里也写明去向
+    await go('#/comments');
+    await settle();
+    expect(container.querySelector('[data-comment="m1"] .cm-gone')!.textContent).toContain('N90 已并入 N3《台阶二》');
+    expect(container.querySelector('[data-comment="d1"] .cm-gone')!.textContent).toContain('N92 已删除（审阅：现状已达成，删除）');
+    expect(container.querySelector('[data-comment="e1"] .cm-gone')!.textContent).toContain('E90 已删除（端点删除）');
+    // 删掉的连线、终局：各自的页面写明已删除，评论照常列出
+    await go('#/comments?edge=E90');
+    expect(container.textContent).toContain('E90 已删除（端点删除）');
+    expect(container.querySelector('.cm-body')!.textContent).toBe('对删掉的线的评论');
+    await go('#/ending/D90');
+    expect(container.textContent).toContain('D90 已删除');
+    expect(container.textContent).toContain('并进 D9');
+    expect(container.querySelector('.cm-body')!.textContent).toBe('对删掉的终局的评论');
+  });
+
+  it('最近的评论：第一次是一条条评论样子的骨架；再回来时先显示上次的内容，旁边标「正在更新」，不整页变灰', async () => {
+    const api = memory();
+    api.seed([{ id: 'r1', targetIds: ['N3'], body: '最近的一条' }]);
+    let gate: ReturnType<typeof deferred<void>> | null = deferred<void>();
+    const slow: CommentsApi = {
+      ...api,
+      list: async (q) => {
+        if (gate) await gate.promise;
+        return api.list(q);
+      },
+    };
+    const { container } = await openApp('#/comments', slow);
+    expect(container.querySelector('.cm-skeleton-items')).not.toBeNull();
+    gate.resolve();
+    await settle();
+    expect(container.querySelector('.cm-body')!.textContent).toBe('最近的一条');
+    await go('#/node/N1');
+    gate = deferred<void>();
+    await go('#/comments');
+    expect(container.querySelector('.cm-body')!.textContent).toBe('最近的一条');
+    expect(container.querySelector('.cm-refreshing')!.textContent).toContain('正在更新');
+    expect(container.querySelector('.cm-skeleton-items')).toBeNull();
+    gate.resolve();
+    gate = null;
+    await settle();
+    expect(container.querySelector('.cm-refreshing')).toBeNull();
+  });
+});
+
+export type { CommentRow };

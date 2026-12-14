@@ -861,6 +861,8 @@ select {
 /* 展开收起：高度从 0 过渡到内容高度 */
 .collapse {
   display: grid;
+  /* 列宽跟着外面走：里面不换行的长名字、横排的按钮组不会把外面撑宽 */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
@@ -4321,5 +4323,222 @@ h2.family-title {
 
   .tree-go {
     opacity: 1;
+  }
+}
+
+/* ---------- 来路和去路：整块收起、三块各自收起、总览视图（一条线一行） ---------- */
+.local-graph {
+  container: lg / inline-size;
+}
+
+.lg-head {
+  flex-wrap: wrap;
+  row-gap: var(--sp-2);
+}
+
+.lg-head-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+.lg-collapse .chev {
+  transition: transform var(--dur-2) var(--ease);
+}
+
+.lg-collapse[aria-expanded='false'] .chev {
+  transform: rotate(-90deg);
+}
+
+.local-graph.is-collapsed {
+  padding-bottom: var(--sp-4);
+}
+
+.local-graph.is-collapsed .lg-head {
+  margin-bottom: 0;
+}
+
+.lg-filters {
+  margin-top: var(--sp-1);
+}
+
+.lg-legend {
+  margin: var(--sp-2) 0 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 小标题本身是按钮：点了收起这一块 */
+.lg-sec-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 0;
+  border: none;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lg-sec-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lg-sec-toggle .chev {
+  transition: transform var(--dur-2) var(--ease);
+}
+
+.lg-sec-toggle[aria-expanded='false'] .chev {
+  transform: rotate(-90deg);
+}
+
+.lg-more {
+  margin-top: var(--sp-2);
+}
+
+/* 总览：宽的时候来路、去路左右两栏 */
+.lg-ov {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4) var(--sp-6);
+  margin-top: var(--sp-4);
+}
+
+@container lg (min-width: 760px) {
+  .lg-ov {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.lg-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.lg-row-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.lg-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  max-height: 40px;
+}
+
+.lg-row-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px 0 8px;
+  border: none;
+  border-left: 3px solid var(--rel-c, var(--line-2));
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.lg-row-main:hover,
+.lg-row-item.is-open .lg-row-main {
+  background: var(--surface-2);
+}
+
+.lg-row-main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.lg-row-main .rel {
+  flex: none;
+  width: 4.6em;
+}
+
+.lg-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lg-row-item.is-skeleton .lg-row-name {
+  font-weight: var(--fw-semibold);
+}
+
+.lg-row-year {
+  flex: none;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.lg-row-type {
+  flex: none;
+  display: inline-flex;
+}
+
+.lg-row-type .chip {
+  font-size: var(--fs-11);
+}
+
+/* 现状只留圆点（文字读屏照读） */
+.lg-row .status {
+  flex: none;
+  gap: 0;
+  font-size: 0;
+}
+
+.lg-row-peek {
+  width: 30px;
+  height: 30px;
+}
+
+.lg-row-detail {
+  padding: var(--sp-2) 0 var(--sp-3) var(--sp-4);
+}
+
+.lg-row-detail .lg-card {
+  margin: 0;
+}
+
+/* 窄：类型标签放不下就省掉，关系、名称、年份、现状圆点保留 */
+@container lg (max-width: 420px) {
+  .lg-row-type {
+    display: none;
+  }
+
+  .lg-row-main {
+    gap: 6px;
+  }
+
+  .lg-row-main .rel {
+    width: auto;
+  }
+
+  .lg-legend {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-collapse .chev,
+  .lg-sec-toggle .chev,
+  .lg-row-main {
+    transition: none;
   }
 }

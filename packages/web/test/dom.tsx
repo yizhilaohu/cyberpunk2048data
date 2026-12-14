@@ -84,6 +84,7 @@ export function Providers({
     index: async () => out.index,
     search: async () => out.search,
     shard: async (n) => out.details[n]!,
+    history: async () => out.history,
   };
   const value = makeDataValue(out.index, out.search.criteria, source);
   return (

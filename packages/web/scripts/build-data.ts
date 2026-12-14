@@ -43,6 +43,7 @@ function main(): void {
   const hash = hasher.digest('hex').slice(0, 12);
   out.index.hash = hash;
   out.search.hash = hash;
+  out.history.hash = hash;
 
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, 'detail'), { recursive: true });
@@ -56,11 +57,13 @@ function main(): void {
   write('index.json', out.index);
   write('search.json', out.search);
   out.details.forEach((d, i) => write(shardFileName(i), d));
+  write('history.json', out.history);
 
   const sum = (list: typeof sizes) => list.reduce((a, b) => ({ raw: a.raw + b.raw, gz: a.gz + b.gz }), { raw: 0, gz: 0 });
   const first = sizes.filter((x) => x.name === 'index.json');
   const firstWithSearch = sizes.filter((x) => x.name === 'index.json' || x.name === 'search.json');
   const detail = sizes.filter((x) => x.name.startsWith('detail/'));
+  const hist = sizes.find((x) => x.name === 'history.json')!;
   const all = sum(sizes);
   const f = sum(first);
   const fs2 = sum(firstWithSearch);
@@ -73,6 +76,7 @@ function main(): void {
   console.log(`  首屏 index.json：${kb(f.raw)}，gzip 后 ${kb(f.gz)}`);
   console.log(`  首屏加搜索用的 search.json：${kb(fs2.raw)}，gzip 后 ${kb(fs2.gz)}`);
   console.log(`  详情 ${detail.length} 片：共 ${kb(d.raw)}，gzip 后 ${kb(d.gz)}（单片 gzip 最大 ${kb(maxShard)}）`);
+  console.log(`  评论用的指纹和墓碑 history.json：${kb(hist.raw)}，gzip 后 ${kb(hist.gz)}（墓碑 ${out.history.tombstones.length} 条）`);
   console.log(`  全部数据：${kb(all.raw)}，gzip 后 ${kb(all.gz)}`);
   if (out.warnings.length) {
     console.log(`  提示 ${out.warnings.length} 条：`);

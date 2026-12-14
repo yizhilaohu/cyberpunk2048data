@@ -818,3 +818,203 @@ body:has(.cm-basket-bar) .footer {
 .page-admin .page-actions {
   align-items: center;
 }
+
+/* ---------- 上线后修正：读不出来、发送中、管理员标记、改过、并入、正在更新 ---------- */
+
+/* 评论读不出来（多半是网络）：说明原因、给「重试」，不显示「还没有评论」 */
+.cm-readfail {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--warn-wash);
+}
+
+.cm-readfail-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--warn-ink);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+
+.cm-readfail-main svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.cm-readfail-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+/* 管理员写的：和称呼分开的小标记，由数据库标上 */
+.cm-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  line-height: 18px;
+}
+
+/* 发送中、保存中 */
+.cm-sending {
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+.cm-item.is-pending {
+  border-style: dashed;
+}
+
+.cm-item.is-pending .cm-body {
+  color: var(--ink-2);
+}
+
+/* 没发出去 */
+.cm-item.is-failed {
+  border-color: var(--crit);
+}
+
+.cm-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  color: var(--crit-ink);
+  font-size: var(--fs-12);
+}
+
+/* 写这条评论之后，对象改过 */
+.cm-changed {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--sim-wash);
+  color: var(--sim-ink);
+  font-size: var(--fs-11);
+  line-height: 18px;
+}
+
+/* 并入的节点的评论：「原来评的是 N123」 */
+.cm-origin {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.cm-merged-votes {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+/* 评论的对象已经不在数据里 */
+.cm-gone {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.cm-gone-what {
+  color: var(--serious-ink);
+}
+
+.gone-why {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  line-height: var(--lh-read);
+}
+
+/* 列表正在重新读：旧内容照常显示，旁边一个小标记 */
+.cm-refreshing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+}
+
+.cm-refreshing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: cm-pulse 1s var(--ease) infinite alternate;
+}
+
+@keyframes cm-pulse {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* 整页列表的骨架：画成一条条评论 */
+.cm-skeleton-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cm-skeleton-item {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.admin-export-note {
+  flex-basis: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-refreshing-dot {
+    animation: none;
+  }
+}
+
+.cm-seg-members {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+}
+
+/* 对一段的评论：选的原因、点出的节点、（管理员看）当时的成员 */
+.cm-seg-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: var(--fs-12);
+}
+
+.cm-seg-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cm-seg-flagged {
+  color: var(--ink-2);
+}
+
+.gone-votes {
+  margin: 0 0 var(--sp-3);
+}

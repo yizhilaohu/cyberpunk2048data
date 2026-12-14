@@ -2,9 +2,9 @@
  * 节点页：桌面两栏，左边是阅读栏（阶梯步进条、达成标准等正文），右边是吸顶侧栏（元信息、方向和技能、通向的终局）；
  * 下面是局部图和相关清单。字段的中文名取字段表的 label，没有值的字段不显示。
  */
-import { useRef, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import { DirectionTag, SkillTag } from '../components/Badges.tsx';
-import { NotFound } from '../components/Common.tsx';
+import { GoneNodePage } from '../components/Gone.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { LadderStepper } from '../components/Ladder.tsx';
 import { LocalGraph } from '../components/LocalGraph.tsx';
@@ -24,6 +24,8 @@ import { directionHref, endingHref, href, nodeHref, yearHref } from '../router.t
 import { exploreCrumbs } from '../components/Explore.tsx';
 import { DeckBackBar } from '../components/DeckBack.tsx';
 import { BasketToggle, CommentSection, nodeTarget } from '../components/Comments.tsx';
+import { SegmentLine } from '../components/Segment.tsx';
+import { thresholdSegment } from '../lib/segments.ts';
 
 /** 节点卡正文的字段，按这个先后显示。 */
 const MAIN_FIELDS = ['criteria', 'examples', 'status_basis', 'note', 'constraints', 'impact', 'perspective'] as const;
@@ -354,6 +356,7 @@ function NodeView({ node }: { node: number }) {
       <div className="node-layout">
         <div className="node-main">
           <LadderStepper node={node} />
+          <ThresholdSegmentLine node={node} />
           <TimelineCard node={node} />
           <SeqNav node={node} swipeTarget={articleRef} />
           <AttachedEvents node={node} />
@@ -442,6 +445,13 @@ function NodeView({ node }: { node: number }) {
 export function NodePage({ id }: { id: string }) {
   const { model } = useData();
   const i = model.indexOf.get(id);
-  if (i === undefined) return <NotFound what={`节点 ${id}`} />;
+  if (i === undefined) return <GoneNodePage id={id} />;
   return <NodeView node={i} key={i} />;
+}
+
+/** 门槛的节点页：这道门槛这一段（台阶、门槛、引出的事件）的一行汇总和入口。 */
+function ThresholdSegmentLine({ node }: { node: number }) {
+  const { model } = useData();
+  const seg = useMemo(() => (model.bundle.nodes.type[node] === THRESHOLD_TYPE ? thresholdSegment(model, node) : null), [model, node]);
+  return seg ? <SegmentLine seg={seg} label="这道门槛这一段" /> : null;
 }

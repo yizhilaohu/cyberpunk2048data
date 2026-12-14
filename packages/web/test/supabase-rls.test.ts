@@ -32,11 +32,13 @@ if (!BIN) console.warn('本机找不到 Postgres（initdb、pg_ctl、psql），�
 
 const MIGRATIONS = join(repoRoot, 'supabase', 'migrations');
 
-/** Supabase 才有的最小桩。auth.uid() 的写法照 Supabase 的。 */
-const STUB = `
+/** Supabase 才有的最小桩：角色（整个实例一份）和每个库里的 auth 模式。auth.uid() 的写法照 Supabase 的。 */
+const STUB_ROLES = `
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
+`;
+const STUB = `
 create schema auth;
 create table auth.users (id uuid primary key, email text, is_anonymous boolean not null default false);
 create function auth.uid() returns uuid language sql stable as $$
@@ -57,6 +59,11 @@ const ADMIN = '33333333-3333-4333-8333-333333333333';
 const SPAMMER = '44444444-4444-4444-8444-444444444444';
 /** 用邮箱注册的普通用户（项目开着邮箱注册：关掉注册会连匿名登录一起关）。 */
 const EMAIL_USER = '55555555-5555-4555-8555-555555555555';
+/** 逐段看用的两个游客（另开身份，免得和前面的测试共用限频）。 */
+const SEG_A = '66666666-6666-4666-8666-666666666666';
+const SEG_B = '77777777-7777-4777-8777-777777777777';
+/** 第二份迁移之前就在线上写过评论和表态的游客。 */
+const LEGACY = '88888888-8888-4888-8888-888888888888';
 
 let dir = '';
 let port = 0;
@@ -67,8 +74,8 @@ interface Result {
   err: string;
 }
 
-function psql(sql: string): Result {
-  const r = spawnSync(join(BIN!, 'psql'), ['-h', dir, '-p', String(port), '-U', 'postgres', '-d', 'postgres', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8' });
+function psql(sql: string, db = 'postgres'): Result {
+  const r = spawnSync(join(BIN!, 'psql'), ['-h', dir, '-p', String(port), '-U', 'postgres', '-d', db, '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8' });
   return { ok: r.status === 0, out: (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
 }
 
@@ -84,10 +91,14 @@ function asEmailUser(sql: string): Result {
   return psql(`begin;\nset local role authenticated;\nselect set_config('request.jwt.claims', '${claims}', true) \\g /dev/null\n${sql}\ncommit;`);
 }
 
-function runMigrations(): Result {
-  const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort();
+/** 迁移文件，按文件名排：第一份是线上已经执行过的，后面的是追加的。 */
+const FILES = existsSync(MIGRATIONS) ? readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort() : [];
+// 「不存在，跳过」这类 NOTICE 不算报错；真正的报错照样会出来。
+const runFile = (f: string, db = 'postgres') => psql('set client_min_messages = warning;\n' + readFileSync(join(MIGRATIONS, f), 'utf8'), db);
+
+function runMigrations(db = 'postgres', files = FILES): Result {
   for (const f of files) {
-    const r = psql(readFileSync(join(MIGRATIONS, f), 'utf8'));
+    const r = runFile(f, db);
     if (!r.ok) return r;
   }
   return { ok: true, out: '', err: '' };
@@ -102,9 +113,9 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     port = 20000 + Math.floor(Math.random() * 20000);
     execFileSync(join(BIN!, 'initdb'), ['-D', join(dir, 'data'), '-U', 'postgres', '--auth=trust', '--no-locale', '-E', 'UTF8'], { stdio: 'ignore' });
     execFileSync(join(BIN!, 'pg_ctl'), ['-D', join(dir, 'data'), '-o', `-k ${dir} -p ${port} -c listen_addresses=''`, '-l', join(dir, 'log'), '-w', 'start'], { stdio: 'ignore' });
-    const stub = psql(STUB);
+    const stub = psql(STUB_ROLES + STUB);
     if (!stub.ok) throw new Error(stub.err);
-    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
+    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
   });
 
   afterAll(() => {
@@ -116,15 +127,54 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
   });
 
-  it('迁移脚本连续执行两次都不报错', () => {
-    const first = runMigrations();
+  it('有两份迁移：第一份是线上已经执行过的，第二份是追加的', () => {
+    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql']);
+  });
+
+  it('线上的情况：只跑过第一份、库里已经有评论和表态时，再跑第二份能跑通，老数据一点不变；第二份重复执行也不报错', () => {
+    const first = runFile(FILES[0]!);
     expect(first.err).toBe('');
-    expect(first.ok).toBe(true);
-    const second = runMigrations();
-    expect(second.err).toBe('');
-    expect(second.ok).toBe(true);
     // 管理员只能由数据库的主人加（项目负责人在 SQL 编辑器里加）。
     expect(psql(`insert into public.admins (user_id, note) values ('${ADMIN}', '测试管理员');`).ok).toBe(true);
+    // 第一份上线以后写进来的数据：游客的评论（那时称呼还能写「管理员」）、管理员的回复、表态（老的三参数）。
+    const c = as(LEGACY, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N900}', '质疑', '上线第一天的评论', '管理员') returning id;`);
+    expect(c.err).toBe('');
+    const legacyId = c.out.split('\n')[0]!;
+    expect(as(ADMIN, `insert into public.comments (parent_id, body, nickname) values ('${legacyId}', '管理员的回复', '管理员');`).err).toBe('');
+    expect(as(LEGACY, `select public.react('node', '{N900}', '合理');`).err).toBe('');
+    const snap = () =>
+      psql(`select id, author_id, target_key, body, nickname, status, hidden, deleted, created_at, updated_at from public.comments where target_key = 'node:N900' order by created_at;
+            select user_id, target_key, value, created_at, updated_at from public.reactions where target_key = 'node:N900';`).out;
+    const before = snap();
+    const second = runFile(FILES[1]!);
+    expect(second.err).toBe('');
+    expect(second.ok).toBe(true);
+    expect(runFile(FILES[1]!).err).toBe(''); // 重复执行
+    expect(snap()).toBe(before); // 老数据一点不变
+    // 新栏给老数据填了默认值
+    expect(psql(`select bool_or(by_admin)::text || '|' || max(cardinality(members)) || '|' || max(target_fp) || '|' from public.comments where target_key = 'node:N900';`).out).toBe('false|0||');
+    expect(psql(`select data_version || '|' || target_fp || '|' || cardinality(members) from public.reactions where target_key = 'node:N900';`).out).toBe('||0');
+    // 第一份里没起名字的约束换掉了；只留一个 react（没留下旧的三参数版本），老的三参数调用照样能用
+    expect(psql(`select count(*) from pg_constraint where conname in ('comments_target_kind_check', 'reactions_target_kind_check');`).out).toBe('0');
+    expect(psql(`select count(*) from pg_proc where proname = 'react';`).out).toBe('1');
+    expect(as(LEGACY, `select public.react('node', '{N900}', '存疑');`).err).toBe('');
+    expect(psql(`select value from public.reactions where target_key = 'node:N900';`).out).toBe('存疑');
+    expect(as(LEGACY, `select public.react('node', '{N900}', null);`).err).toBe('');
+    // 交付说明里给的补标管理员评论的那一句
+    expect(psql(`update public.comments set by_admin = true where author_id in (select user_id from public.admins) and not by_admin;`).err).toBe('');
+    expect(psql(`select string_agg(by_admin::text, ',' order by created_at) from public.comments where target_key = 'node:N900';`).out).toBe('false,true');
+  });
+
+  it('空库：先跑第一份、再跑第二份能跑通，两份整套再跑一遍也不报错', () => {
+    expect(psql(`create database fresh;`).err).toBe('');
+    expect(psql(STUB, 'fresh').err).toBe('');
+    const once = runMigrations('fresh');
+    expect(once.err).toBe('');
+    const twice = runMigrations('fresh');
+    expect(twice.err).toBe('');
+    const cols = psql(`select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'comments' and column_name in ('by_admin', 'flagged_ids', 'members', 'tags', 'target_fp');`, 'fresh');
+    expect(cols.out).toBe('by_admin,flagged_ids,members,tags,target_fp');
+    expect(psql(`select count(*) from pg_proc where proname in ('react', 'segment_reasons', 'reaction_details', 'comment_stats');`, 'fresh').out).toBe('4');
   });
 
   let guestComment = '';
@@ -308,6 +358,135 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
       expect(r.err).toBe('');
       expect(r.out).toBe(targetKey({ kind: kind as 'group', ids }));
     }
+  });
+
+  it('一段：能写带成员快照、原因、点出的节点的评论；选了原因可以不写内容；格式不对的都被拒绝', () => {
+    const seg = (cols: string, vals: string, who = SEG_A) => as(who, `insert into public.comments (target_kind, target_ids, type, data_version, ${cols}) values ('segment', ${vals}) returning id, target_key, cardinality(tags), flagged_ids;`);
+    const ok = seg('body, members, tags, flagged_ids', `'{T:N013}', '质疑', 'v1', '', '{N3100,N3101,N3102,N013}', '{先后顺序不对,缺了关键一步,先后顺序不对}', '{N3101}'`);
+    expect(ok.err).toBe('');
+    const [id, key, nTags, flagged] = ok.out.split('|');
+    expect([key, nTags, flagged]).toEqual(['segment:T:N013', '2', '{N3101}']); // 原因去重
+    expect(psql(`select members from public.comments where id = '${id}';`).out).toBe('{N3100,N3101,N3102,N013}'); // 成员快照照原样留着
+    // 时间线段的编号
+    expect(seg('body, members', `'{L:D08:mid}', '质疑', 'v1', '中期这段缺一步', '{N1,N2}'`).err).toBe('');
+    // 什么原因都没选、也没点节点，内容不能空
+    expect(seg('body, members', `'{T:N013}', '质疑', 'v1', '', '{N013}'`).ok).toBe(false);
+    // 原因只能从六个里选
+    expect(seg('body, members, tags', `'{T:N013}', '质疑', 'v1', '', '{N013}', '{随便写的原因}'`).ok).toBe(false);
+    // 点出的节点必须是成员
+    expect(seg('body, members, flagged_ids', `'{T:N013}', '质疑', 'v1', '', '{N013}', '{N999}'`).ok).toBe(false);
+    // 不带成员快照
+    expect(seg('body', `'{T:N013}', '质疑', 'v1', '没带成员'`).ok).toBe(false);
+    // 编号格式不对
+    expect(seg('body, members', `'{X:N013}', '质疑', 'v1', '编号不对', '{N013}'`).ok).toBe(false);
+    expect(seg('body, members', `'{L:D08:soon}', '质疑', 'v1', '阶段不对', '{N013}'`).ok).toBe(false);
+    // 节点评论不能带快照和原因
+    const node = as(SEG_A, `insert into public.comments (target_kind, target_ids, type, body, tags) values ('node', '{N013}', '质疑', '节点评论', '{因果牵强}');`);
+    expect(node.ok).toBe(false);
+    // 回复一段的评论：跟随对象，不带快照和原因（就算送了也清空）
+    const reply = as(SEG_B, `insert into public.comments (parent_id, body, members, tags) values ('${id}', '同意顺序不对', '{N013}', '{因果牵强}') returning target_key, cardinality(members), cardinality(tags);`);
+    expect(reply.err).toBe('');
+    expect(reply.out).toBe('segment:T:N013|0|0');
+    // 被选的原因：同一个人选两次只算一次，两个人各算一次；隐藏的不算
+    expect(seg('body, members, tags', `'{T:N013}', '质疑', 'v1', '', '{N013}', '{先后顺序不对}'`).err).toBe('');
+    expect(seg('body, members, tags', `'{T:N013}', '质疑', 'v1', '', '{N013}', '{先后顺序不对,因果牵强}'`, SEG_B).err).toBe('');
+    const reasons = as(null, `select tag || ':' || n from public.segment_reasons() where target_key = 'segment:T:N013' order by tag;`);
+    expect(reasons.err).toBe('');
+    expect(reasons.out.split('\n').sort()).toEqual(['先后顺序不对:2', '因果牵强:1', '缺了关键一步:1'].sort());
+    expect(as(ADMIN, `update public.comments set hidden = true where id = '${id}' returning id;`).err).toBe('');
+    expect(as(null, `select n from public.segment_reasons() where target_key = 'segment:T:N013' and tag = '缺了关键一步';`).out).toBe('');
+    // 评论数照常算（不含隐藏的）
+    expect(as(null, `select comments from public.comment_stats() where target_key = 'segment:T:N013';`).out).toBe('3');
+  });
+
+  it('一段：表态要带成员快照和数据版本，改投时快照跟着换；不带成员被拒；汇总照常', () => {
+    const r1 = as(SEG_A, `select public.react('segment', '{T:N013}', '合理', '{N3100,N013}', 'v1');`);
+    expect(r1.err).toBe('');
+    expect(psql(`select value || '|' || members::text || '|' || data_version from public.reactions where user_id = '${SEG_A}' and target_key = 'segment:T:N013';`).out).toBe('合理|{N3100,N013}|v1');
+    const r2 = as(SEG_A, `select public.react('segment', '{T:N013}', '存疑', '{N3100,N3101,N013}', 'v2');`);
+    expect(r2.err).toBe('');
+    expect(psql(`select value || '|' || members::text || '|' || data_version from public.reactions where user_id = '${SEG_A}' and target_key = 'segment:T:N013';`).out).toBe('存疑|{N3100,N3101,N013}|v2');
+    expect(as(SEG_B, `select public.react('segment', '{T:N013}', '存疑');`).ok).toBe(false); // 没带成员
+    expect(as(SEG_B, `select public.react('segment', '{T:N013,T:N014}', '存疑', '{N013}', 'v1');`).ok).toBe(false); // 一段只有一个编号
+    expect(as(SEG_B, `select public.react('segment', '{T:N013}', '合理', '{N013}', 'v1');`).err).toBe('');
+    expect(as(null, `select agree || '|' || doubt from public.comment_stats() where target_key = 'segment:T:N013';`).out).toBe('1|1');
+    // 节点的表态不记快照
+    expect(as(SEG_B, `select public.react('node', '{N013}', '合理', '{N013}', 'v1');`).err).toBe('');
+    expect(psql(`select cardinality(members) || '|' || data_version from public.reactions where user_id = '${SEG_B}' and target_key = 'node:N013';`).out).toBe('0|v1');
+    // 撤回
+    expect(as(SEG_A, `select public.react('segment', '{T:N013}', null);`).err).toBe('');
+    expect(as(null, `select agree || '|' || doubt from public.comment_stats() where target_key = 'segment:T:N013';`).out).toBe('1|0');
+  });
+
+  it('管理员的评论由数据库标上「管理员」：网页写不进 by_admin、也改不了；游客的评论一律是 false', () => {
+    const a = as(ADMIN, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N950}', '其他', '管理员说一句', '管理员') returning by_admin;`);
+    expect(a.err).toBe('');
+    expect(a.out.split('\n')[0]).toBe('t');
+    const g = as(SEG_A, `insert into public.comments (target_kind, target_ids, type, body) values ('node', '{N950}', '其他', '游客说一句') returning id, by_admin;`);
+    expect(g.err).toBe('');
+    const [gid, gAdmin] = g.out.split('\n')[0]!.split('|');
+    expect(gAdmin).toBe('f');
+    // 直接写 by_admin：没有这一栏的写权限
+    const forge = as(SEG_A, `insert into public.comments (target_kind, target_ids, type, body, by_admin) values ('node', '{N950}', '其他', '冒充', true);`);
+    expect(forge.ok).toBe(false);
+    expect(forge.err).toMatch(/permission denied/);
+    // 改 by_admin：作者自己、管理员都不行
+    expect(as(SEG_A, `update public.comments set by_admin = true where id = '${gid}';`).ok).toBe(false);
+    expect(as(ADMIN, `update public.comments set by_admin = true where id = '${gid}';`).ok).toBe(false);
+    expect(psql(`select by_admin from public.comments where id = '${gid}';`).out).toBe('f');
+    // 回复也一样：管理员回复是 true
+    const r = as(ADMIN, `insert into public.comments (parent_id, body) values ('${gid}', '管理员回复') returning by_admin;`);
+    expect(r.out.split('\n')[0]).toBe('t');
+    // 读得到这一栏
+    expect(as(null, `select count(*) from public.comments where target_key = 'node:N950' and by_admin;`).out).toBe('2');
+  });
+
+  it('不是管理员的人，称呼里不能有「管理员」「官方」「admin」这类字样（大小写、全角、夹空格都算）；管理员可以', () => {
+    for (const nick of ['管理员', '网站管理员小王', '官方', 'Admin', 'ＡＤＭＩＮ', 'a d m i n', 'site-admin', '站长']) {
+      const r = as(SEG_B, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N951}', '其他', '内容', '${nick}');`);
+      expect(r.ok, nick).toBe(false);
+      expect(r.err).toContain('称呼里不能有');
+    }
+    expect(as(SEG_B, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N951}', '其他', '内容', '管理学爱好者');`).err).toBe('');
+    expect(as(ADMIN, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N951}', '其他', '内容', '官方 Admin');`).err).toBe('');
+    // 改称呼本来就不行（第一份的规则），这里确认一下没被放开
+    const id = psql(`select id from public.comments where author_id = '${SEG_B}' and target_key = 'node:N951' limit 1;`).out;
+    expect(as(SEG_B, `update public.comments set nickname = '管理员' where id = '${id}';`).ok).toBe(false);
+  });
+
+  it('评论和表态记下对象内容的指纹；回复跟随原评论的指纹；表态改投时数据版本和指纹跟着换；老网页的三参数调用照样能用（版本和指纹记成空）', () => {
+    const c = as(SEG_A, `insert into public.comments (target_kind, target_ids, type, body, data_version, target_fp) values ('node', '{N952}', '其他', '内容', 'v1', 'abcd1234') returning id;`);
+    expect(c.err).toBe('');
+    const cid = c.out.split('\n')[0]!;
+    const rep = as(SEG_B, `insert into public.comments (parent_id, body, target_fp) values ('${cid}', '回复', 'zzzz') returning target_fp;`);
+    expect(rep.out.split('\n')[0]).toBe('abcd1234');
+    expect(as(SEG_A, `update public.comments set target_fp = 'x' where id = '${cid}';`).ok).toBe(false);
+    expect(as(SEG_A, `insert into public.comments (target_kind, target_ids, type, body, target_fp) values ('node', '{N952}', '其他', '内容', '${'f'.repeat(17)}');`).ok).toBe(false);
+    expect(as(SEG_A, `select public.react('node', '{N952}', '合理', '{}', 'v1', 'abcd1234');`).err).toBe('');
+    const row = () => psql(`select value || '|' || data_version || '|' || target_fp || '|' || (updated_at >= created_at)::text from public.reactions where user_id = '${SEG_A}' and target_key = 'node:N952';`).out;
+    expect(row()).toBe('合理|v1|abcd1234|true');
+    expect(as(SEG_A, `select public.react('node', '{N952}', '存疑', '{}', 'v2', 'ef567890');`).err).toBe('');
+    expect(row()).toBe('存疑|v2|ef567890|true');
+    // 老网页的三参数调用照样能用
+    expect(as(SEG_A, `select public.react('node', '{N952}', '合理');`).err).toBe('');
+    expect(row().split('|')[0]).toBe('合理');
+    expect(as(SEG_A, `select public.react('node', '{N952}', '合理', '{}', 'v1', '${'f'.repeat(17)}');`).ok).toBe(false);
+  });
+
+  it('表态明细只有管理员能看：投票人只给短代号，不给账号；表态表本身照旧读不到别人的', () => {
+    const notAdmin = as(SEG_A, `select count(*) from public.reaction_details();`);
+    expect(notAdmin.ok).toBe(false);
+    expect(notAdmin.err).toContain('只有管理员能看表态明细');
+    expect(as(EMAIL_USER, `select count(*) from public.reaction_details();`).ok).toBe(false);
+    expect(as(null, `select count(*) from public.reaction_details();`).ok).toBe(false);
+    const rows = as(ADMIN, `select target_key || '|' || value || '|' || voter || '|' || data_version || '|' || target_fp from public.reaction_details() where target_key = 'node:N952';`);
+    expect(rows.err).toBe('');
+    const code = '游客-' + SEG_A.replace(/-/g, '').slice(-4).toUpperCase();
+    expect(rows.out).toBe(`node:N952|合理|${code}||`);
+    expect(rows.out).not.toContain(SEG_A);
+    const seg = as(ADMIN, `select members::text from public.reaction_details() where target_key = 'segment:T:N013' order by seq limit 1;`);
+    expect(seg.out).toMatch(/^\{.*N013.*\}$/);
+    expect(as(SEG_B, `select count(*) from public.reactions where user_id <> auth.uid();`).out).toBe('0');
   });
 
   it('超长内容、超长称呼、太多方向被拒绝', () => {

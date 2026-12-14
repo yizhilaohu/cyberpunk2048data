@@ -13,7 +13,13 @@ export type CommentStatus = (typeof COMMENT_STATUSES)[number];
 export const REACTIONS = ['合理', '存疑'] as const;
 export type ReactionValue = (typeof REACTIONS)[number];
 
-export type TargetKind = 'node' | 'edge' | 'ending' | 'direction' | 'group';
+export type TargetKind = 'node' | 'edge' | 'ending' | 'direction' | 'group' | 'segment';
+
+/** 对一段点了「存疑」以后能选的原因（和数据库的约束一致）。 */
+export const SEGMENT_REASONS = ['缺了关键一步', '先后顺序不对', '年份整体偏早', '年份整体偏晚', '因果牵强', '有重复的节点'] as const;
+export type SegmentReason = (typeof SEGMENT_REASONS)[number];
+
+const SEGMENT_ID = /^(?:T:[A-Za-z0-9_.-]{1,30}|L:[A-Za-z0-9_.-]{1,30}:(?:near|mid|far))$/;
 
 /** 评论挂的对象：永远是编号，不是屏幕上的位置。 */
 export interface Target {
@@ -30,6 +36,8 @@ export const LIMITS = {
   groupMin: 2,
   groupMax: 50,
   id: 40,
+  /** 一段的成员快照最多几个。 */
+  members: 60,
 } as const;
 
 /** 限频（和数据库的触发器一致）：每 10 分钟、每天的次数。 */
@@ -50,7 +58,7 @@ export function parseTargetKey(key: string): Target | null {
   const i = key.indexOf(':');
   if (i < 0) return null;
   const kind = key.slice(0, i) as TargetKind;
-  if (!['node', 'edge', 'ending', 'direction', 'group'].includes(kind)) return null;
+  if (!['node', 'edge', 'ending', 'direction', 'group', 'segment'].includes(kind)) return null;
   return { kind, ids: key.slice(i + 1).split(',').filter(Boolean) };
 }
 
@@ -73,12 +81,56 @@ export interface CommentRow {
   createdAt: string;
   updatedAt: string;
   editedAt: string | null;
+  /** 对一段的评论：当时这一段的成员、选的原因、在小图上点出的节点。别的对象都是空的。 */
+  members: string[];
+  tags: string[];
+  flaggedIds: string[];
+  /** 写的人当时是不是管理员（数据库按管理员表标上，网页改不了）。 */
+  byAdmin: boolean;
+  /** 写的时候对象内容的短指纹；老数据是空串。 */
+  targetFp: string;
+  /** 只在本机：还在发送、保存，或发送失败（不是从后端来的）。 */
+  local?: LocalState;
+}
+
+export interface LocalState {
+  state: 'sending' | 'saving' | 'failed';
+  error?: string;
 }
 
 export interface Stats {
   comments: number;
   agree: number;
   doubt: number;
+  /** 一段被选的原因 → 几个人选了（只有段有）。 */
+  reasons?: Record<string, number>;
+}
+
+/** 对一段表态或评论时带上的快照：当时的成员（按显示的先后）和数据版本。 */
+export interface SegmentSnapshot {
+  members: string[];
+  dataVersion: string;
+}
+
+/** 表态时一起记下的：数据版本、对象内容的指纹；对一段表态还要带成员。 */
+export interface ReactMeta {
+  members?: string[];
+  dataVersion?: string;
+  fp?: string;
+}
+
+/** 表态明细的一行（只有管理员拿得到）：投票人只有短代号。 */
+export interface ReactionDetail {
+  seq: number;
+  targetKey: string;
+  targetKind: TargetKind;
+  value: ReactionValue;
+  voter: string;
+  createdAt: string;
+  updatedAt: string;
+  dataVersion: string;
+  targetFp: string;
+  members: string[];
 }
 
 export interface Session {
@@ -103,11 +155,19 @@ export interface NewComment {
   authorDirections: string[];
   targetDirections: string[];
   dataVersion: string;
+  /** 对一段的顶层评论：成员快照（必须有）、原因、点出的节点。 */
+  members?: string[];
+  tags?: string[];
+  flaggedIds?: string[];
+  /** 对象内容的短指纹（取不到就不给）。 */
+  targetFp?: string;
 }
 
 export interface ListQuery {
   /** 某个对象的评论（含回复）。 */
   targetKey?: string;
+  /** 几个对象的评论（并入的节点和它并到的节点一起看）。 */
+  targetKeys?: string[];
   /** 含有这个节点的「一组节点」的评论。 */
   inGroupWith?: string;
   /** 最多几条，按时间从新到旧。 */
@@ -146,18 +206,54 @@ export interface CommentsApi {
   setStatus(id: string, status: CommentStatus): Promise<CommentRow>;
   setHidden(id: string, hidden: boolean): Promise<CommentRow>;
   myReactions(): Promise<Map<string, ReactionValue>>;
-  react(target: Target, value: ReactionValue | null): Promise<void>;
+  /** 对一段表态时 meta 里要有成员；数据版本和指纹都可以不给（老网页就不给）。 */
+  react(target: Target, value: ReactionValue | null, meta?: ReactMeta): Promise<void>;
+  /** 全部表态的明细，只有管理员能取。 */
+  reactionDetails(): Promise<ReactionDetail[]>;
 }
 
-/** 没填称呼时的显示：游客-身份编号的后四位（大写）。 */
-export function displayName(row: Pick<CommentRow, 'nickname' | 'authorId'>): string {
-  return row.nickname.trim() || `游客-${row.authorId.replace(/-/g, '').slice(-4).toUpperCase()}`;
+/** 给读者看的几句话（和后端无关的部分）。 */
+export const MSG = {
+  network: '连不上评论服务。评论服务在境外，内地网络可能需要开启代理后再试。',
+  readFail: '评论暂时读不出来。评论服务在境外，内地网络可能需要开启代理。',
+  readFailNote: '图谱的其它内容照常可以看。',
+  tooFast: '操作太频繁，请过一会儿再试。',
+  anonOff: '没能拿到游客身份：项目可能还没打开匿名登录。',
+  guestFail: '没能拿到游客身份，请稍后再试。',
+  generic: '没能完成，请稍后再试。',
+  nickReserved: '称呼里不能有「管理员」「官方」「admin」这类字样。',
+} as const;
+
+/** 称呼里有没有冒充管理员的字样（和数据库的 app_private.nickname_reserved 一样：先统一全角半角、去掉空白和点线，再不分大小写地找）。 */
+export function nicknameReserved(nick: string): boolean {
+  const s = nick
+    .normalize('NFKC')
+    .replace(/[\s·._-]/g, '')
+    .toLowerCase();
+  return /(管理员|管理員|官方|admin|版主|站长|站長|moderator)/.test(s);
+}
+
+/** 段编号的格式对不对。 */
+export function isSegmentKey(id: string): boolean {
+  return SEGMENT_ID.test(id);
+}
+
+/** 没填称呼时的显示：游客-身份编号的后四位（大写）；管理员写的没填称呼就是「管理员」；本机刚发、还没有身份的是「我」。 */
+export function displayName(row: Pick<CommentRow, 'nickname' | 'authorId'> & { byAdmin?: boolean }): string {
+  const nick = row.nickname.trim();
+  if (nick) return nick;
+  if (row.byAdmin) return '管理员';
+  if (!row.authorId) return '我';
+  return `游客-${row.authorId.replace(/-/g, '').slice(-4).toUpperCase()}`;
 }
 
 /** 发出前先在本地检查一遍（数据库会再查一遍）。返回错误说明，没问题返回 null。 */
 export function checkNewComment(c: NewComment): string | null {
   const body = c.body.trim();
-  if (!body) return '内容不能为空。';
+  const segTop = !c.parentId && c.target?.kind === 'segment';
+  const tags = c.tags ?? [];
+  const flagged = c.flaggedIds ?? [];
+  if (!body && !(segTop && (tags.length || flagged.length))) return '内容不能为空。';
   if (body.length > LIMITS.body) return `内容最多 ${LIMITS.body} 个字，现在 ${body.length} 个。`;
   if (c.nickname.trim().length > LIMITS.nickname) return `称呼最多 ${LIMITS.nickname} 个字。`;
   if (c.authorDirections.length > LIMITS.authorDirections) return `专业方向最多带 ${LIMITS.authorDirections} 个。`;
@@ -166,6 +262,14 @@ export function checkNewComment(c: NewComment): string | null {
     if (!c.type) return '请选一个类型。';
     const n = new Set(c.target.ids).size;
     if (c.target.kind === 'group' ? n < LIMITS.groupMin || n > LIMITS.groupMax : n !== 1) return c.target.kind === 'group' ? `一组节点要有 ${LIMITS.groupMin}–${LIMITS.groupMax} 个。` : '对象编号不对。';
+    if (segTop) {
+      if (!SEGMENT_ID.test(c.target.ids[0] ?? '')) return '段的编号不对。';
+      const members = c.members ?? [];
+      if (members.length < 1 || members.length > LIMITS.members) return '对一段的评论要带上这一段的成员。';
+      if (tags.some((t) => !(SEGMENT_REASONS as readonly string[]).includes(t))) return '原因只能从给出的几个里选。';
+      if (flagged.some((f) => !members.includes(f))) return '点出的节点要在这一段里。';
+    }
   }
+  if (!segTop && (c.members?.length || tags.length || flagged.length)) return '只有对一段的评论能带原因和点出的节点。';
   return null;
 }

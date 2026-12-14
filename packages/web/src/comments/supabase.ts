@@ -2,6 +2,12 @@
  * 评论接口的 Supabase 实现。只用公开的项目地址和 anon key（构建时从环境变量读）；
  * 读写的把关全在数据库的行级权限和触发器里（supabase/migrations/），这里只管把数据库的报错翻成人话。
  * 这个文件只在配置了后端时才按需载入，没配置时网站不会下载 Supabase 的代码。
+ *
+ * 评论服务在境外，内地网络常常连不上或很慢：每个请求最多等 TIMEOUT_MS；读（GET）和表态、拿游客身份
+ * 这类重复做也无妨的请求，网络失败时自动再试一次；写评论不自动重试（免得发重），由界面上的「重试」来。
+ *
+ * 第二份迁移（20261214…）还没在库里执行时，网站也能用：写评论、表态先按新的写法发，库里还没有新栏或新参数时
+ * 自动退回老写法（不带指纹、快照），段的原因统计取不到就当没有。
  */
 import { createClient, type PostgrestError, type SupabaseClient, type User } from '@supabase/supabase-js';
 import {
@@ -12,7 +18,10 @@ import {
   type CommentType,
   type ListQuery,
   type NewComment,
+  MSG,
+  type ReactionDetail,
   type ReactionValue,
+  type ReactMeta,
   type Session,
   type Stats,
   type TargetKind,
@@ -37,10 +46,72 @@ interface DbRow {
   created_at: string;
   updated_at: string;
   edited_at: string | null;
+  members?: string[] | null;
+  tags?: string[] | null;
+  flagged_ids?: string[] | null;
+  by_admin?: boolean | null;
+  target_fp?: string | null;
 }
 
 /** 一次取多少行（Supabase 默认的上限）。 */
 const PAGE = 1000;
+/** 一个请求最多等多久（毫秒）。 */
+export const TIMEOUT_MS = 10_000;
+
+/**
+ * 给 Supabase 用的 fetch：超时就放弃；网络失败统一报成 NetworkError（好认）；GET 失败再试一次。
+ * 调用方自己取消的请求原样报出去，不重试。
+ */
+export function robustFetch(base: typeof fetch, timeoutMs = TIMEOUT_MS): typeof fetch {
+  const once = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const ctl = new AbortController();
+    const outer = init?.signal;
+    if (outer) {
+      if (outer.aborted) ctl.abort();
+      else outer.addEventListener('abort', () => ctl.abort(), { once: true });
+    }
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      return await base(input, { ...init, signal: ctl.signal });
+    } catch (e) {
+      if (outer?.aborted) throw e;
+      throw new TypeError(`NetworkError: ${ctl.signal.aborted ? `等了 ${timeoutMs / 1000} 秒没有回应` : ((e as Error)?.message ?? String(e))}`);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  return async (input, init) => {
+    const method = (init?.method ?? (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET')).toUpperCase();
+    try {
+      return await once(input, init);
+    } catch (e) {
+      if ((method !== 'GET' && method !== 'HEAD') || init?.signal?.aborted) throw e;
+      return once(input, init);
+    }
+  };
+}
+
+const NETWORK = /NetworkError|Failed to fetch|Load failed|fetch failed|network/i;
+
+/** 是不是网络本身的问题（连不上、超时），不是服务端拒绝。 */
+function isNetwork(e: { message?: string; name?: string; status?: number; code?: string } | null | undefined): boolean {
+  if (!e) return false;
+  // 身份服务把网络失败（状态 0）和网关超时（502–504）都报成 AuthRetryableFetchError；服务端自己出错（500）不算网络问题。
+  if (e.name === 'AuthRetryableFetchError') return !e.status || e.status === 502 || e.status === 503 || e.status === 504;
+  return NETWORK.test(e.message ?? '') || NETWORK.test(e.name ?? '');
+}
+
+/** 拿游客身份失败 → 给人看的话；原文只进控制台。 */
+export function guestError(e: { message?: string; name?: string; status?: number; code?: string } | null | undefined): CommentsError {
+  console.warn('拿游客身份失败：', e?.status ?? '', e?.code ?? '', e?.message ?? e);
+  if (isNetwork(e)) return new CommentsError('network', MSG.network);
+  if (e?.status === 429 || e?.code === 'over_request_rate_limit' || /rate limit/i.test(e?.message ?? '')) return new CommentsError('rate', MSG.tooFast);
+  if (e?.code === 'anonymous_provider_disabled' || /anonymous sign-?ins are disabled/i.test(e?.message ?? '')) {
+    console.error('Supabase 项目还没打开匿名登录：在 Supabase 后台 Authentication → Sign In / Providers 里打开 Allow anonymous sign-ins。');
+    return new CommentsError('auth', MSG.anonOff);
+  }
+  return new CommentsError('auth', MSG.guestFail);
+}
 
 function fromDb(r: DbRow): CommentRow {
   return {
@@ -62,19 +133,28 @@ function fromDb(r: DbRow): CommentRow {
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     editedAt: r.edited_at,
+    members: r.members ?? [],
+    tags: r.tags ?? [],
+    flaggedIds: r.flagged_ids ?? [],
+    byAdmin: !!r.by_admin,
+    targetFp: r.target_fp ?? '',
   };
 }
 
-/** 数据库的报错 → 给人看的话。自定义的错误码（QD…）本身带中文说明。 */
-export function toCommentsError(e: PostgrestError | { message?: string; code?: string } | null | undefined, fallback = '没能完成，请稍后再试。'): CommentsError {
+/** 数据库的报错 → 给人看的话。自定义的错误码（QD…）本身带中文说明。status 是 HTTP 状态码（有的话）。 */
+export function toCommentsError(e: PostgrestError | { message?: string; code?: string } | null | undefined, fallback: string = MSG.generic, status?: number): CommentsError {
   const code = e?.code ?? '';
   const msg = e?.message ?? '';
+  if (isNetwork(e)) {
+    console.warn('评论服务连不上：', msg);
+    return new CommentsError('network', MSG.network);
+  }
+  if (status === 429) return new CommentsError('rate', MSG.tooFast);
   if (code === 'QD001') return new CommentsError('rate', msg);
   if (code === 'QD002') return new CommentsError('paused', msg);
   if (code === 'QD003' || code === 'QD004' || code === 'QD005' || code === 'QD006') return new CommentsError(code === 'QD003' ? 'forbidden' : 'invalid', msg);
   if (code === '42501' || code === 'PGRST116') return new CommentsError('forbidden', '没有权限做这件事。');
   if (code === '23514') return new CommentsError('invalid', '内容不合要求（可能太长或是空的）。');
-  if (/fetch|network/i.test(msg)) return new CommentsError('network', '连不上评论服务，请检查网络。');
   // 表或函数还没建（填了配置、还没在 SQL 编辑器里跑建表脚本）：给读者一句人话，原文只留在控制台。
   if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || code === '42883') {
     console.warn('评论服务还没建好表：', code, msg);
@@ -87,25 +167,62 @@ export function toCommentsError(e: PostgrestError | { message?: string; code?: s
 /** 测试用：换掉网络请求和身份的存放处（网站上不传）。 */
 export interface SupabaseApiOptions {
   fetch?: typeof fetch;
+  /** 一个请求最多等多久（测试里调短）。 */
+  timeoutMs?: number;
   storage?: { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 }
 
 export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseApiOptions = {}): CommentsApi {
+  const base: typeof fetch = opts.fetch ?? ((input, init) => fetch(input, init));
   const sb: SupabaseClient = createClient(url, anonKey, {
     auth: { persistSession: true, autoRefreshToken: !opts.fetch, storageKey: 'qidian.auth', ...(opts.storage ? { storage: opts.storage } : {}) },
-    ...(opts.fetch ? { global: { fetch: opts.fetch } } : {}),
+    global: { fetch: robustFetch(base, opts.timeoutMs) },
+    // Supabase 自带的重试（网络失败时等 1、2、4 秒再试三次）关掉：重试由 robustFetch 管，只再试一次，免得读者干等。
+    db: { retry: false },
   });
+
+  // 是不是管理员：每个账号在这次打开网页期间只查一次。游客（匿名身份）不查——管理员都是邮箱账号。
+  const adminOf = new Map<string, Promise<boolean>>();
+  function isAdminUser(user: User): Promise<boolean> {
+    if (user.is_anonymous) return Promise.resolve(false);
+    let p = adminOf.get(user.id);
+    if (!p) {
+      p = Promise.resolve(sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle()).then(({ data, error }) => {
+        if (error) {
+          adminOf.delete(user.id); // 查失败了下次再查
+          console.warn('查管理员身份失败：', error.message);
+        }
+        return !!data;
+      });
+      adminOf.set(user.id, p);
+    }
+    return p;
+  }
 
   async function sessionOf(user: User | null | undefined): Promise<Session | null> {
     if (!user) return null;
-    const { data } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
-    return { userId: user.id, isAdmin: !!data, isAnonymous: !!user.is_anonymous, email: user.email ?? undefined };
+    return { userId: user.id, isAdmin: await isAdminUser(user), isAnonymous: !!user.is_anonymous, email: user.email ?? undefined };
   }
 
-  async function one(q: PromiseLike<{ data: unknown; error: PostgrestError | null }>): Promise<CommentRow> {
-    const { data, error } = await q;
-    if (error) throw toCommentsError(error);
+  async function one(q: PromiseLike<{ data: unknown; error: PostgrestError | null; status?: number }>): Promise<CommentRow> {
+    const { data, error, status } = await q;
+    if (error) throw toCommentsError(error, undefined, status);
     return fromDb(data as DbRow);
+  }
+
+  // 库里还没执行第二份迁移：写评论不带新栏，表态用老的三个参数。发现一次以后就一直用老写法。
+  let oldSchema = false;
+  const missingColumn = (e: PostgrestError | null) => e?.code === 'PGRST204' || e?.code === '42703';
+  const missingFunction = (e: PostgrestError | null) => e?.code === 'PGRST202' || e?.code === '42883';
+
+  /** 网络失败时再试一次（只给重复做也无妨的事用）。 */
+  async function twice<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e instanceof CommentsError && e.code === 'network') return fn();
+      throw e;
+    }
   }
 
   return {
@@ -125,13 +242,19 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
     async ensureGuest() {
       const cur = await this.getSession();
       if (cur) return cur;
-      const { data, error } = await sb.auth.signInAnonymously();
-      if (error || !data.user) throw new CommentsError('auth', '没能拿到游客身份：项目可能还没打开匿名登录。');
-      return (await sessionOf(data.user))!;
+      const attempt = async () => {
+        const { data, error } = await sb.auth.signInAnonymously();
+        if (error || !data.user) throw guestError(error ?? { message: '没有拿到身份' });
+        return (await sessionOf(data.user))!;
+      };
+      return twice(attempt);
     },
     async signInAdmin(email, password) {
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+      if (error && isNetwork(error)) throw new CommentsError('network', MSG.network);
+      if (error?.status === 429) throw new CommentsError('rate', MSG.tooFast);
       if (error || !data.user) throw new CommentsError('auth', '邮箱或密码不对。');
+      adminOf.delete(data.user.id); // 登录时总是重新查一次
       const s = (await sessionOf(data.user))!;
       if (!s.isAdmin) {
         await sb.auth.signOut();
@@ -154,13 +277,37 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
     },
     async stats() {
       // 每个有评论或表态的对象一行；超过 1000 个对象时一页一页取（Supabase 默认一次最多回 1000 行）。
+      // 评论数和段的原因同时取；原因的函数还没建（第二份迁移没跑）时当没有。
+      const counts = async () => {
+        const out: { target_key: string; comments: number; agree: number; doubt: number }[] = [];
+        for (let from = 0; ; from += PAGE) {
+          const { data, error, status } = await sb.rpc('comment_stats').order('target_key').range(from, from + PAGE - 1);
+          if (error) throw toCommentsError(error, undefined, status);
+          const rows = (data ?? []) as typeof out;
+          out.push(...rows);
+          if (rows.length < PAGE) return out;
+        }
+      };
+      const reasons = async () => {
+        const out: { target_key: string; tag: string; n: number }[] = [];
+        for (let from = 0; ; from += PAGE) {
+          const { data, error, status } = await sb.rpc('segment_reasons').order('target_key').order('tag').range(from, from + PAGE - 1);
+          if (error) {
+            if (missingFunction(error)) return out;
+            throw toCommentsError(error, undefined, status);
+          }
+          const rows = (data ?? []) as typeof out;
+          out.push(...rows);
+          if (rows.length < PAGE) return out;
+        }
+      };
+      const [cs, rs] = await Promise.all([counts(), reasons()]);
       const m = new Map<string, Stats>();
-      for (let from = 0; ; from += PAGE) {
-        const { data, error } = await sb.rpc('comment_stats').order('target_key').range(from, from + PAGE - 1);
-        if (error) throw toCommentsError(error);
-        const rows = (data ?? []) as { target_key: string; comments: number; agree: number; doubt: number }[];
-        for (const r of rows) m.set(r.target_key, { comments: Number(r.comments), agree: Number(r.agree), doubt: Number(r.doubt) });
-        if (rows.length < PAGE) break;
+      for (const r of cs) m.set(r.target_key, { comments: Number(r.comments), agree: Number(r.agree), doubt: Number(r.doubt) });
+      for (const r of rs) {
+        const st = m.get(r.target_key) ?? { comments: 0, agree: 0, doubt: 0 };
+        st.reasons = { ...(st.reasons ?? {}), [r.tag]: Number(r.n) };
+        m.set(r.target_key, st);
       }
       return m;
     },
@@ -172,9 +319,10 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
         const size = Math.min(PAGE, want - out.length);
         let query = sb.from('comments').select('*').order('created_at', { ascending: false }).order('id', { ascending: true });
         if (q.targetKey) query = query.eq('target_key', q.targetKey);
+        if (q.targetKeys) query = query.in('target_key', q.targetKeys);
         if (q.inGroupWith) query = query.eq('target_kind', 'group').contains('target_ids', [q.inGroupWith]);
-        const { data, error } = await query.range(out.length, out.length + size - 1);
-        if (error) throw toCommentsError(error);
+        const { data, error, status } = await query.range(out.length, out.length + size - 1);
+        if (error) throw toCommentsError(error, MSG.readFail, status);
         const page = ((data ?? []) as DbRow[]).map(fromDb);
         out.push(...page);
         if (page.length < size) break;
@@ -194,8 +342,21 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
         row.target_ids = [...c.target!.ids];
         row.target_directions = c.targetDirections;
         row.type = c.type;
+        if (c.target!.kind === 'segment') {
+          row.members = c.members ?? [];
+          row.tags = c.tags ?? [];
+          row.flagged_ids = c.flaggedIds ?? [];
+        }
       }
-      return one(sb.from('comments').insert(row).select('*').single());
+      if (c.targetFp && !oldSchema) row.target_fp = c.targetFp;
+      const res = await sb.from('comments').insert(row).select('*').single();
+      if (res.error && missingColumn(res.error) && 'target_fp' in row) {
+        console.warn('库里还没有第二份迁移的新栏，这条评论先不带指纹。');
+        oldSchema = true;
+        delete row.target_fp;
+        return one(sb.from('comments').insert(row).select('*').single());
+      }
+      return one(Promise.resolve(res));
     },
     async edit(id, body) {
       return one(sb.from('comments').update({ body: body.trim() }).eq('id', id).select('*').single());
@@ -211,18 +372,49 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
     },
     async myReactions() {
       const m = new Map<string, ReactionValue>();
+      // 还没有身份就不用问（问了也是两个 401）：当作没投过。
+      const { data: cur } = await sb.auth.getSession();
+      if (!cur.session) return m;
       for (let from = 0; ; from += PAGE) {
-        const { data, error } = await sb.from('reactions').select('target_key, value').order('target_key').range(from, from + PAGE - 1);
-        if (error) throw toCommentsError(error);
+        const { data, error, status } = await sb.from('reactions').select('target_key, value').order('target_key').range(from, from + PAGE - 1);
+        if (error) throw toCommentsError(error, undefined, status);
         const rows = (data ?? []) as { target_key: string; value: ReactionValue }[];
         for (const r of rows) m.set(r.target_key, r.value);
         if (rows.length < PAGE) break;
       }
       return m;
     },
-    async react(target, value) {
-      const { error } = await sb.rpc('react', { p_kind: target.kind, p_ids: [...target.ids], p_value: value });
-      if (error) throw toCommentsError(error);
+    async react(target, value, meta?: ReactMeta) {
+      const old: Record<string, unknown> = { p_kind: target.kind, p_ids: [...target.ids], p_value: value };
+      const args: Record<string, unknown> = { ...old };
+      if (target.kind === 'segment') args.p_members = meta?.members ?? [];
+      if (meta?.dataVersion) args.p_version = meta.dataVersion;
+      if (meta?.fp) args.p_fp = meta.fp;
+      const send = async () => {
+        const plain = oldSchema && target.kind !== 'segment';
+        const { error, status } = await sb.rpc('react', plain ? old : args);
+        if (error && !plain && target.kind !== 'segment' && missingFunction(error)) {
+          console.warn('库里还没有第二份迁移的表态函数，先用老的三个参数。');
+          oldSchema = true;
+          const again = await sb.rpc('react', old);
+          if (again.error) throw toCommentsError(again.error, undefined, again.status);
+          return;
+        }
+        if (error) throw toCommentsError(error, undefined, status);
+      };
+      // 表态重复发也无妨（一人一票、按最后一次算），网络失败再试一次。
+      await twice(send);
+    },
+    async reactionDetails() {
+      const out: ReactionDetail[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error, status } = await sb.rpc('reaction_details').order('seq').range(from, from + PAGE - 1);
+        if (error) throw toCommentsError(error, undefined, status);
+        const rows = (data ?? []) as { seq: number; target_key: string; target_kind: TargetKind; value: ReactionValue; voter: string; created_at: string; updated_at: string; data_version: string; target_fp: string; members: string[] | null }[];
+        for (const r of rows)
+          out.push({ seq: Number(r.seq), targetKey: r.target_key, targetKind: r.target_kind, value: r.value, voter: r.voter, createdAt: r.created_at, updatedAt: r.updated_at, dataVersion: r.data_version ?? '', targetFp: r.target_fp ?? '', members: r.members ?? [] });
+        if (rows.length < PAGE) return out;
+      }
     },
   };
 }

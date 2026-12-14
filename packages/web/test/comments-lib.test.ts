@@ -6,10 +6,11 @@
 import { readXlsx } from '@cyberpunk2048data/graph-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { backendMode, DEMO_FLAG } from '../src/comments/config.ts';
-import { buildXlsx, EXPORT_HEADER, exportRows, localTime } from '../src/comments/export.ts';
+import { buildXlsx, DETAIL_HEADER, EXPORT_HEADER, exportRows, localTime, SUMMARY_HEADER } from '../src/comments/export.ts';
 import { createMemoryApi, type MemoryCommentsApi } from '../src/comments/memory.ts';
-import { rowTouchesEnding, rowTouchesGroup, targetDirections, targetHref, targetLabel } from '../src/comments/target.ts';
-import { checkNewComment, CommentsError, displayName, LIMITS, parseTargetKey, RATE, targetKey, type CommentRow, type NewComment, type Target } from '../src/comments/types.ts';
+import { goneText, rowTouchesEnding, rowTouchesGroup, targetDirections, targetHref, targetLabel, targetStateText } from '../src/comments/target.ts';
+import { checkNewComment, CommentsError, displayName, LIMITS, MSG, nicknameReserved, parseTargetKey, RATE, targetKey, type CommentRow, type NewComment, type Target } from '../src/comments/types.ts';
+import { makeHistory } from '../src/lib/history.ts';
 import { threads } from '../src/components/Comments.tsx';
 import { buildModel } from '../src/lib/model.ts';
 import { EMPTY_ADMIN_FILTER, filterAdminRows } from '../src/pages/CommentsPages.tsx';
@@ -290,6 +291,11 @@ function row(over: Partial<CommentRow>): CommentRow {
     createdAt: t,
     updatedAt: t,
     editedAt: null,
+    members: [],
+    tags: [],
+    flaggedIds: [],
+    byAdmin: false,
+    targetFp: '',
     ...over,
   };
 }
@@ -338,16 +344,140 @@ describe('整理成串、管理筛选、导出', () => {
     ];
     const table = exportRows(m, rows);
     expect(table[0]).toEqual([...EXPORT_HEADER]);
-    expect(table[1]).toEqual(['c1', '节点', 'N3', '台阶二', '控制', '质疑', '第一行\n第二行', '', '李工', '世界模型、强化学习', '已采纳', '', '', localTime('2026-12-10T08:30:00Z'), 'abc1234']);
-    expect(table[2]!.slice(0, 9)).toEqual(['c2', '节点', 'N3', '台阶二', '控制', '回复', '同意', 'c1', '游客-00FF']);
-    expect(table[3]!.slice(0, 7)).toEqual(['c3', '一组节点', 'N1、N3', '2 个节点：门槛甲、台阶二', '本体、控制', '疑似重复', '（已删除）']);
-    expect(table[3]!.slice(11, 13)).toEqual(['是', '是']);
+    expect(table[1]).toEqual(['c1', '节点', 'N3', '台阶二', '在', '', '控制', '质疑', '第一行\n第二行', '', '李工', '', '世界模型、强化学习', '已采纳', '', '', localTime('2026-12-10T08:30:00Z'), 'abc1234', '', '', '']);
+    expect(table[2]!.slice(0, 11)).toEqual(['c2', '节点', 'N3', '台阶二', '在', '', '控制', '回复', '同意', 'c1', '游客-00FF']);
+    expect(table[3]!.slice(0, 9)).toEqual(['c3', '一组节点', 'N1、N3', '2 个节点：门槛甲、台阶二', '在', '', '本体、控制', '疑似重复', '（已删除）']);
+    expect(table[3]!.slice(14, 16)).toEqual(['是', '是']);
     expect(localTime('2026-12-10T08:30:00Z')).toMatch(/^2026-12-10 \d\d:30$/);
 
     const back = readXlsx(await buildXlsx(m, rows));
     expect(back.sheets[0]!.name).toBe('评论');
     expect(back.sheets[0]!.freeze).toEqual({ rows: 1, columns: 0 });
-    const norm = (t: (string | null)[][]) => t.map((r) => r.map((c) => (c === '' ? null : c)));
+    // 读回来时每行末尾的空格子会省掉：比较前把两边末尾的空格子都去掉。
+    const norm = (t: (string | null)[][]) =>
+      t.map((r) => {
+        const out = r.map((c) => (c === '' ? null : c));
+        while (out.length && out.at(-1) === null) out.pop();
+        return out;
+      });
     expect(norm(back.sheets[0]!.rows)).toEqual(norm(table));
+  });
+});
+
+describe('对象现状：指纹、并入、删除；导出的两栏和两张表态表', () => {
+  // N90 并入 N91，N91 又并入 N3；N92 删除；连线 E90 删除；N3 的指纹在评论之后变了。
+  const out = fixtureBundle({
+    tombstones: [
+      { kind: '节点', id: 'N90', content: '旧节点甲', action: '合并', merged_into: 'N91', change_log: '和 N91 是一回事' },
+      { kind: '节点', id: 'N91', content: '旧节点乙', action: '合并', merged_into: 'N3', change_log: '并入台阶二' },
+      { kind: '节点', id: 'N92', content: '旧节点丙', action: '删除', change_log: '审阅：现状已达成，删除' },
+      { kind: '连线', id: 'E90', content: 'N1 促进 N92', action: '删除', change_log: '端点删除' },
+      { kind: '节点', id: 'N3', content: '早年删掉的同号节点', action: '删除', change_log: '编号后来重新用上' },
+    ],
+  });
+  const mm = buildModel(out.index);
+  const h = makeHistory(mm, { ...out.history, hash: mm.bundle.hash });
+  const fpN3 = h.fp('node', 'N3');
+
+  it('打包时算出每个对象的指纹（6 位，和 index 的顺序对齐）；墓碑同号取最后一条，编号又用上的不收', () => {
+    expect(fpN3).toMatch(/^[0-9a-f]{6}$/);
+    expect(out.history.fp.node.length).toBe(mm.bundle.nodes.id.length * 6);
+    expect(out.history.fp.edge.length).toBe(mm.bundle.edges.id.length * 6);
+    expect(h.fp('node', 'N1')).not.toBe(fpN3);
+    expect(out.history.tombstones.map((t) => t.id).sort()).toEqual(['E90', 'N90', 'N91', 'N92']);
+    // 指纹和 index 的散列对不上时不用（免得标错）
+    expect(makeHistory(mm, { ...out.history, hash: 'other' }).fp('node', 'N3')).toBe('');
+    // 内容没变指纹就不变；改一个字就变
+    const again = fixtureBundle();
+    expect(again.history.fp.node).toBe(out.history.fp.node);
+  });
+
+  it('并入一路找到现在的节点；并入它的节点（连环的也算）；删除的说明原因', () => {
+    expect(h.stateOf('node', 'N3')).toEqual({ state: 'alive' });
+    expect(h.stateOf('node', 'N90')).toMatchObject({ state: 'merged', into: 'N91' });
+    expect(h.finalTarget('N90')).toBe('N3');
+    expect(h.mergedInto('N3')).toEqual(['N90', 'N91']);
+    expect(h.stateOf('node', 'N92')).toMatchObject({ state: 'deleted' });
+    expect(h.stateOf('node', 'N999')).toEqual({ state: 'unknown' });
+    expect(goneText(mm, h, 'node', 'N90')).toBe('N90 已并入 N3《台阶二》');
+    expect(goneText(mm, h, 'node', 'N92')).toBe('N92 已删除（审阅：现状已达成，删除）');
+    expect(targetLabel(mm, { kind: 'node', ids: ['N92'] }, h)).toBe('旧节点丙（N92 已删除（审阅：现状已达成，删除））');
+    expect(targetLabel(mm, { kind: 'edge', ids: ['E90'] }, h)).toBe('N1 促进 N92（E90 已删除（端点删除））');
+    expect(targetStateText(mm, h, { kind: 'node', ids: ['N91'] })).toBe('已并入 N3');
+    expect(targetStateText(mm, h, { kind: 'node', ids: ['N92'] })).toBe('已删除');
+    expect(targetStateText(mm, h, { kind: 'node', ids: ['N999'] })).toBe('不在数据里');
+  });
+
+  it('导出：对象现状、评论后对象是否改过（老评论没指纹的留空）；表态汇总和表态明细两张表', async () => {
+    const rows = [
+      row({ id: 'a', targetFp: fpN3 }),
+      row({ id: 'b', targetFp: 'ffffff' }),
+      row({ id: 'c' }),
+      row({ id: 'd', targetIds: ['N90'], targetKey: 'node:N90', targetFp: 'aaaaaa' }),
+      row({ id: 'e', targetIds: ['N92'], targetKey: 'node:N92', byAdmin: true }),
+    ];
+    const table = exportRows(mm, rows, h);
+    expect(table.slice(1).map((r) => [r[0], r[4], r[5], r[11]])).toEqual([
+      ['a', '在', '否', ''],
+      ['b', '在', '是', ''],
+      ['c', '在', '', ''],
+      ['d', '已并入 N3', '', ''],
+      ['e', '已删除', '', '是'],
+    ]);
+    const stats = new Map([
+      ['node:N3', { comments: 3, agree: 2, doubt: 1 }],
+      ['node:N92', { comments: 1, agree: 0, doubt: 0 }],
+      ['segment:T:N1', { comments: 0, agree: 1, doubt: 0 }],
+    ]);
+    const details = [{ seq: 1, targetKey: 'node:N3', targetKind: 'node' as const, value: '合理' as const, voter: '游客-ABCD', createdAt: '2026-12-10T08:30:00Z', updatedAt: '2026-12-11T08:30:00Z', dataVersion: 'abc1234', targetFp: 'ffffff', members: [] }];
+    const back = readXlsx(await buildXlsx(mm, rows, { stats, details, history: h }));
+    expect(back.sheets.map((x) => x.name)).toEqual(['评论', '表态汇总', '表态明细']);
+    const sum = back.sheets[1]!.rows;
+    expect(sum[0]).toEqual([...SUMMARY_HEADER]);
+    expect(sum.slice(1).map((r) => r.slice(0, 2).concat(r.slice(5)))).toEqual([
+      ['节点', 'N3', '2', '1', '3'],
+      ['节点', 'N92', '0', '0', '1'],
+      ['一段', 'T:N1', '1', '0', '0'],
+    ]);
+    const det = back.sheets[2]!.rows;
+    expect(det[0]).toEqual([...DETAIL_HEADER]);
+    expect(det[1]!.slice(0, 6)).toEqual(['节点', 'N3', '台阶二', '在', '合理', '游客-ABCD']);
+    expect(det[1]![9]).toBe('是');
+    // 明细取不到时写一行说明，不影响别的表
+    const back2 = readXlsx(await buildXlsx(mm, rows, { stats, details: '只有管理员能看表态明细。', history: h }));
+    expect(back2.sheets[2]!.rows[1]![0]).toContain('只有管理员能看表态明细');
+  });
+
+  it('称呼里冒充管理员的字样（和数据库同一条规则）；内存实现照样拒绝，管理员可以', async () => {
+    for (const n of ['管理员', '网站管理员小王', '官方', 'Admin', 'ＡＤＭＩＮ', 'a d m i n', 'site-admin', '站长', 'Moderator']) expect(nicknameReserved(n), n).toBe(true);
+    for (const n of ['管理学爱好者', '李工', 'adm in2'.replace(' ', '_') + 'x', '']) expect(nicknameReserved(n), n).toBe(n === 'adm_in2x' ? true : false);
+    // 显示的名字：管理员没填称呼就是「管理员」；本机刚发、还没有身份的是「我」
+    expect(displayName({ nickname: '', authorId: 'abcd-ef12', byAdmin: true })).toBe('管理员');
+    expect(displayName({ nickname: '', authorId: '' })).toBe('我');
+    expect(displayName({ nickname: ' 李工 ', authorId: '', byAdmin: true })).toBe('李工');
+    const { api } = setup();
+    await api.ensureGuest();
+    const e = await api.create(draft({ nickname: '官方 账号' })).catch((x: CommentsError) => x);
+    expect([(e as CommentsError).code, (e as CommentsError).message]).toEqual(['invalid', MSG.nickReserved]);
+    await api.signInAdmin(ADMIN.email, ADMIN.password);
+    const r = await api.create(draft({ nickname: '管理员', targetFp: 'abcdef' }));
+    expect([r.byAdmin, r.targetFp]).toEqual([true, 'abcdef']);
+    // 回复跟随原评论的指纹
+    const rep = await api.create({ parentId: r.id, body: '补充', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'x', targetFp: 'zzzzzz' });
+    expect(rep.targetFp).toBe('abcdef');
+  });
+
+  it('内存实现的表态明细：只有管理员能取；投票人只有短代号；改投时更新时间和数据版本、指纹', async () => {
+    const { api, clock } = setup();
+    const me = await api.ensureGuest();
+    await api.react({ kind: 'node', ids: ['N3'] }, '合理', { dataVersion: 'v1', fp: 'aaaaaa' });
+    clock.t += 60_000;
+    await api.react({ kind: 'node', ids: ['N3'] }, '存疑', { dataVersion: 'v2', fp: 'bbbbbb' });
+    expect(await code(api.reactionDetails())).toBe('forbidden');
+    await api.signInAdmin(ADMIN.email, ADMIN.password);
+    const d = await api.reactionDetails();
+    expect(d).toHaveLength(1);
+    expect(d[0]).toMatchObject({ targetKey: 'node:N3', value: '存疑', voter: displayName({ nickname: '', authorId: me.userId }), dataVersion: 'v2', targetFp: 'bbbbbb' });
+    expect(d[0]!.updatedAt > d[0]!.createdAt).toBe(true);
   });
 });

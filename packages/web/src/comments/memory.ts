@@ -7,6 +7,8 @@ import {
   checkNewComment,
   CommentsError,
   LIMITS,
+  MSG,
+  nicknameReserved,
   RATE,
   targetKey,
   type CommentRow,
@@ -15,7 +17,9 @@ import {
   type ListQuery,
   type NewComment,
   type RateKind,
+  type ReactionDetail,
   type ReactionValue,
+  type SegmentSnapshot,
   type Session,
   type Settings,
   type Stats,
@@ -36,6 +40,8 @@ export interface MemoryOptions {
 interface State {
   comments: CommentRow[];
   reactions: Record<string, Record<string, ReactionValue>>;
+  /** 表态记下的快照：成员（只有段有）、数据版本、指纹、第一次和最后一次的时间。 */
+  reactionSnap?: Record<string, Record<string, { members: string[]; dataVersion: string; fp?: string; createdAt?: string; updatedAt?: string }>>;
   log: { user: string; kind: RateKind; at: number }[];
   settings: Settings;
   session: Session | null;
@@ -48,6 +54,8 @@ export interface MemoryCommentsApi extends CommentsApi {
   seed(rows: Partial<CommentRow>[]): void;
   /** 数据快照（测试用）。 */
   snapshot(): { comments: CommentRow[]; settings: Settings };
+  /** 某人对某个对象的表态记下的快照（测试用）。 */
+  reactionSnapshot(userId: string, key: string): SegmentSnapshot | null;
 }
 
 function uuid(seq: number): string {
@@ -116,7 +124,17 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     if (!c || !visible(c)) throw new CommentsError('forbidden', '找不到这条评论。');
     return c;
   };
-  const copy = (c: CommentRow): CommentRow => ({ ...c, targetIds: [...c.targetIds], targetDirections: [...c.targetDirections], authorDirections: [...c.authorDirections] });
+  const copy = (c: CommentRow): CommentRow => ({
+    ...c,
+    targetIds: [...c.targetIds],
+    targetDirections: [...c.targetDirections],
+    authorDirections: [...c.authorDirections],
+    members: [...(c.members ?? [])],
+    tags: [...(c.tags ?? [])],
+    flaggedIds: [...(c.flaggedIds ?? [])],
+    byAdmin: !!c.byAdmin,
+    targetFp: c.targetFp ?? '',
+  });
 
   const api: MemoryCommentsApi = {
     kind: 'memory',
@@ -162,11 +180,26 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
       };
       for (const c of state.comments) if (!c.hidden && !c.deleted) get(c.targetKey).comments++;
       for (const per of Object.values(state.reactions)) for (const [k, v] of Object.entries(per)) get(k)[v === '合理' ? 'agree' : 'doubt']++;
+      // 一段被选的原因：每个原因几个人选了（同一个人多次只算一次）。
+      const seen = new Map<string, Set<string>>();
+      for (const c of state.comments) {
+        if (c.targetKind !== 'segment' || c.parentId || c.hidden || c.deleted) continue;
+        for (const t of c.tags) {
+          const k = `${c.targetKey}\u0000${t}`;
+          let who = seen.get(k);
+          if (!who) seen.set(k, (who = new Set()));
+          if (who.has(c.authorId)) continue;
+          who.add(c.authorId);
+          const st = get(c.targetKey);
+          st.reasons = { ...(st.reasons ?? {}), [t]: (st.reasons?.[t] ?? 0) + 1 };
+        }
+      }
       return m;
     },
     async list(q: ListQuery) {
       let rows = state.comments.filter(visible);
       if (q.targetKey) rows = rows.filter((c) => c.targetKey === q.targetKey);
+      if (q.targetKeys) rows = rows.filter((c) => q.targetKeys!.includes(c.targetKey));
       if (q.inGroupWith) rows = rows.filter((c) => c.targetKind === 'group' && c.targetIds.includes(q.inGroupWith!));
       rows = [...rows].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       if (q.limit) rows = rows.slice(0, q.limit);
@@ -176,14 +209,18 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
       requireWriter('评论');
       const problem = checkNewComment(c);
       if (problem) throw new CommentsError('invalid', problem);
+      if (!isAdmin() && nicknameReserved(c.nickname)) throw new CommentsError('invalid', MSG.nickReserved);
       let target: Target;
       let dirs = c.targetDirections.slice(0, LIMITS.targetDirections);
+      let fp = (c.targetFp ?? '').slice(0, 16);
       if (c.parentId) {
         const p = state.comments.find((x) => x.id === c.parentId);
         if (!p || !visible(p) || p.parentId) throw new CommentsError('invalid', '只能回复一条评论，回复不能再被回复。');
         target = { kind: p.targetKind, ids: p.targetIds };
         dirs = p.targetDirections;
+        fp = p.targetFp;
       } else target = c.target!;
+      const segTop = !c.parentId && target.kind === 'segment';
       checkRate('comment');
       const ids = target.kind === 'group' ? [...new Set(target.ids)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)) : [...target.ids];
       const t = iso();
@@ -206,6 +243,11 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
         createdAt: t,
         updatedAt: t,
         editedAt: null,
+        members: segTop ? [...(c.members ?? [])] : [],
+        tags: segTop ? [...new Set(c.tags ?? [])].sort() : [],
+        flaggedIds: segTop ? [...new Set(c.flaggedIds ?? [])].sort() : [],
+        byAdmin: isAdmin(),
+        targetFp: fp,
       };
       state.comments.push(row);
       save();
@@ -261,15 +303,50 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
       const s = me();
       return new Map(Object.entries(s ? (state.reactions[s.userId] ?? {}) : {}));
     },
-    async react(target, value) {
+    async react(target, value, meta) {
       requireWriter('表态');
+      if (target.kind === 'segment' && value && !meta?.members?.length) throw new CommentsError('invalid', '对一段表态要带上这一段的成员（1–60 个）。');
+      if ((meta?.dataVersion ?? '').length > 64 || (meta?.fp ?? '').length > 16) throw new CommentsError('invalid', '数据版本或指纹太长。');
       checkRate('reaction');
       const uid = me()!.userId;
       const per = (state.reactions[uid] ??= {});
+      const snaps = ((state.reactionSnap ??= {})[uid] ??= {});
       const k = targetKey(target);
-      if (value) per[k] = value;
-      else delete per[k];
+      if (value) {
+        const t = iso();
+        per[k] = value;
+        snaps[k] = { members: target.kind === 'segment' ? [...meta!.members!] : [], dataVersion: meta?.dataVersion ?? '', fp: meta?.fp ?? '', createdAt: snaps[k]?.createdAt ?? t, updatedAt: t };
+      } else {
+        delete per[k];
+        delete snaps[k];
+      }
       save();
+    },
+    async reactionDetails() {
+      if (!isAdmin()) throw new CommentsError('forbidden', '只有管理员能看表态明细。');
+      const out: ReactionDetail[] = [];
+      let seq = 0;
+      for (const [uid, per] of Object.entries(state.reactions))
+        for (const [k, v] of Object.entries(per)) {
+          const snap = state.reactionSnap?.[uid]?.[k];
+          out.push({
+            seq: ++seq,
+            targetKey: k,
+            targetKind: k.slice(0, k.indexOf(':')) as ReactionDetail['targetKind'],
+            value: v,
+            voter: `游客-${uid.replace(/-/g, '').slice(-4).toUpperCase()}`,
+            createdAt: snap?.createdAt ?? '',
+            updatedAt: snap?.updatedAt ?? '',
+            dataVersion: snap?.dataVersion ?? '',
+            targetFp: snap?.fp ?? '',
+            members: snap?.members ?? [],
+          });
+        }
+      return out;
+    },
+    reactionSnapshot(userId: string, key: string) {
+      const s = state.reactionSnap?.[userId]?.[key];
+      return s && key.startsWith('segment:') ? { members: [...s.members], dataVersion: s.dataVersion } : null;
     },
     seed(rows) {
       const t = iso();
@@ -295,6 +372,11 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
           createdAt: r.createdAt ?? t,
           updatedAt: r.updatedAt ?? r.createdAt ?? t,
           editedAt: r.editedAt ?? null,
+          members: r.members ?? [],
+          tags: r.tags ?? [],
+          flaggedIds: r.flaggedIds ?? [],
+          byAdmin: r.byAdmin ?? false,
+          targetFp: r.targetFp ?? '',
         });
       }
       save();
