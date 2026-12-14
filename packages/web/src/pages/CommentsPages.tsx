@@ -98,7 +98,7 @@ function EdgeComments({ id }: { id: string }) {
         ) : null}
       </PageHead>
       {k < 0 ? <GoneVotes target={target} /> : null}
-      <CommentSection target={target} title="这条线的评论" hideReactions={k < 0} />
+      <CommentSection target={target} title="这条线的评论" hideReactions={k < 0} closed={k < 0 ? <span className="cm-closed-note">这条连线已经不在了，只能回复已有的评论。</span> : undefined} />
     </div>
   );
 }

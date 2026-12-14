@@ -20,6 +20,8 @@ import {
   shownMembers,
   thresholdSegment,
   timelineSegments,
+  phaseNodes,
+  TIMELINE_MIN,
   SEGMENT_EVENTS_SHOWN,
   TIMELINE_SHOWN,
 } from '../src/lib/segments.ts';
@@ -62,6 +64,13 @@ describe('段：小图', () => {
     expect(segmentById(m, 'T:N1')!.nodes).toEqual(thresholdSegment(m, ix('N1'))!.nodes);
     expect(segmentById(m, 'L:D3:near')!.id).toBe('L:D3:near');
     expect(segmentById(m, 'L:D3:mid')).toBeNull();
+    // 只有 1 个节点的阶段不成段：队列、方向页、按编号找都没有它，节点也不归到它
+    const one = buildModel(fixtureBundle({ nodes: [...NODES, node('TL1', '时间线远期唯一', 2045, { threshold: 'D3', step: 5, direction: 'D3' })] }).index);
+    const ti = one.timelineByKey.get('D3')!;
+    expect(phaseNodes(one, ti, 'far').map((i) => one.bundle.nodes.id[i])).toEqual(['TL1']);
+    expect(timelineSegments(one, ti).map((s) => s.id)).toEqual(['L:D3:near']);
+    expect(segmentById(one, 'L:D3:far')).toBeNull();
+    expect(segmentOf(one, one.indexOf.get('TL1')!)).toBeNull();
     expect(segmentById(m, 'T:N404')).toBeNull();
     expect(segmentById(m, 'T:N5')).toBeNull();
     for (const ok of ['T:N013', 'L:D08:near', 'L:ZA1:far']) expect(isSegmentId(ok), ok).toBe(true);
@@ -142,19 +151,23 @@ describe('段：真实数据', () => {
     expect(lone.length).toBeGreaterThan(0);
   });
 
-  it('时间线段：每个成员都在阶段的年份里，三个阶段合起来就是时间线上有年份的节点；空阶段不出现', () => {
+  it('时间线段：每个成员都在阶段的年份里，至少 2 个节点；成段的阶段加上不到 2 个节点的阶段，就是时间线上有年份的节点', () => {
+    let lone = 0;
     real.bundle.derived.timelines.forEach((t, ti) => {
       const segs = timelineSegments(real, ti);
-      expect(segs.every((s) => s.nodes.length > 0)).toBe(true);
+      expect(segs.every((s) => s.nodes.length >= TIMELINE_MIN)).toBe(true);
       for (const s of segs) {
         const p = PHASES.find((x) => x.key === s.phase)!;
         for (const i of s.nodes) expect(phaseOfYear(b.year[i]!)).toBe(p.key);
         expect(segmentById(real, s.id)!.nodes).toEqual(s.nodes);
       }
+      const small = PHASES.map((p) => phaseNodes(real, ti, p.key)).filter((n) => n.length > 0 && n.length < TIMELINE_MIN);
+      lone += small.length;
       const withYear = t.nodes.filter((i) => b.year[i] !== null && b.year[i] !== undefined);
-      expect(segs.flatMap((s) => s.nodes).sort((x, y) => x - y)).toEqual([...withYear].sort((x, y) => x - y));
+      expect([...segs.flatMap((s) => s.nodes), ...small.flat()].sort((x, y) => x - y)).toEqual([...withYear].sort((x, y) => x - y));
     });
     expect(lSegs.length).toBeGreaterThan(real.bundle.derived.timelines.length);
+    expect(lone).toBeGreaterThan(0); // 真实数据里确实有只有 1 个节点的阶段，它们不成段
   });
 
   it('门槛段的每个成员都能找到一个段；相邻门槛都在段外、都是门槛，每头最多 3 个', () => {

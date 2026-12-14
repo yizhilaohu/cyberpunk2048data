@@ -360,7 +360,11 @@ export function Composer({ target, parent, onDone, onCancel, autoFocus = true }:
         value={body}
         maxLength={LIMITS.body + 200}
         placeholder={reply ? '写回复……' : '具体说说：哪里不对、为什么、有什么依据。'}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+          // 改了内容，关于内容的提示就收起来（称呼的提示看称呼）
+          if (error && error !== MSG.nickReserved) setError(null);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e);
           if (e.key === 'Escape') onCancel?.();
@@ -369,7 +373,20 @@ export function Composer({ target, parent, onDone, onCancel, autoFocus = true }:
       {showNick ? (
         <div className="cm-nick">
           <label htmlFor={`${id}-nick`}>称呼</label>
-          <input id={`${id}-nick`} className="input" value={nick} maxLength={LIMITS.nickname} placeholder="可不填，不填显示为「游客-XXXX」" onChange={(e) => setNick(e.target.value)} autoComplete="nickname" />
+          <input
+            id={`${id}-nick`}
+            className="input"
+            value={nick}
+            maxLength={LIMITS.nickname}
+            placeholder="可不填，不填显示为「游客-XXXX」"
+            onChange={(e) => {
+              setNick(e.target.value);
+              // 称呼被拦以后，改到能用了提示马上消失；还不能用就留着
+              if (error === MSG.nickReserved && (session?.isAdmin || !nicknameReserved(e.target.value))) setError(null);
+            }}
+            autoComplete="nickname"
+            aria-invalid={error === MSG.nickReserved}
+          />
         </div>
       ) : null}
       {/* 诱捕字段：人看不到、读屏也跳过，机器人常会填上。 */}
@@ -379,25 +396,27 @@ export function Composer({ target, parent, onDone, onCancel, autoFocus = true }:
           <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
         </label>
       </div>
-      {error ? (
-        <p className="cm-error" role="alert">
-          {error}
-        </p>
-      ) : null}
       <div className="cm-composer-foot">
         <span className={`cm-count num${len > LIMITS.body ? ' is-over' : ''}`}>
           {len} / {LIMITS.body}
         </span>
-        <span className="cm-as">
-          {!showNick ? (
-            <>
-              以「{nickname.trim() || (session ? displayName({ nickname: '', authorId: session.userId }) : '游客')}」的身份发言
-              <button type="button" className="linkish small" onClick={() => setShowNick(true)}>
-                改称呼
-              </button>
-            </>
-          ) : null}
-        </span>
+        {/* 提示放在按钮同一行（原来「以谁的身份发言」的位置），出现和消失时「发送」不跟着上下跳 */}
+        {error ? (
+          <span className="cm-error cm-foot-error" role="alert">
+            {error}
+          </span>
+        ) : (
+          <span className="cm-as">
+            {!showNick ? (
+              <>
+                以「{nickname.trim() || (session ? displayName({ nickname: '', authorId: session.userId }) : '游客')}」的身份发言
+                <button type="button" className="linkish small" onClick={() => setShowNick(true)}>
+                  改称呼
+                </button>
+              </>
+            ) : null}
+          </span>
+        )}
         {onCancel ? (
           <button type="button" className="btn btn-sm btn-ghost" onClick={onCancel}>
             取消
@@ -654,8 +673,25 @@ export function threads(rows: readonly CommentRow[]): { top: CommentRow; replies
     .sort((a, b) => -asc(a.top, b.top));
 }
 
-/** 一个对象的评论区：标题、表态、写评论、列表（已解决的默认折叠）。节点的评论区还带上并入它的节点的评论和表态。 */
-export function CommentSection({ target, title = '评论', compact = false, groupsFor, hideReactions = false }: { target: Target; title?: string; compact?: boolean; groupsFor?: string; hideReactions?: boolean }) {
+/**
+ * 一个对象的评论区：标题、表态、写评论、列表（已解决的默认折叠）。节点的评论区还带上并入它的节点的评论和表态。
+ * closed：对象已经不在了（删除、并入别的节点），不再收新的顶层评论，只能回复；在「写评论」的位置放这句说明。
+ */
+export function CommentSection({
+  target,
+  title = '评论',
+  compact = false,
+  groupsFor,
+  hideReactions = false,
+  closed,
+}: {
+  target: Target;
+  title?: string;
+  compact?: boolean;
+  groupsFor?: string;
+  hideReactions?: boolean;
+  closed?: React.ReactNode;
+}) {
   const { status, stats, statsState } = useComments();
   const h = useHistory();
   const key = targetKey(target);
@@ -697,7 +733,9 @@ export function CommentSection({ target, title = '评论', compact = false, grou
           {status !== 'off' && n !== null ? <span className="num cm-title-n">{n}</span> : null}
         </h2>
         {hideReactions ? null : <ReactionBar target={target} />}
-        {status === 'ready' && !writing ? (
+        {closed && status !== 'off' ? (
+          <span className="cm-closed">{closed}</span>
+        ) : status === 'ready' && !writing ? (
           <button type="button" className="btn btn-sm btn-primary cm-write" onClick={() => setWriting(true)}>
             <Icon name="chat" size={14} />
             写评论
@@ -723,13 +761,13 @@ export function CommentSection({ target, title = '评论', compact = false, grou
         <p className="cm-error">评论服务连不上，请稍后再试。</p>
       ) : (
         <>
-          <Collapse open={writing}>{writing ? <Composer target={target} onDone={() => setWriting(false)} onCancel={() => setWriting(false)} /> : null}</Collapse>
+          <Collapse open={writing && !closed}>{writing && !closed ? <Composer target={target} onDone={() => setWriting(false)} onCancel={() => setWriting(false)} /> : null}</Collapse>
           {list$.error && !rows?.length ? (
             <ReadFailed error={list$.error} onRetry={list$.reload} busy={list$.loading} />
           ) : rows === null ? (
             <ListSkeleton lines={2} />
           ) : list.length === 0 && !writing ? (
-            <p className="cm-empty">还没有评论。您熟悉这一块的话，写一句就很有用。</p>
+            <p className="cm-empty">{closed ? '还没有评论。' : '还没有评论。您熟悉这一块的话，写一句就很有用。'}</p>
           ) : (
             <ol className="plain cm-list">
               {open.map((t) => (

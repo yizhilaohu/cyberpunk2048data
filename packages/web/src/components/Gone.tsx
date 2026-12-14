@@ -108,7 +108,24 @@ export function GoneNodePage({ id }: { id: string }) {
         </p>
       ) : null}
       <GoneVotes target={nodeTarget(id)} />
-      <CommentSection target={nodeTarget(id)} title={`对 ${id} 的评论`} hideReactions />
+      <CommentSection
+        target={nodeTarget(id)}
+        title={`对 ${id} 的评论`}
+        hideReactions
+        closed={
+          st.state === 'merged' ? (
+            <span className="cm-closed-note">
+              这个节点已并入{' '}
+              <a href={nodeHref(fin)} data-full="">
+                {fin}
+              </a>
+              ，新的意见请写到那里。
+            </span>
+          ) : (
+            <span className="cm-closed-note">这个节点已删除，只能回复已有的评论。</span>
+          )
+        }
+      />
     </div>
   );
 }
@@ -135,7 +152,7 @@ export function GoneEndingPage({ id }: { id: string }) {
         </p>
       ) : null}
       <GoneVotes target={target} />
-      <CommentSection target={target} title={`对 ${id} 的评论`} hideReactions />
+      <CommentSection target={target} title={`对 ${id} 的评论`} hideReactions closed={<span className="cm-closed-note">这个终局已删除，只能回复已有的评论。</span>} />
     </div>
   );
 }

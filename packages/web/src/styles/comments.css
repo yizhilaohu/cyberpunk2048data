@@ -1018,3 +1018,30 @@ body:has(.cm-basket-bar) .footer {
 .gone-votes {
   margin: 0 0 var(--sp-3);
 }
+
+/* 对象已经不在了：「写评论」的位置换成一句说明 */
+.cm-closed {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+/* 写评论框的提示放在按钮那一行，占「以谁的身份发言」的位置。
+   按钮行顶端对齐：窄屏上提示折成几行时，按钮不跟着往下挪；
+   字数和身份那一行垫到按钮的高度，只有一行时看起来仍是居中的。 */
+.cm-composer-foot {
+  align-items: flex-start;
+}
+
+.cm-composer-foot > .cm-count,
+.cm-composer-foot > .cm-as {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+.cm-foot-error {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+}

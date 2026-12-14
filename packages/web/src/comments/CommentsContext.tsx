@@ -137,9 +137,27 @@ function save(key: string, v: string | null) {
   }
 }
 
+/**
+ * 同一种后端整个网页只建一个。开发模式下 React 的 StrictMode 会把副作用跑两遍，不缓存就会建两个
+ * Supabase 客户端（控制台警告 Multiple GoTrueClient instances）；正式构建里副作用只跑一遍，本来就只有一个。
+ */
+let picked: { key: string; api: Promise<CommentsApi | null> } | null = null;
+
 /** 按构建配置和地址决定后端；演示模式用内存实现并放几条示例评论。 */
-async function pickApi(env: BackendEnv, search: string): Promise<CommentsApi | null> {
+function pickApi(env: BackendEnv, search: string): Promise<CommentsApi | null> {
   const cfg = backendMode(env, search);
+  const key = `${cfg.mode}|${cfg.url ?? ''}|${cfg.key ?? ''}`;
+  if (picked?.key !== key) {
+    const api = makeApi(cfg);
+    api.catch(() => {
+      if (picked?.api === api) picked = null; // 载入失败（例如网络断了取不到代码）下次再试
+    });
+    picked = { key, api };
+  }
+  return picked.api;
+}
+
+async function makeApi(cfg: ReturnType<typeof backendMode>): Promise<CommentsApi | null> {
   if (cfg.mode === 'demo') {
     let storage: Storage | undefined;
     try {

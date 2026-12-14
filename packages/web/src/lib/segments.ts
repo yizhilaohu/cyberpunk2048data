@@ -86,7 +86,22 @@ export function thresholdSegment(m: GraphModel, i: number): Segment | null {
   return { id: `T:${id}`, kind: 'threshold', kindLabel: '门槛阶梯', title: b.name[i] || id, threshold: i, steps, events, nodes, years: yearsOf(m, nodes) };
 }
 
-/** 一条方向时间线切成的段（空的阶段不出现）。 */
+/** 时间线的一个阶段至少要几个节点才成段（只有 1 个节点时「整体表态」只有一个方框，不算一段）。 */
+export const TIMELINE_MIN = 2;
+
+/** 一条方向时间线在某个阶段里的节点（按年份）。 */
+export function phaseNodes(m: GraphModel, ti: number, phase: Phase): number[] {
+  const t = m.bundle.derived.timelines[ti];
+  if (!t) return [];
+  return t.nodes
+    .filter((i) => {
+      const y = m.bundle.nodes.year[i];
+      return y !== null && y !== undefined && phaseOfYear(y) === phase;
+    })
+    .sort(byYear(m));
+}
+
+/** 一条方向时间线切成的段（少于 TIMELINE_MIN 个节点的阶段不成段，空的阶段也不出现）。 */
 export function timelineSegments(m: GraphModel, ti: number): Segment[] {
   const t = m.bundle.derived.timelines[ti];
   if (!t) return [];
@@ -94,12 +109,8 @@ export function timelineSegments(m: GraphModel, ti: number): Segment[] {
   const dirName = d.known ? d.title : t.key;
   const out: Segment[] = [];
   for (const p of PHASES) {
-    const nodes = t.nodes.filter((i) => {
-      const y = m.bundle.nodes.year[i];
-      return y !== null && y !== undefined && phaseOfYear(y) === p.key;
-    });
-    if (!nodes.length) continue;
-    nodes.sort(byYear(m));
+    const nodes = phaseNodes(m, ti, p.key);
+    if (nodes.length < TIMELINE_MIN) continue;
     out.push({
       id: `L:${t.key}:${p.key}`,
       kind: 'timeline',

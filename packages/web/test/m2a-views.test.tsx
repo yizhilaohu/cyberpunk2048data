@@ -161,6 +161,20 @@ describe('逐段看', () => {
     expect(container.textContent).toContain('现在不在了');
   });
 
+  it('方向时间线只有 1 个节点的阶段不成段：方向页上没有它；按网址打开说明不再算一段，旧评论照常列出、只能回复', async () => {
+    const api = createMemoryApi();
+    api.seed([{ id: 'old1', targetKind: 'segment', targetIds: ['L:D3:far'], body: '以前对远期这一段的意见', members: ['TL1'] }]);
+    const over = { nodes: [...NODES, node('TL1', '时间线远期唯一', 2045, { threshold: 'D3', step: 5, direction: 'D3' })], edges: EDGES };
+    const { container } = await openApp('#/direction/D3', { comments: api, over });
+    expect([...container.querySelectorAll('.sg-lines .sg-line a')].map((a) => a.getAttribute('href'))).toEqual(['#/segment/L:D3:near']);
+    await go('#/segment/L:D3:far');
+    expect(container.textContent).toContain('不再算作一段');
+    expect(container.querySelector('.sgcard')).toBeNull();
+    expect(container.querySelector('.cm-body')!.textContent).toBe('以前对远期这一段的意见');
+    expect(container.querySelector('.cm-closed')!.textContent).toContain('只能回复已有的评论');
+    expect([...container.querySelectorAll('button')].some((b) => b.textContent?.trim() === '写评论')).toBe(false);
+  });
+
   it('门槛的节点页、方向页的时间线上各有一行这一段的汇总和入口', async () => {
     const { container } = await openApp('#/node/N1', { comments: createMemoryApi() });
     const line = container.querySelector('.sg-line')!;

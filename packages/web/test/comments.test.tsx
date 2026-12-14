@@ -584,8 +584,22 @@ describe('上线后修正', () => {
     expect(sec.querySelector('[data-comment="a1"] .cm-name')!.textContent).toBe('管理员');
     expect(sec.querySelector('[data-comment="a2"] .cm-admin-badge')).toBeNull();
     await writeComment(sec, '我来冒充', { nickname: '网站 Admin' });
-    expect(sec.querySelector('.cm-error')!.textContent).toBe(MSG.nickReserved);
+    // 提示在按钮那一行（不把「发送」往下推）
+    const err = sec.querySelector('.cm-composer-foot .cm-foot-error')!;
+    expect(err.textContent).toBe(MSG.nickReserved);
+    expect(sec.querySelector('.cm-composer > .cm-error')).toBeNull();
     expect(api.snapshot().comments).toHaveLength(2);
+    // 改了称呼：还不能用就留着，能用了马上消失（不用等再点发送）
+    const nick = sec.querySelector<HTMLInputElement>('.cm-nick input')!;
+    expect(nick.getAttribute('aria-invalid')).toBe('true');
+    await fill(nick, '网站 Admin2');
+    expect(sec.querySelector('.cm-foot-error')!.textContent).toBe(MSG.nickReserved);
+    await fill(nick, '小王');
+    expect(sec.querySelector('.cm-foot-error')).toBeNull();
+    expect(nick.getAttribute('aria-invalid')).toBe('false');
+    await click(button(sec.querySelector('form.cm-composer')!, '发送'));
+    await settle();
+    expect(api.snapshot().comments).toHaveLength(3);
   });
 
   it('写这条评论之后节点改过才标出来（按内容指纹）；老评论没指纹的、内容没变的不标', async () => {
@@ -635,11 +649,19 @@ describe('上线后修正', () => {
     // 旧编号上原来的表态只读显示，不能再投
     expect(container.querySelector('.gone-votes')!.textContent).toContain('存疑 1');
     expect(container.querySelector('.cm-react')).toBeNull();
+    // 不能再写新的顶层评论：「写评论」的位置写明去哪里写；已有的评论照样能回复
+    expect(queryByText(container, '写评论', 'button')).toBeNull();
+    const closed = container.querySelector('.cm-closed')!;
+    expect(closed.textContent).toBe('这个节点已并入 N3，新的意见请写到那里。');
+    expect(closed.querySelector('a')!.getAttribute('href')).toBe('#/node/N3');
+    expect(button(container.querySelector('[data-comment="m1"]')!, '回复')).toBeTruthy();
     expect(container.querySelector('.cm-body')!.textContent).toBe('对旧台阶的评论');
     await go('#/node/N92');
     await settle();
     expect(container.textContent).toContain('N92 已删除');
     expect(container.textContent).toContain('审阅：现状已达成，删除');
+    expect(queryByText(container, '写评论', 'button')).toBeNull();
+    expect(container.querySelector('.cm-closed')!.textContent).toContain('这个节点已删除，只能回复已有的评论');
     expect(container.querySelector('.cm-body')!.textContent).toBe('对删掉的节点的评论');
     // 最近的评论里也写明去向
     await go('#/comments');
@@ -650,9 +672,11 @@ describe('上线后修正', () => {
     // 删掉的连线、终局：各自的页面写明已删除，评论照常列出
     await go('#/comments?edge=E90');
     expect(container.textContent).toContain('E90 已删除（端点删除）');
+    expect(queryByText(container, '写评论', 'button')).toBeNull();
     expect(container.querySelector('.cm-body')!.textContent).toBe('对删掉的线的评论');
     await go('#/ending/D90');
     expect(container.textContent).toContain('D90 已删除');
+    expect(queryByText(container, '写评论', 'button')).toBeNull();
     expect(container.textContent).toContain('并进 D9');
     expect(container.querySelector('.cm-body')!.textContent).toBe('对删掉的终局的评论');
   });

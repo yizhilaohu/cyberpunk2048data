@@ -350,11 +350,34 @@ function SegmentVote({ seg, flagged, clearFlags, detailOpen, setDetailOpen }: { 
             <label htmlFor={`${id}-body`} className="visually-hidden">
               具体意见
             </label>
-            <textarea id={`${id}-body`} className="input cm-textarea" rows={2} value={body} maxLength={2000} placeholder="可选：一句话说说具体哪里不对。" onChange={(e) => setBody(e.target.value)} />
+            <textarea
+              id={`${id}-body`}
+              className="input cm-textarea"
+              rows={2}
+              value={body}
+              maxLength={2000}
+              placeholder="可选：一句话说说具体哪里不对。"
+              onChange={(e) => {
+                setBody(e.target.value);
+                if (error && error !== MSG.nickReserved) setError(null);
+              }}
+            />
             {!asked ? (
               <div className="cm-nick">
                 <label htmlFor={`${id}-nick`}>称呼</label>
-                <input id={`${id}-nick`} className="input" value={nick} maxLength={24} placeholder="可不填，不填显示为「游客-XXXX」" onChange={(e) => setNick(e.target.value)} />
+                <input
+                  id={`${id}-nick`}
+                  className="input"
+                  value={nick}
+                  maxLength={24}
+                  placeholder="可不填，不填显示为「游客-XXXX」"
+                  onChange={(e) => {
+                    setNick(e.target.value);
+                    // 称呼被拦以后，改到能用了提示马上消失；还不能用就留着
+                    if (error === MSG.nickReserved && (session?.isAdmin || !nicknameReserved(e.target.value))) setError(null);
+                  }}
+                  aria-invalid={error === MSG.nickReserved}
+                />
               </div>
             ) : null}
             <div className="cm-trap" aria-hidden="true">
@@ -363,13 +386,14 @@ function SegmentVote({ seg, flagged, clearFlags, detailOpen, setDetailOpen }: { 
                 <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
               </label>
             </div>
-            {error ? (
-              <p className="cm-error" role="alert">
-                {error}
-              </p>
-            ) : null}
             <div className="cm-composer-foot">
-              <span className="cm-as">存疑已经记下；下面这些是补充。</span>
+              {error ? (
+                <span className="cm-error cm-foot-error" role="alert">
+                  {error}
+                </span>
+              ) : (
+                <span className="cm-as">存疑已经记下；下面这些是补充。</span>
+              )}
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDetailOpen(false)}>
                 收起
               </button>
