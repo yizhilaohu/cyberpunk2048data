@@ -1,62 +1,14 @@
 /**
- * 数据的取用：先取首屏索引（index.json），到手就能用；搜索用的达成标准（search.json）在后台接着取；
- * 节点详情按分片在打开节点时才取，取过的留在内存里。
+ * 把图谱数据交给页面：载入时的提示、出错时的重试，以及几个取数据的钩子。取和解码在 lib/source.ts。
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BUNDLE_FORMAT, type DetailShard, type HistoryBundle, type IndexBundle, type SearchBundle } from '../lib/bundle.ts';
-import { makeHistory, type History } from '../lib/history.ts';
-import { buildModel, type GraphModel } from '../lib/model.ts';
-import { buildSearchIndex, type SearchIndex } from '../lib/search.ts';
-import { shardFileName, shardOf } from '../lib/shard.ts';
+import type { DetailShard, IndexBundle } from '../lib/bundle.ts';
+import type { History } from '../lib/history.ts';
+import { buildSearchIndex } from '../lib/search.ts';
+import { makeDataValue, type DataSource, type DataValue } from '../lib/source.ts';
 
-export interface DataSource {
-  index(): Promise<IndexBundle>;
-  search(hash: string): Promise<SearchBundle>;
-  shard(n: number, hash: string): Promise<DetailShard>;
-  /** 评论用的指纹和墓碑（history.json）；没有这个文件的数据源不给。 */
-  history?(hash: string): Promise<HistoryBundle>;
-}
-
-async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  if (!res.ok) throw new Error(`${url} 返回 ${res.status}`);
-  return (await res.json()) as T;
-}
-
-/**
- * 从网站自己的 data/ 目录取。index.json 每次向服务器确认是否有新版（没变时只回 304）；
- * 其余文件名不变，用 ?v=散列 让缓存跟着数据走。
- * 网站刚更新时浏览器可能还拿着旧格式的 index.json：格式号对不上就绕过缓存再取一次，还对不上才报错。
- */
-export function fetchSource(base: string): DataSource {
-  const root = `${base.endsWith('/') ? base : `${base}/`}data/`;
-  return {
-    index: async () => {
-      const b = await getJson<IndexBundle>(`${root}index.json`, { cache: 'no-cache' });
-      if (b.format === BUNDLE_FORMAT) return b;
-      const again = await getJson<IndexBundle>(`${root}index.json`, { cache: 'reload' });
-      if (again.format !== BUNDLE_FORMAT) throw new Error(`数据是第 ${again.format} 版格式，网站要第 ${BUNDLE_FORMAT} 版`);
-      return again;
-    },
-    search: (hash) => getJson<SearchBundle>(`${root}search.json?v=${hash}`),
-    shard: (n, hash) => getJson<DetailShard>(`${root}${shardFileName(n)}?v=${hash}`),
-    history: (hash) => getJson<HistoryBundle>(`${root}history.json?v=${hash}`),
-  };
-}
-
-export interface DataValue {
-  model: GraphModel;
-  /** 达成标准，取到之前为 null。 */
-  criteria: string[] | null;
-  searchIndex: SearchIndex;
-  /** 取某个节点所在的详情分片（同一分片只取一次）。 */
-  shardFor(nodeId: string): Promise<DetailShard>;
-  /** 已经取到的分片，用来同步读，避免闪一下「正在载入」。 */
-  shardIfLoaded(nodeId: string): DetailShard | undefined;
-  /** 对象现状（指纹、墓碑）：只取一次；取不到时给一个什么都不知道的。 */
-  history(): Promise<History>;
-  historyIfLoaded(): History | undefined;
-}
+// 取数据、解码的部分在 lib/source.ts（不依赖 React，MCP 服务也用），这里原样转出，原来的引用不用改。
+export { fetchSource, makeDataValue, type DataSource, type DataValue } from '../lib/source.ts';
 
 const DataContext = createContext<DataValue | null>(null);
 
@@ -64,49 +16,6 @@ export function useData(): DataValue {
   const v = useContext(DataContext);
   if (!v) throw new Error('useData 要在 DataProvider 里用');
   return v;
-}
-
-export function makeDataValue(bundle: IndexBundle, criteria: string[] | null, source: DataSource): DataValue {
-  const model = buildModel(bundle);
-  const pending = new Map<number, Promise<DetailShard>>();
-  const loaded = new Map<number, DetailShard>();
-  let hist: Promise<History> | null = null;
-  let histLoaded: History | undefined;
-  return {
-    model,
-    criteria,
-    searchIndex: buildSearchIndex(bundle.nodes.id, bundle.nodes.name, criteria),
-    shardFor(nodeId) {
-      const n = shardOf(nodeId, bundle.shards);
-      let p = pending.get(n);
-      if (!p) {
-        p = source.shard(n, bundle.hash).then((s) => {
-          loaded.set(n, s);
-          return s;
-        });
-        p.catch(() => pending.delete(n));
-        pending.set(n, p);
-      }
-      return p;
-    },
-    shardIfLoaded(nodeId) {
-      return loaded.get(shardOf(nodeId, bundle.shards));
-    },
-    history() {
-      if (!hist) {
-        const p: Promise<HistoryBundle | null> = source.history ? source.history(bundle.hash) : Promise.resolve(null);
-        hist = p.then(
-          (h) => (histLoaded = makeHistory(model, h)),
-          () => {
-            hist = null; // 下次再试
-            return makeHistory(model, null);
-          },
-        );
-      }
-      return hist;
-    },
-    historyIfLoaded: () => histLoaded,
-  };
 }
 
 /** 测试和预渲染用：直接给数据。 */

@@ -13,6 +13,8 @@ coverage/
 .vite/
 # 网站的数据打包输出（由 packages/web/scripts/build-data.ts 生成）
 packages/web/public/data/
+# 网站上放的 MCP 接入工具的包（由 packages/web/scripts/build-data.ts 从 packages/mcp/dist 复制过来）
+packages/web/public/mcp/
 *.tsbuildinfo
 *.log
 
@@ -24,3 +26,6 @@ packages/web/public/data/
 ~$*.xlsx
 __pycache__/
 *.pyc
+
+# 远程接入点打包出来的文件（部署前由 pnpm agent:build 生成）
+supabase/functions/agent/dist/

@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "description": "只读网站：按专业方向找到相关节点，看清节点的来路和去路。静态发布到 GitHub Pages。",
+  "exports": {
+    "./lib/*": "./src/lib/*",
+    "./comments/*": "./src/comments/*"
+  },
   "scripts": {
     "data": "tsx scripts/build-data.ts",
     "dev": "tsx scripts/build-data.ts && vite",
-    "build": "tsx scripts/build-data.ts && vite build",
+    "build": "tsx scripts/build-data.ts --mode production && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

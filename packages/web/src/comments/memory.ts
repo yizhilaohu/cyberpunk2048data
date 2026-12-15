@@ -1,8 +1,10 @@
 /**
  * 评论接口的内存实现：测试和本地演示用。规则照数据库（supabase/migrations/）写一遍：
  * 要有身份才能写、只能改自己的、状态和隐藏只有管理员能改、隐藏的只有作者和管理员看得到、一层回复、
- * 长度上限、限频、全站暂停。演示模式下数据存在 sessionStorage 里，只在这个标签页有效。
+ * 长度上限、限频、全站暂停、来源和文献建议写进去以后改不了（删评论时文献建议一起清空）。
+ * 演示模式下数据存在 sessionStorage 里，只在这个标签页有效。
  */
+import { cleanReference } from './reference.ts';
 import {
   checkNewComment,
   CommentsError,
@@ -13,6 +15,7 @@ import {
   targetKey,
   type CommentRow,
   type CommentsApi,
+  type CommentSource,
   type CommentStatus,
   type ListQuery,
   type NewComment,
@@ -41,7 +44,7 @@ interface State {
   comments: CommentRow[];
   reactions: Record<string, Record<string, ReactionValue>>;
   /** 表态记下的快照：成员（只有段有）、数据版本、指纹、第一次和最后一次的时间。 */
-  reactionSnap?: Record<string, Record<string, { members: string[]; dataVersion: string; fp?: string; createdAt?: string; updatedAt?: string }>>;
+  reactionSnap?: Record<string, Record<string, { members: string[]; dataVersion: string; fp?: string; createdAt?: string; updatedAt?: string; source?: CommentSource }>>;
   log: { user: string; kind: RateKind; at: number }[];
   settings: Settings;
   session: Session | null;
@@ -134,6 +137,8 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     flaggedIds: [...(c.flaggedIds ?? [])],
     byAdmin: !!c.byAdmin,
     targetFp: c.targetFp ?? '',
+    source: c.source ?? '',
+    reference: c.reference ? { ...c.reference } : null,
   });
 
   const api: MemoryCommentsApi = {
@@ -248,6 +253,8 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
         flaggedIds: segTop ? [...new Set(c.flaggedIds ?? [])].sort() : [],
         byAdmin: isAdmin(),
         targetFp: fp,
+        source: c.source ?? '',
+        reference: c.reference && !c.parentId ? cleanReference(c.reference) : null,
       };
       state.comments.push(row);
       save();
@@ -277,6 +284,7 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
       if (!c.deleted) {
         c.deleted = true;
         c.body = '';
+        c.reference = null;
         c.editedAt = iso();
         c.updatedAt = iso();
         save();
@@ -307,6 +315,7 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
       requireWriter('表态');
       if (target.kind === 'segment' && value && !meta?.members?.length) throw new CommentsError('invalid', '对一段表态要带上这一段的成员（1–60 个）。');
       if ((meta?.dataVersion ?? '').length > 64 || (meta?.fp ?? '').length > 16) throw new CommentsError('invalid', '数据版本或指纹太长。');
+      if (meta?.source !== undefined && !['', 'web', 'agent'].includes(meta.source)) throw new CommentsError('invalid', '来源只能是 web 或 agent。');
       checkRate('reaction');
       const uid = me()!.userId;
       const per = (state.reactions[uid] ??= {});
@@ -315,7 +324,7 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
       if (value) {
         const t = iso();
         per[k] = value;
-        snaps[k] = { members: target.kind === 'segment' ? [...meta!.members!] : [], dataVersion: meta?.dataVersion ?? '', fp: meta?.fp ?? '', createdAt: snaps[k]?.createdAt ?? t, updatedAt: t };
+        snaps[k] = { members: target.kind === 'segment' ? [...meta!.members!] : [], dataVersion: meta?.dataVersion ?? '', fp: meta?.fp ?? '', createdAt: snaps[k]?.createdAt ?? t, updatedAt: t, source: meta?.source ?? '' };
       } else {
         delete per[k];
         delete snaps[k];
@@ -340,9 +349,17 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
             dataVersion: snap?.dataVersion ?? '',
             targetFp: snap?.fp ?? '',
             members: snap?.members ?? [],
+            source: snap?.source ?? '',
           });
         }
       return out;
+    },
+    async myActivity(sinceIso) {
+      const s = me();
+      if (!s) return { comments: 0, reactions: 0 };
+      const comments = state.comments.filter((c) => c.authorId === s.userId && c.createdAt >= sinceIso).length;
+      const reactions = Object.values(state.reactionSnap?.[s.userId] ?? {}).filter((x) => (x.updatedAt ?? '') >= sinceIso).length;
+      return { comments, reactions };
     },
     reactionSnapshot(userId: string, key: string) {
       const s = state.reactionSnap?.[userId]?.[key];
@@ -377,6 +394,8 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
           flaggedIds: r.flaggedIds ?? [],
           byAdmin: r.byAdmin ?? false,
           targetFp: r.targetFp ?? '',
+          source: r.source ?? '',
+          reference: r.reference ?? null,
         });
       }
       save();

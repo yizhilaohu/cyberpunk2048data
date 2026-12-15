@@ -8,10 +8,12 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/graph-core && tsc -p packages/graph-core/tsconfig.test.json && tsc -p packages/cli && tsc -p packages/web && tsc -p packages/web/tsconfig.node.json",
+    "typecheck": "tsc -p packages/graph-core && tsc -p packages/graph-core/tsconfig.test.json && tsc -p packages/cli && tsc -p packages/web && tsc -p packages/web/tsconfig.node.json && tsc -p packages/mcp",
     "cli": "tsx packages/cli/src/main.ts",
     "web:dev": "pnpm --filter @cyberpunk2048data/web dev",
-    "web:build": "pnpm --filter @cyberpunk2048data/web build"
+    "web:build": "pnpm --filter @cyberpunk2048data/web build",
+    "mcp:build": "pnpm --filter @cyberpunk2048data/mcp build",
+    "agent:build": "pnpm --filter @cyberpunk2048data/mcp build:agent"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

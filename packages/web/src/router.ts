@@ -3,6 +3,10 @@
  * 地址形如 `#/node/N001?scope=all`：路径分段，问号后是参数。
  */
 import { useSyncExternalStore } from 'react';
+import { href, type ParamValue } from './lib/hrefs.ts';
+
+// 拼地址的函数放在 lib/hrefs.ts（不依赖 React，MCP 服务也用），这里原样转出，原来的引用不用改。
+export { directionHref, endingHref, href, nodeHref, skillHref, yearHref, type ParamValue } from './lib/hrefs.ts';
 
 export interface Route {
   path: string[];
@@ -58,24 +62,6 @@ export function useRoute(): Route {
   return useSyncExternalStore(subscribe, read, read);
 }
 
-export type ParamValue = string | number | null | undefined;
-
-/** 拼地址：href('node/N001', { scope: 'all' }) → '#/node/N001?scope=all'。 */
-export function href(path: string, params?: Record<string, ParamValue> | URLSearchParams): string {
-  const segs = path
-    .split('/')
-    .filter((x) => x !== '')
-    .map((x) => encodeURIComponent(x));
-  let q = '';
-  if (params instanceof URLSearchParams) q = params.toString();
-  else if (params) {
-    const p = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) if (v !== null && v !== undefined && v !== '') p.set(k, String(v));
-    q = p.toString();
-  }
-  return `#/${segs.join('/')}${q ? `?${q}` : ''}`;
-}
-
 export function navigate(to: string, opts: { replace?: boolean } = {}): void {
   const target = to.startsWith('#') ? to : `#${to}`;
   if (opts.replace) {
@@ -98,9 +84,3 @@ export function replaceParams(update: Record<string, ParamValue>): void {
   }
   navigate(href(r.path.join('/'), p), { replace: true });
 }
-
-export const nodeHref = (id: string) => href(`node/${id}`);
-export const directionHref = (id: string) => href(`direction/${id}`);
-export const skillHref = (id: string) => href(`skill/${id}`);
-export const endingHref = (id: string) => href(`ending/${id}`);
-export const yearHref = (y: number | string) => href(`year/${y}`);

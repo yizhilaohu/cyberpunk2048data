@@ -121,6 +121,7 @@ function Entries() {
     { icon: 'info', title: '还缺依据', desc: '「现状的依据」还空着，等熟悉的人补出处', stat: `${b.stats.missingBasis.length} 个`, to: href('missing', { scope: 'all' }) },
     { icon: 'eye', title: '思想视角', desc: '按一种思路读下去的一串节点', stat: `${b.stats.perspectives.length} 个视角`, to: href('perspectives') },
     { icon: 'chat', title: '最近的评论', desc: '大家对节点、连线、终局提的意见，按方向、终局、类型、状态筛', stat: '公开可见', to: href('comments') },
+    { icon: 'link', title: '接入你的 AI 助手', desc: '让你自己的 AI 助手检索节点、写评论、建议文献（MCP）', stat: '只提议，不改图', to: href('agent') },
   ];
   return (
     <section className="home-section" aria-labelledby="entries-h">

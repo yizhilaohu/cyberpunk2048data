@@ -399,6 +399,8 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
         flaggedIds: segTop ? [...new Set(c.flaggedIds ?? [])].sort() : [],
         byAdmin: !!s?.isAdmin,
         targetFp: parent ? parent.targetFp : '',
+        source: c.source ?? '',
+        reference: !c.parentId && c.reference ? c.reference : null,
         local: { state: 'sending' },
       };
       local.current.set(row.id, { row, input: c });

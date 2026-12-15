@@ -4,7 +4,7 @@
 import type { History } from '../lib/history.ts';
 import type { GraphModel } from '../lib/model.ts';
 import { directionInfo } from '../lib/model.ts';
-import { directionHref, endingHref, href, nodeHref } from '../router.ts';
+import { basketHref, directionHref, edgeHref, endingHref, nodeHref, segmentHref } from '../lib/hrefs.ts';
 import { segmentById, segmentDirections } from '../lib/segments.ts';
 import type { CommentRow, Target, TargetKind } from './types.ts';
 
@@ -17,8 +17,7 @@ function edgeIndex(m: GraphModel): Map<string, number> {
 
 export const KIND_LABEL: Record<TargetKind, string> = { node: '节点', edge: '连线', ending: '终局', direction: '方向', group: '一组节点', segment: '一段' };
 
-/** 一段的网址：#/segment/T:N013（段编号里只有字母、数字和冒号，不用转义）。 */
-export const segmentHref = (id: string) => `#/segment/${id}`;
+export { segmentHref };
 
 const nodeName = (m: GraphModel, id: string, h?: History | null) => {
   const i = m.indexOf.get(id);
@@ -94,13 +93,13 @@ export function targetHref(t: Target): string {
     case 'node':
       return nodeHref(id);
     case 'edge':
-      return href('comments', { edge: id });
+      return edgeHref(id);
     case 'ending':
       return endingHref(id);
     case 'direction':
       return directionHref(id);
     case 'group':
-      return href('basket', { ids: t.ids.join(',') });
+      return basketHref(t.ids);
     case 'segment':
       return segmentHref(id);
   }

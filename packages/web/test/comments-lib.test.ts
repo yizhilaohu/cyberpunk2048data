@@ -296,6 +296,8 @@ function row(over: Partial<CommentRow>): CommentRow {
     flaggedIds: [],
     byAdmin: false,
     targetFp: '',
+    source: '',
+    reference: null,
     ...over,
   };
 }
@@ -344,7 +346,7 @@ describe('整理成串、管理筛选、导出', () => {
     ];
     const table = exportRows(m, rows);
     expect(table[0]).toEqual([...EXPORT_HEADER]);
-    expect(table[1]).toEqual(['c1', '节点', 'N3', '台阶二', '在', '', '控制', '质疑', '第一行\n第二行', '', '李工', '', '世界模型、强化学习', '已采纳', '', '', localTime('2026-12-10T08:30:00Z'), 'abc1234', '', '', '']);
+    expect(table[1]).toEqual(['c1', '节点', 'N3', '台阶二', '在', '', '控制', '质疑', '第一行\n第二行', '', '李工', '', '世界模型、强化学习', '已采纳', '', '', localTime('2026-12-10T08:30:00Z'), 'abc1234', '', '', '', '网页', ...Array<string>(10).fill('')]);
     expect(table[2]!.slice(0, 11)).toEqual(['c2', '节点', 'N3', '台阶二', '在', '', '控制', '回复', '同意', 'c1', '游客-00FF']);
     expect(table[3]!.slice(0, 9)).toEqual(['c3', '一组节点', 'N1、N3', '2 个节点：门槛甲、台阶二', '在', '', '本体、控制', '疑似重复', '（已删除）']);
     expect(table[3]!.slice(14, 16)).toEqual(['是', '是']);
@@ -429,7 +431,7 @@ describe('对象现状：指纹、并入、删除；导出的两栏和两张表�
       ['node:N92', { comments: 1, agree: 0, doubt: 0 }],
       ['segment:T:N1', { comments: 0, agree: 1, doubt: 0 }],
     ]);
-    const details = [{ seq: 1, targetKey: 'node:N3', targetKind: 'node' as const, value: '合理' as const, voter: '游客-ABCD', createdAt: '2026-12-10T08:30:00Z', updatedAt: '2026-12-11T08:30:00Z', dataVersion: 'abc1234', targetFp: 'ffffff', members: [] }];
+    const details = [{ seq: 1, targetKey: 'node:N3', targetKind: 'node' as const, value: '合理' as const, voter: '游客-ABCD', createdAt: '2026-12-10T08:30:00Z', updatedAt: '2026-12-11T08:30:00Z', dataVersion: 'abc1234', targetFp: 'ffffff', members: [], source: '' as const }];
     const back = readXlsx(await buildXlsx(mm, rows, { stats, details, history: h }));
     expect(back.sheets.map((x) => x.name)).toEqual(['评论', '表态汇总', '表态明细']);
     const sum = back.sheets[1]!.rows;

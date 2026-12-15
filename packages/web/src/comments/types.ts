@@ -3,6 +3,9 @@
  * Supabase 的（supabase.ts，真后端）和内存的（memory.ts，测试和本地演示用）。
  * 规则的取值和数据库（supabase/migrations/）里的一致；真正的把关在数据库里，这里只是为了先给提示。
  */
+import { checkReference, type Reference } from './reference.ts';
+
+export type { Reference, ReferenceKind } from './reference.ts';
 
 export const COMMENT_TYPES = ['修改建议', '质疑', '年份偏早', '年份偏晚', '疑似重复', '建议新增', '补充文献', '其他'] as const;
 export type CommentType = (typeof COMMENT_TYPES)[number];
@@ -14,6 +17,13 @@ export const REACTIONS = ['合理', '存疑'] as const;
 export type ReactionValue = (typeof REACTIONS)[number];
 
 export type TargetKind = 'node' | 'edge' | 'ending' | 'direction' | 'group' | 'segment';
+
+/**
+ * 从哪里写的：空串是网页（老数据和网页写的都是空串），'agent' 是访客自己的 AI 助手经 MCP 接入工具写的。
+ * 由写的一方自己声明，方便筛选和统计，不是防伪。
+ */
+export type CommentSource = '' | 'web' | 'agent';
+export const isAgentSource = (s: string | null | undefined) => s === 'agent';
 
 /** 对一段点了「存疑」以后能选的原因（和数据库的约束一致）。 */
 export const SEGMENT_REASONS = ['缺了关键一步', '先后顺序不对', '年份整体偏早', '年份整体偏晚', '因果牵强', '有重复的节点'] as const;
@@ -89,6 +99,10 @@ export interface CommentRow {
   byAdmin: boolean;
   /** 写的时候对象内容的短指纹；老数据是空串。 */
   targetFp: string;
+  /** 从哪里写的（见 CommentSource）。 */
+  source: CommentSource;
+  /** 文献建议的结构化内容：只有类型是「补充文献」的顶层评论可能有。 */
+  reference: Reference | null;
   /** 只在本机：还在发送、保存，或发送失败（不是从后端来的）。 */
   local?: LocalState;
 }
@@ -117,6 +131,8 @@ export interface ReactMeta {
   members?: string[];
   dataVersion?: string;
   fp?: string;
+  /** 从哪里投的（网页不给）。 */
+  source?: CommentSource;
 }
 
 /** 表态明细的一行（只有管理员拿得到）：投票人只有短代号。 */
@@ -131,6 +147,8 @@ export interface ReactionDetail {
   dataVersion: string;
   targetFp: string;
   members: string[];
+  /** 从哪里投的（最后一次）。 */
+  source: CommentSource;
 }
 
 export interface Session {
@@ -161,6 +179,16 @@ export interface NewComment {
   flaggedIds?: string[];
   /** 对象内容的短指纹（取不到就不给）。 */
   targetFp?: string;
+  /** 从哪里写的（网页不给）。 */
+  source?: CommentSource;
+  /** 文献建议：只有类型是「补充文献」的顶层评论能带。 */
+  reference?: Reference;
+}
+
+/** 自己最近写了多少（估今天还能写多少用；数不到写入记录，只按评论和表态本身数）。 */
+export interface Activity {
+  comments: number;
+  reactions: number;
 }
 
 export interface ListQuery {
@@ -210,6 +238,8 @@ export interface CommentsApi {
   react(target: Target, value: ReactionValue | null, meta?: ReactMeta): Promise<void>;
   /** 全部表态的明细，只有管理员能取。 */
   reactionDetails(): Promise<ReactionDetail[]>;
+  /** 自己从某个时刻起写了几条评论（含回复）、对几个对象表过态；没有身份时都是 0。 */
+  myActivity(sinceIso: string): Promise<Activity>;
 }
 
 /** 给读者看的几句话（和后端无关的部分）。 */
@@ -222,6 +252,7 @@ export const MSG = {
   guestFail: '没能拿到游客身份，请稍后再试。',
   generic: '没能完成，请稍后再试。',
   nickReserved: '称呼里不能有「管理员」「官方」「admin」这类字样。',
+  agentNotReady: '评论服务还没升级到能接收 AI 助手写的内容，请稍后再来。',
 } as const;
 
 /** 称呼里有没有冒充管理员的字样（和数据库的 app_private.nickname_reserved 一样：先统一全角半角、去掉空白和点线，再不分大小写地找）。 */
@@ -271,5 +302,12 @@ export function checkNewComment(c: NewComment): string | null {
     }
   }
   if (!segTop && (c.members?.length || tags.length || flagged.length)) return '只有对一段的评论能带原因和点出的节点。';
+  // 回复带的文献建议不送、不存（和数据库一样），所以只查顶层评论的。
+  if (c.reference && !c.parentId) {
+    if (c.type !== '补充文献') return '只有类型是「补充文献」的顶层评论能带文献建议。';
+    const bad = checkReference(c.reference);
+    if (bad) return bad;
+  }
+  if (c.source !== undefined && !['', 'web', 'agent'].includes(c.source)) return '来源只能是 web 或 agent。';
   return null;
 }

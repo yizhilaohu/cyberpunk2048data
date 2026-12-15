@@ -15,6 +15,16 @@
 
 评论、版本历史和在线修改还在开发中。
 
+## 接入你的 AI 助手
+
+给你的 AI 助手一个网址，它就能检索节点、读图、读评论，并以游客身份写评论、表态、建议文献。只提议，不改图；写的东西在网站上标「经由 AI 助手」。
+
+1. 打开网站的接入页 <https://yizhilaohu.github.io/cyberpunk2048data/#/agent>，点「生成专属网址」（钥匙只存在你的浏览器里；不要外传）。
+2. 支持远程 MCP 的客户端（Claude Code、Claude 的自定义连接器、Cursor 等）把网址加成 MCP 服务；不支持 MCP 的 agent，把页面上那段说明整段发给它。
+3. 不带钥匙的只读网址谁都能用；不想经过我们的接入点时，可以用本机版：`npx -y https://yizhilaohu.github.io/cyberpunk2048data/mcp/qidian-mcp.tgz`（要 Node 20 以上）。
+
+接入点是 Supabase 的 Edge Function（`supabase/functions/agent/`，打包用 `pnpm agent:build`）；本机版打包用 `pnpm mcp:build`。
+
 ## 目录
 
 | 路径 | 内容 |
@@ -26,6 +36,8 @@
 | `packages/graph-core/` | 核心库：数据模型、校验、比较、Excel 读写 |
 | `packages/cli/` | 命令行工具 |
 | `packages/web/` | 网站 |
+| `packages/mcp/` | AI 助手的接入：工具实现（和网站共用读图、评论的代码），远程接入点（`src/remote/`）和本机版（stdio） |
+| `supabase/` | 评论的数据库迁移（按顺序在 SQL 编辑器里执行）、远程接入点的函数入口和配置 |
 | `integrations/upstream/` | 给上游 cyberpunk2048 的导入脚本 |
 | `scripts/` | 数据准备脚本 |
 

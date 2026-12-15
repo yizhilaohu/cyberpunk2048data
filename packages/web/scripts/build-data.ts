@@ -4,13 +4,19 @@
  *
  * 数据版本：命令行参数 --commit <短编号> --date <日期>，或环境变量 DATA_COMMIT、DATA_DATE；都没有就写「本地」。
  * 输出目录可用 --out <目录> 改；--root <目录> 换一个仓库检出读数据。
+ *
+ * 另写网站的公开配置 data/site.json（格式见 src/lib/site.ts）：评论后端的地址和公开密钥（和网页代码里的是同一对，
+ * 按 Vite 的规矩从环境变量或本目录的 .env.local 读，--mode 选哪一套）、数据版本、MCP 接入工具的版本。
+ * packages/mcp/dist/qidian-mcp.tgz 在的话（先运行 pnpm mcp:build），复制到网站的 mcp/ 目录下。这些都在被 git 忽略的目录里。
  */
 import { createHash } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { loadEnv } from 'vite';
 import { shardFileName } from '../src/lib/shard.ts';
+import { agentEndpoint, MCP_FILE, SITE_FORMAT, type SiteFile } from '../src/lib/site.ts';
 import { buildBundle, versionFrom } from './bundle.ts';
 import { findRepoRoot, readInputs } from './repo.ts';
 
@@ -59,6 +65,26 @@ function main(): void {
   out.details.forEach((d, i) => write(shardFileName(i), d));
   write('history.json', out.history);
 
+  // 网站的公开配置和 MCP 接入工具的包。
+  const env = loadEnv(arg('mode') ?? 'development', join(here, '..'), 'VITE_');
+  const url = env.VITE_SUPABASE_URL?.trim();
+  const key = env.VITE_SUPABASE_ANON_KEY?.trim();
+  const mcpDir = join(dirname(outDir), 'mcp');
+  const tgz = join(root, 'packages', 'mcp', 'dist', 'qidian-mcp.tgz');
+  rmSync(mcpDir, { recursive: true, force: true });
+  let mcp: SiteFile['mcp'] = null;
+  if (existsSync(tgz)) {
+    mkdirSync(mcpDir, { recursive: true });
+    copyFileSync(tgz, join(dirname(outDir), MCP_FILE));
+    const meta = join(root, 'packages', 'mcp', 'dist', 'pkg', 'package.json');
+    mcp = { file: MCP_FILE, version: existsSync(meta) ? String((JSON.parse(readFileSync(meta, 'utf8')) as { version?: string }).version ?? '') : '' };
+  }
+  const v = out.index.version;
+  // 远程接入点：设了 Supabase 的项目编号（发布流程里是仓库变量 SUPABASE_PROJECT_REF）才写网址；没设时接入页只显示本机版。
+  const agentUrl = agentEndpoint(process.env.SUPABASE_PROJECT_REF ?? '');
+  const site: SiteFile = { format: SITE_FORMAT, comments: url && key ? { url, key } : null, data: { commit: v.commit, date: v.date, label: v.label, hash }, mcp, agent: agentUrl ? { url: agentUrl } : null };
+  write('site.json', site);
+
   const sum = (list: typeof sizes) => list.reduce((a, b) => ({ raw: a.raw + b.raw, gz: a.gz + b.gz }), { raw: 0, gz: 0 });
   const first = sizes.filter((x) => x.name === 'index.json');
   const firstWithSearch = sizes.filter((x) => x.name === 'index.json' || x.name === 'search.json');
@@ -77,6 +103,7 @@ function main(): void {
   console.log(`  首屏加搜索用的 search.json：${kb(fs2.raw)}，gzip 后 ${kb(fs2.gz)}`);
   console.log(`  详情 ${detail.length} 片：共 ${kb(d.raw)}，gzip 后 ${kb(d.gz)}（单片 gzip 最大 ${kb(maxShard)}）`);
   console.log(`  评论用的指纹和墓碑 history.json：${kb(hist.raw)}，gzip 后 ${kb(hist.gz)}（墓碑 ${out.history.tombstones.length} 条）`);
+  console.log(`  公开配置 site.json：评论服务${site.comments ? '已配置' : '没配置'}；MCP 接入工具${mcp ? ` ${mcp.version}，放在 ${MCP_FILE}` : '没打包（要放进网站先运行 pnpm mcp:build）'}；远程接入点${site.agent ? ` ${site.agent.url}` : '没配置（没设 SUPABASE_PROJECT_REF）'}`);
   console.log(`  全部数据：${kb(all.raw)}，gzip 后 ${kb(all.gz)}`);
   if (out.warnings.length) {
     console.log(`  提示 ${out.warnings.length} 条：`);

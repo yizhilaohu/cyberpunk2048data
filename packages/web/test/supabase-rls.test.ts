@@ -64,6 +64,14 @@ const SEG_A = '66666666-6666-4666-8666-666666666666';
 const SEG_B = '77777777-7777-4777-8777-777777777777';
 /** 第二份迁移之前就在线上写过评论和表态的游客。 */
 const LEGACY = '88888888-8888-4888-8888-888888888888';
+/** 第三份迁移：经 MCP 接入工具写的游客（来源、文献建议各用各的，免得共用限频）。 */
+const AGENT_A = '99999999-9999-4999-8999-999999999999';
+const AGENT_B = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const REF_A = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const REF_B = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+/** 第四份迁移：经远程接入点（专属网址）拿到身份的游客。 */
+const REMOTE_A = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const REMOTE_B = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 
 let dir = '';
 let port = 0;
@@ -83,6 +91,11 @@ function psql(sql: string, db = 'postgres'): Result {
 function as(uid: string | null, sql: string): Result {
   const role = uid ? 'authenticated' : 'anon';
   return psql(`begin;\nset local role ${role};\nselect set_config('request.jwt.claim.sub', '${uid ?? ''}', true) \\g /dev/null\n${sql}\ncommit;`);
+}
+
+/** 以服务端密钥的身份执行（远程接入点管「钥匙 ↔ 身份」这本账时用的就是它）。 */
+function asService(sql: string): Result {
+  return psql(`begin;\nset local role service_role;\n${sql}\ncommit;`);
 }
 
 /** 以邮箱注册用户的身份执行：照 Supabase 密码登录后的令牌内容设 request.jwt.claims（不是匿名、有邮箱）。 */
@@ -115,7 +128,7 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     execFileSync(join(BIN!, 'pg_ctl'), ['-D', join(dir, 'data'), '-o', `-k ${dir} -p ${port} -c listen_addresses=''`, '-l', join(dir, 'log'), '-w', 'start'], { stdio: 'ignore' });
     const stub = psql(STUB_ROLES + STUB);
     if (!stub.ok) throw new Error(stub.err);
-    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
+    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true), ('${AGENT_A}', true), ('${AGENT_B}', true), ('${REF_A}', true), ('${REF_B}', true), ('${REMOTE_A}', true), ('${REMOTE_B}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
   });
 
   afterAll(() => {
@@ -127,8 +140,8 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
   });
 
-  it('有两份迁移：第一份是线上已经执行过的，第二份是追加的', () => {
-    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql']);
+  it('有四份迁移：前两份是线上已经执行过的，第三、第四份是追加的', () => {
+    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql']);
   });
 
   it('线上的情况：只跑过第一份、库里已经有评论和表态时，再跑第二份能跑通，老数据一点不变；第二份重复执行也不报错', () => {
@@ -165,15 +178,66 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     expect(psql(`select string_agg(by_admin::text, ',' order by created_at) from public.comments where target_key = 'node:N900';`).out).toBe('false,true');
   });
 
-  it('空库：先跑第一份、再跑第二份能跑通，两份整套再跑一遍也不报错', () => {
+  it('线上的情况：跑过前两份、库里已经有评论和表态时，再跑第三份能跑通，老数据一点不变；第三份重复执行也不报错；老的三参数、六参数表态照样能用', () => {
+    // 第二份上线以后写进来的数据：带指纹的评论、带数据版本的票。
+    expect(as(LEGACY, `insert into public.comments (target_kind, target_ids, type, body, nickname, target_fp) values ('node', '{N901}', '质疑', '第二份之后的评论', '老游客', 'abc123');`).err).toBe('');
+    expect(as(LEGACY, `select public.react('node', '{N901}', '合理', '{}', 'v1', 'abc123');`).err).toBe('');
+    const snap = () =>
+      psql(`select id, author_id, target_key, body, nickname, status, hidden, deleted, by_admin, target_fp, created_at, updated_at from public.comments where target_key in ('node:N900', 'node:N901') order by created_at;
+            select user_id, target_key, value, data_version, target_fp, created_at, updated_at from public.reactions where target_key in ('node:N900', 'node:N901') order by target_key;`).out;
+    const before = snap();
+    const third = runFile(FILES[2]!);
+    expect(third.err).toBe('');
+    expect(third.ok).toBe(true);
+    expect(runFile(FILES[2]!).err).toBe(''); // 重复执行
+    expect(snap()).toBe(before); // 老数据一点不变
+    // 新栏给老数据填了默认值：来源是空串，没有文献建议
+    expect(psql(`select coalesce(string_agg(distinct source, ','), '?') || '|' || count(reference) from public.comments;`).out).toBe('|0');
+    expect(psql(`select coalesce(string_agg(distinct source, ','), '?') from public.reactions;`).out).toBe('');
+    // 只留一个 react；老的三参数、六参数（按位置、按参数名）调用照样能用，来源记成空串
+    expect(psql(`select count(*) from pg_proc where proname = 'react';`).out).toBe('1');
+    expect(as(LEGACY, `select public.react('node', '{N901}', '存疑');`).err).toBe('');
+    expect(as(LEGACY, `select public.react('node', '{N901}', '合理', '{}', 'v2', 'abc123');`).err).toBe('');
+    expect(psql(`select value || '|' || data_version || '|' || source from public.reactions where target_key = 'node:N901';`).out).toBe('合理|v2|');
+    expect(as(LEGACY, `select public.react(p_kind => 'node', p_ids => '{N901}', p_value => '合理', p_version => 'v3');`).err).toBe('');
+    // 表态明细多一栏来源
+    expect(as(ADMIN, `select data_version || '|' || source from public.reaction_details() where target_key = 'node:N901';`).out).toBe('v3|');
+  });
+
+  it('跑过前三份、库里已经有评论和表态时，再跑第四份能跑通，老数据一点不变；第四份重复执行也不报错，盐和已有的身份都不变', () => {
+    const snap = () =>
+      psql(`select id, author_id, target_key, body, nickname, status, hidden, deleted, by_admin, source, target_fp, created_at, updated_at from public.comments order by created_at, id;
+            select user_id, target_key, value, data_version, source, created_at, updated_at from public.reactions order by target_key, user_id;
+            select count(*) from pg_proc where proname in ('react', 'reaction_details', 'comment_stats', 'segment_reasons');`).out;
+    const before = snap();
+    const fourth = runFile(FILES[3]!);
+    expect(fourth.err).toBe('');
+    expect(fourth.ok).toBe(true);
+    const salt = psql(`select ip_salt from app_private.agent_config;`).out;
+    expect(salt).toMatch(/^[0-9a-f]{64}$/);
+    expect(asService(`select created from public.agent_identity_put('${'a'.repeat(64)}', '${REMOTE_B}', 'box-1');`).out).toBe('t');
+    expect(runFile(FILES[3]!).err).toBe(''); // 重复执行
+    expect(snap()).toBe(before); // 老数据一点不变
+    expect(psql(`select ip_salt from app_private.agent_config;`).out).toBe(salt);
+    expect(psql(`select per_ip_hour || '|' || per_ip_day || '|' || global_day || '|' || keep from app_private.agent_config;`).out).toBe('5|20|300|2 days');
+    expect(psql(`select user_id || '|' || session_box from app_private.agent_identities;`).out).toBe(`${REMOTE_B}|box-1`);
+    psql(`delete from app_private.agent_identities;`);
+  });
+
+  it('空库：一、二、三、四依次跑能跑通，第三、第四份再跑一遍也不报错', () => {
     expect(psql(`create database fresh;`).err).toBe('');
     expect(psql(STUB, 'fresh').err).toBe('');
     const once = runMigrations('fresh');
     expect(once.err).toBe('');
-    const twice = runMigrations('fresh');
-    expect(twice.err).toBe('');
-    const cols = psql(`select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'comments' and column_name in ('by_admin', 'flagged_ids', 'members', 'tags', 'target_fp');`, 'fresh');
-    expect(cols.out).toBe('by_admin,flagged_ids,members,tags,target_fp');
+    // 跑过第三份以后不能再跑前两份（文件开头写明了）：第二份里的表态明细函数是旧的返回栏，会被数据库拒绝。只重复第三份。
+    const again = runFile(FILES[2]!, 'fresh');
+    expect(again.err).toBe('');
+    expect(runFile(FILES[3]!, 'fresh').err).toBe('');
+    expect(psql(`select count(*) from pg_tables where schemaname = 'app_private' and tablename in ('agent_config', 'agent_identities', 'agent_signups');`, 'fresh').out).toBe('3');
+    expect(psql(`select count(*) from pg_proc where proname in ('agent_identity_get', 'agent_identity_put', 'agent_signup_claim', 'agent_stats');`, 'fresh').out).toBe('4');
+    const cols = psql(`select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'comments' and column_name in ('by_admin', 'flagged_ids', 'members', 'tags', 'target_fp', 'source', 'reference');`, 'fresh');
+    expect(cols.out).toBe('by_admin,flagged_ids,members,reference,source,tags,target_fp');
+    expect(psql(`select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'reactions' and column_name = 'source';`, 'fresh').out).toBe('1');
     expect(psql(`select count(*) from pg_proc where proname in ('react', 'segment_reasons', 'reaction_details', 'comment_stats');`, 'fresh').out).toBe('4');
   });
 
@@ -543,5 +607,206 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
     // 辅助函数在私有模式里：限频函数不能被没登录的人调用。
     expect(as(null, `select app_private.check_rate('comment');`).ok).toBe(false);
+  });
+  // ---------------------------------------------------------------- 第三份迁移：来源、文献建议
+
+  it('评论的来源：写的时候可以带 agent 或 web，不带就是空串，别的值被拒；回复也能带；写进去以后作者、管理员、数据库的主人都改不了', () => {
+    const a = as(AGENT_A, `insert into public.comments (target_kind, target_ids, type, body, nickname, source) values ('node', '{N010}', '质疑', '经由 AI 助手写的', '', 'agent') returning id;`);
+    expect(a.err).toBe('');
+    const id = a.out.split('\n')[0]!;
+    expect(psql(`select source from public.comments where id = '${id}';`).out).toBe('agent');
+    expect(as(AGENT_A, `insert into public.comments (target_kind, target_ids, type, body, nickname, source) values ('node', '{N010}', '质疑', '网页写的', '', 'web');`).err).toBe('');
+    expect(as(AGENT_A, `insert into public.comments (target_kind, target_ids, type, body, nickname, source) values ('node', '{N010}', '质疑', '乱写的来源', '', 'robot');`).err).toMatch(/comments_source/);
+    const plain = as(AGENT_A, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N010}', '质疑', '老网页写的', '') returning source;`);
+    expect(plain.err).toBe('');
+    expect(plain.out.split('\n')[0]).toBe('');
+    const reply = as(AGENT_A, `insert into public.comments (parent_id, body, nickname, source) values ('${id}', '补一句', '', 'agent') returning source;`);
+    expect(reply.out.split('\n')[0]).toBe('agent');
+    // 改不了：网页上没有改这一栏的权限，数据库的主人改也被触发器拦下
+    expect(as(AGENT_A, `update public.comments set source = 'web' where id = '${id}';`).err).toMatch(/permission denied/);
+    expect(as(ADMIN, `update public.comments set source = 'web' where id = '${id}';`).err).toMatch(/permission denied/);
+    expect(psql(`update public.comments set source = 'web' where id = '${id}';`).err).toContain('不能改');
+    // 改正文、管理员改状态，来源都不变
+    expect(as(AGENT_A, `update public.comments set body = '改过的' where id = '${id}' returning source;`).out.split('\n')[0]).toBe('agent');
+    expect(as(ADMIN, `update public.comments set status = '已解决' where id = '${id}' returning source;`).out.split('\n')[0]).toBe('agent');
+  });
+
+  it('表态的来源：p_source 写进表态，改投时跟着最后一次；不认识的来源被拒；对一段表态也能带；表态明细给管理员看来源', () => {
+    expect(as(AGENT_B, `select public.react(p_kind => 'node', p_ids => '{N011}', p_value => '存疑', p_version => 'v1', p_source => 'agent');`).err).toBe('');
+    const mine = () => psql(`select value || '|' || source from public.reactions where target_key = 'node:N011' and user_id = '${AGENT_B}';`).out;
+    expect(mine()).toBe('存疑|agent');
+    expect(as(ADMIN, `select value || '|' || source from public.reaction_details() where target_key = 'node:N011';`).out).toBe('存疑|agent');
+    expect(as(AGENT_B, `select public.react('node', '{N011}', '合理');`).err).toBe(''); // 从网页改投
+    expect(mine()).toBe('合理|');
+    expect(as(AGENT_B, `select public.react(p_kind => 'node', p_ids => '{N011}', p_value => '合理', p_source => 'bot');`).err).toContain('来源只能是');
+    expect(mine()).toBe('合理|');
+    expect(as(AGENT_B, `select public.react('segment', '{T:N013}', '存疑', '{N001,N002}', 'v1', '', 'agent');`).err).toBe('');
+    expect(psql(`select source || '|' || members::text from public.reactions where target_key = 'segment:T:N013' and user_id = '${AGENT_B}';`).out).toBe('agent|{N001,N002}');
+    // 直接写表态表照旧被拒，改来源也一样
+    expect(as(AGENT_B, `update public.reactions set source = 'web' where user_id = '${AGENT_B}';`).ok).toBe(false);
+  });
+
+  const REF = { kind: '证据', title: 'Scaling Laws for Neural Language Models', authors: 'Kaplan 等', year: 2020, venue: 'arXiv', url: 'https://arxiv.org/abs/2001.08361', claim: '算力和数据增长带来能力的平稳提升', note: '' };
+  const refSql = (o: unknown) => `'${JSON.stringify(o).replace(/'/g, "''")}'::jsonb`;
+  const insertRef = (uid: string, r: unknown, type = '补充文献') =>
+    as(uid, `insert into public.comments (target_kind, target_ids, type, body, nickname, source, reference) values ('node', '{N012}', '${type}', '【文献建议·待核实】', '', 'agent', ${refSql(r)}) returning id;`);
+  let refComment = '';
+
+  it('文献建议：只有「补充文献」的顶层评论能带，写得进、谁都读得到；回复带不了（数据库清掉）；不带文献建议的「补充文献」照常', () => {
+    const ok = insertRef(REF_A, REF);
+    expect(ok.err).toBe('');
+    refComment = ok.out.split('\n')[0]!;
+    expect(as(null, `select reference ->> 'title' from public.comments where id = '${refComment}';`).out).toBe(REF.title);
+    expect(insertRef(REF_A, REF, '质疑').err).toMatch(/comments_reference/);
+    const reply = as(REF_A, `insert into public.comments (parent_id, body, nickname, reference) values ('${refComment}', '谢谢', '', ${refSql(REF)}) returning (reference is null)::text;`);
+    expect(reply.err).toBe('');
+    expect(reply.out.split('\n')[0]).toBe('true');
+    expect(as(REF_A, `insert into public.comments (target_kind, target_ids, type, body, nickname) values ('node', '{N012}', '补充文献', '手写的文献', '');`).err).toBe('');
+  });
+
+  it('文献建议的约束：缺标题或说法、种类不对、网址出处 DOI 一样都没有、网址不是 http(s)、年份不对、DOI 不像、多出来的键、空值、太长、不是对象，都被拒绝', () => {
+    const bad: unknown[] = [
+      { ...REF, title: '' },
+      { ...REF, title: '   ' },
+      { ...REF, title: undefined },
+      { ...REF, claim: undefined },
+      { ...REF, kind: '其他' },
+      { ...REF, kind: undefined },
+      { ...REF, url: undefined, venue: undefined },
+      { ...REF, url: '', venue: ' ' },
+      { ...REF, url: 'javascript:alert(1)' },
+      { ...REF, url: 'ftp://example.org/x' },
+      { ...REF, url: 'https://exa mple.org' },
+      { ...REF, year: 1200 },
+      { ...REF, year: 2030.5 },
+      { ...REF, year: '2020' },
+      { ...REF, doi: 'not-a-doi' },
+      { ...REF, extra: 'x' },
+      { ...REF, authors: null },
+      { ...REF, authors: ['A', 'B'] },
+      { ...REF, title: 'x'.repeat(301) },
+      { ...REF, claim: 'x'.repeat(301) },
+      { ...REF, authors: 'x'.repeat(201) },
+      { ...REF, venue: 'x'.repeat(201) },
+      { ...REF, note: 'x'.repeat(301) },
+      { ...REF, doi: `10.1000/${'x'.repeat(100)}` },
+      { ...REF, url: `https://example.org/${'x'.repeat(500)}` },
+      ['不是', '对象'],
+    ];
+    for (const r of bad) expect(insertRef(REF_B, r).ok, JSON.stringify(r).slice(0, 90)).toBe(false);
+    // 各栏刚好到上限的写得进
+    expect(insertRef(REF_B, { kind: '证据', title: 't'.repeat(300), claim: 'c'.repeat(300), authors: 'a'.repeat(200), venue: 'v'.repeat(200), year: 2100, url: `https://e.org/${'u'.repeat(486)}`, doi: `10.1000/${'d'.repeat(92)}`, note: 'n'.repeat(300) }).err).toBe('');
+    // 只有 DOI、只有出处也行
+    expect(insertRef(REF_B, { kind: '设想出处', title: 'Deep learning', claim: '深度学习的综述', doi: '10.1038/nature14539' }).err).toBe('');
+    expect(insertRef(REF_B, { kind: '设想出处', title: '神经漫游者', claim: '赛博空间的设想', venue: 'Ace Books', year: 1984 }).err).toBe('');
+    expect(insertRef(REF_B, { kind: '证据', title: 'HTTP 大写也行', claim: '网址前缀不分大小写', url: 'HTTPS://example.org/a' }).err).toBe('');
+  });
+
+  it('文献建议写进去以后改不了：作者、管理员、数据库的主人都改不了；改正文、改状态不动它；删评论时和正文一起清空', () => {
+    expect(as(REF_A, `update public.comments set reference = null where id = '${refComment}';`).err).toMatch(/permission denied/);
+    expect(as(ADMIN, `update public.comments set reference = null where id = '${refComment}';`).err).toMatch(/permission denied/);
+    expect(psql(`update public.comments set reference = '{}'::jsonb where id = '${refComment}';`).err).toContain('不能改');
+    expect(as(REF_A, `update public.comments set body = '改了说明' where id = '${refComment}' returning reference ->> 'title';`).out.split('\n')[0]).toBe(REF.title);
+    expect(as(ADMIN, `update public.comments set status = '已采纳' where id = '${refComment}' returning reference ->> 'kind';`).out.split('\n')[0]).toBe('证据');
+    expect(as(REF_A, `update public.comments set deleted = true where id = '${refComment}' returning (reference is null)::text || '|' || body;`).out.split('\n')[0]).toBe('true|');
+  });
+  // ---------------------------------------------------------------- 第四份迁移：远程接入点的「钥匙 ↔ 身份」和新建身份的限频
+
+  const KEY_A = '1'.repeat(64);
+  const KEY_B = '2'.repeat(64);
+
+  it('接入点的三张表和四个函数：没登录的、登录的都读不到、写不了、调不了；服务端密钥只能经函数用，直接碰表也不行', () => {
+    for (const who of [null, GUEST, ADMIN]) {
+      for (const t of ['agent_config', 'agent_identities', 'agent_signups']) {
+        expect(as(who, `select count(*) from app_private.${t};`).err, `${who} 读 ${t}`).toMatch(/permission denied/);
+      }
+      expect(as(who, `insert into app_private.agent_identities (key_hash, user_id, session_box) values ('${KEY_A}', '${GUEST}', 'x');`).err).toMatch(/permission denied/);
+      expect(as(who, `update app_private.agent_config set global_day = 100000;`).err).toMatch(/permission denied/);
+      expect(as(who, `delete from app_private.agent_signups;`).err).toMatch(/permission denied/);
+      expect(as(who, `select * from public.agent_identity_get('${KEY_A}');`).err).toMatch(/permission denied/);
+      expect(as(who, `select public.agent_signup_claim('203.0.113.9');`).err).toMatch(/permission denied/);
+      expect(as(who, `select * from public.agent_identity_put('${KEY_A}', '${GUEST}', 'x');`).err).toMatch(/permission denied/);
+      expect(as(who, `select * from public.agent_stats();`).err).toMatch(/permission denied/);
+    }
+    expect(asService(`select count(*) from app_private.agent_identities;`).err).toMatch(/permission denied/);
+    expect(asService(`select identities from public.agent_stats();`).out).toBe('0');
+  });
+
+  it('钥匙 ↔ 身份：没记过的查不到；记下以后查得到；同一个身份能换会话缓存；同一把钥匙来了另一个身份不覆盖，回已有的；钥匙散列格式不对被拒', () => {
+    expect(asService(`select count(*) from public.agent_identity_get('${KEY_A}');`).out).toBe('0');
+    expect(asService(`select user_id || '|' || session_box || '|' || created from public.agent_identity_put('${KEY_A}', '${REMOTE_A}', 'box-1');`).out).toBe(`${REMOTE_A}|box-1|true`);
+    expect(asService(`select user_id || '|' || session_box from public.agent_identity_get('${KEY_A}');`).out).toBe(`${REMOTE_A}|box-1`);
+    // 续期以后存回来
+    expect(asService(`select session_box || '|' || created from public.agent_identity_put('${KEY_A}', '${REMOTE_A}', 'box-2');`).out).toBe('box-2|false');
+    // 两个请求同时第一次写：后到的那个身份不覆盖先到的
+    expect(asService(`select user_id || '|' || session_box || '|' || created from public.agent_identity_put('${KEY_A}', '${REMOTE_B}', 'box-other');`).out).toBe(`${REMOTE_A}|box-2|false`);
+    expect(asService(`select * from public.agent_identity_put('不是散列', '${REMOTE_B}', 'x');`).ok).toBe(false);
+    expect(asService(`select * from public.agent_identity_put('${KEY_B}', '${REMOTE_B}', '');`).ok).toBe(false);
+    // 最后使用时间：一小时内不重复写，过了一小时再用会记
+    psql(`update app_private.agent_identities set last_used_at = now() - interval '3 hours' where key_hash = '${KEY_A}';`);
+    asService(`select count(*) from public.agent_identity_get('${KEY_A}');`);
+    expect(psql(`select (last_used_at > now() - interval '1 minute')::text from app_private.agent_identities where key_hash = '${KEY_A}';`).out).toBe('true');
+    expect(asService(`select identities || '|' || used_last_day from public.agent_stats();`).out).toBe('1|1');
+  });
+
+  it('新建身份的限频：每个 IP 每小时 5 个、每天 20 个，全站每天 300 个（数值在配置那一行里，能改）；来访 IP 只存加盐的散列；超过 2 天的记录清掉', () => {
+    const claim = (ip: string) => asService(`select public.agent_signup_claim('${ip}');`).out;
+    const IP = '203.0.113.7';
+    for (let i = 0; i < 5; i++) expect(claim(IP)).toBe('ok');
+    expect(claim(IP)).toBe('ip_hour');
+    expect(claim('203.0.113.8')).toBe('ok'); // 别的 IP 不受影响
+    // 存下来的只有散列：和盐、IP 都对得上，但找不到 IP 原文
+    expect(psql(`select count(*) from app_private.agent_signups where ip_hash ~ '^[0-9a-f]{64}$' and ip_hash not like '%203%113%';`).out).toBe('6');
+    expect(psql(`select count(distinct ip_hash) from app_private.agent_signups;`).out).toBe('2');
+    expect(psql(`select count(*) from app_private.agent_signups s, app_private.agent_config c where s.ip_hash = encode(sha256(convert_to(c.ip_salt || '|${IP}', 'UTF8')), 'hex');`).out).toBe('5');
+    // 每天 20 个：把刚才的挪到两小时前，再建到 20 个
+    psql(`update app_private.agent_signups set created_at = now() - interval '2 hours';`);
+    for (let batch = 0; batch < 3; batch++) {
+      for (let i = 0; i < 5; i++) expect(claim(IP)).toBe('ok');
+      psql(`update app_private.agent_signups set created_at = now() - interval '2 hours' where created_at > now() - interval '1 hour';`);
+    }
+    expect(claim(IP)).toBe('ip_day');
+    // 拿不到 IP 的算同一个来源
+    for (let i = 0; i < 5; i++) expect(claim('')).toBe('ok');
+    expect(claim(' ')).toBe('ip_hour');
+    // 全站每天的总上限：调小了试（数值放在配置那一行）
+    expect(psql(`update app_private.agent_config set global_day = 26 returning global_day;`).out.split('\n')[0]).toBe('26');
+    expect(claim('198.51.100.1')).toBe('global_day');
+    psql(`update app_private.agent_config set global_day = 300;`);
+    expect(claim('198.51.100.1')).toBe('ok');
+    expect(asService(`select signups_last_day from public.agent_stats();`).out).toBe('27');
+    // 超过 2 天的记录，下一次新建时清掉
+    psql(`update app_private.agent_signups set created_at = now() - interval '49 hours';`);
+    expect(claim(IP)).toBe('ok');
+    expect(psql(`select count(*) from app_private.agent_signups;`).out).toBe('1');
+    // 保留期不许设得超过 2 天
+    expect(psql(`update app_private.agent_config set keep = interval '3 days';`).ok).toBe(false);
+  });
+
+  it('经接入点拿到身份的游客写评论、表态：还是游客自己的令牌，行级权限、限频、暂停开关照样管着；服务端的函数碰不到评论', () => {
+    // 接入点做的事：给钥匙记一个普通游客身份（REMOTE_A），然后拿这个游客自己的令牌去写。
+    const mine = as(REMOTE_A, insertComment('经专属网址写的评论', `source='agent'`));
+    expect(mine.err).toBe('');
+    const id = mine.out.split('\n')[0]!;
+    expect(psql(`select author_id || '|' || source || '|' || by_admin from public.comments where id = '${id}';`).out).toBe(`${REMOTE_A}|agent|false`);
+    expect(as(REMOTE_A, `select public.react('node', '{N001}', '合理', '{}', 'abc1234', '', 'agent');`).err).toBe('');
+    // 行级权限：改不了别人的评论，冒不了别人的身份，改不了状态
+    expect(as(REMOTE_A, `update public.comments set body = '改别人的' where id = '${guestComment}' returning id;`).out).toBe('');
+    expect(as(REMOTE_A, `insert into public.comments (author_id, target_kind, target_ids, type, body, nickname) values ('${GUEST}', 'node', '{N001}', '其他', '冒名', '小王');`).ok).toBe(false);
+    expect(as(REMOTE_A, `update public.comments set status = '已采纳' where id = '${id}';`).ok).toBe(false);
+    // 暂停开关
+    as(ADMIN, `update public.site_settings set comments_paused = true;`);
+    const paused = as(REMOTE_A, insertComment('暂停时经专属网址写', `source='agent'`));
+    expect(paused.ok).toBe(false);
+    expect(paused.err).toContain('暂停');
+    expect(as(REMOTE_A, `select public.react('node', '{N002}', '合理', '{}', 'abc1234', '', 'agent');`).err).toContain('暂停');
+    as(ADMIN, `update public.site_settings set comments_paused = false;`);
+    // 限频：评论每 10 分钟 10 条（前面已经写了 1 条）
+    for (let i = 0; i < 9; i++) expect(as(REMOTE_A, insertComment(`第 ${i + 2} 条`, `source='agent'`)).ok).toBe(true);
+    const over = as(REMOTE_A, insertComment('第 11 条', `source='agent'`));
+    expect(over.ok).toBe(false);
+    expect(over.err).toContain('每 10 分钟最多 10 次');
+    // 服务端密钥能调的那四个函数里没有写评论、表态的路
+    expect(psql(`select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'agent\\_%' and (p.prosrc ~* 'comments|reactions|write_log');`).out).toBe('0');
   });
 });

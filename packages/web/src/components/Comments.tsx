@@ -8,8 +8,9 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { applyPatch, rowMatches, useComments } from '../comments/CommentsContext.tsx';
 import { localTime } from '../comments/export.ts';
+import { referenceBody, referenceState, type Reference } from '../comments/reference.ts';
 import { KIND_LABEL, targetDirections } from '../comments/target.ts';
-import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, displayName, LIMITS, MSG, nicknameReserved, REACTIONS, targetKey, type CommentRow, type CommentStatus, type CommentType, type ListQuery, type ReactionValue, type SegmentSnapshot, type Target } from '../comments/types.ts';
+import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, displayName, isAgentSource, LIMITS, MSG, nicknameReserved, REACTIONS, targetKey, type CommentRow, type CommentStatus, type CommentType, type ListQuery, type ReactionValue, type SegmentSnapshot, type Target } from '../comments/types.ts';
 import { segmentById } from '../lib/segments.ts';
 import { useData, useHistory } from '../data/DataContext.tsx';
 import { useSelection } from '../data/SelectionContext.tsx';
@@ -18,6 +19,10 @@ import { href, nodeHref, useRoute } from '../router.ts';
 import { Icon } from './Icon.tsx';
 import { useToast } from './Toast.tsx';
 import { Collapse } from './ui.tsx';
+// 评论排成串（顶层加回复）的算法在 comments/threads.ts（不依赖 React，MCP 服务也用），这里原样转出。
+import { threads } from '../comments/threads.ts';
+
+export { threads };
 
 /** 前端的防机器人设置（测试里可以把最短填写时间调成 0）。 */
 export const commentGuards = { minFillMs: 2500 };
@@ -484,6 +489,11 @@ export function CommentItem({ row, replies = [], showTarget, origin }: { row: Co
             管理员
           </span>
         ) : null}
+        {isAgentSource(row.source) ? (
+          <span className="cm-agent-badge" title="这条是访客经自己的 AI 助手写的（由接入工具自己声明，方便筛选，不是防伪）">
+            经由 AI 助手
+          </span>
+        ) : null}
         {mineRow ? <span className="cm-you">（我）</span> : null}
         <AuthorDirs ids={row.authorDirections} />
         {row.local?.state === 'sending' ? (
@@ -536,6 +546,12 @@ export function CommentItem({ row, replies = [], showTarget, origin }: { row: Co
         </form>
       ) : row.deleted ? (
         <p className="cm-body is-deleted">（已删除）</p>
+      ) : row.reference ? (
+        <>
+          <ReferenceCard reference={row.reference} status={row.status} />
+          {/* 正文是按固定格式生成的，和上面的内容一样；作者改过正文时才另外显示 */}
+          {row.body.trim() !== referenceBody(row.reference) ? <p className="cm-body">{row.body}</p> : null}
+        </>
       ) : (
         <p className="cm-body">{row.body}</p>
       )}
@@ -656,21 +672,54 @@ function SegmentDetailLine({ row, members = false }: { row: CommentRow; members?
   );
 }
 
-/** 把一串评论整理成「顶层评论 + 它的回复」。删掉的顶层评论没有回复时不显示。 */
-export function threads(rows: readonly CommentRow[]): { top: CommentRow; replies: CommentRow[] }[] {
-  const byParent = new Map<string, CommentRow[]>();
-  for (const r of rows) {
-    if (!r.parentId) continue;
-    let list = byParent.get(r.parentId);
-    if (!list) byParent.set(r.parentId, (list = []));
-    list.push(r);
-  }
-  const asc = (a: CommentRow, b: CommentRow) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0);
-  return rows
-    .filter((r) => !r.parentId)
-    .map((top) => ({ top, replies: (byParent.get(top.id) ?? []).filter((r) => !r.deleted).sort(asc) }))
-    .filter((t) => !t.top.deleted || t.replies.length > 0)
-    .sort((a, b) => -asc(a.top, b.top));
+/**
+ * 文献建议排成一小块：种类、标题、作者、年份、出处、网址、DOI、它支持的说法。
+ * 一律标「待核实」，管理员把状态改成「已采纳」后才是「已核实采纳」。网址只当文字显示，不做成链接
+ * （游客和 AI 助手都能写，做成链接就是给垃圾链接开门），可以选中复制。
+ */
+export function ReferenceCard({ reference: r, status }: { reference: Reference; status: string }) {
+  const state = referenceState(status);
+  const rows: [string, string][] = [];
+  if (r.authors) rows.push(['作者', r.authors]);
+  if (r.year !== undefined) rows.push(['年份', String(r.year)]);
+  if (r.venue) rows.push(['出处', r.venue]);
+  return (
+    <div className="cm-ref">
+      <div className="cm-ref-head">
+        <Icon name="book" size={13} />
+        <span className="cm-ref-kind">文献建议 · {r.kind}</span>
+        <span className={`cm-ref-state${state === '已核实采纳' ? ' is-ok' : ''}`}>{state}</span>
+      </div>
+      <p className="cm-ref-title">{r.title}</p>
+      {rows.length || r.url || r.doi ? (
+        <dl className="cm-ref-meta">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+          {r.url ? (
+            <div>
+              <dt>网址</dt>
+              <dd className="cm-ref-url mono">{r.url}</dd>
+            </div>
+          ) : null}
+          {r.doi ? (
+            <div>
+              <dt>DOI</dt>
+              <dd className="mono">{r.doi}</dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+      <p className="cm-ref-claim">
+        <span className="muted">支持的说法：</span>
+        {r.claim}
+      </p>
+      {r.note ? <p className="cm-ref-note">{r.note}</p> : null}
+    </div>
+  );
 }
 
 /**

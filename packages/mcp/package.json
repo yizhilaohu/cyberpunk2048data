@@ -1,0 +1,25 @@
+{
+  "name": "@cyberpunk2048data/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP 接入：在访客自己电脑上运行的 MCP 服务（stdio），让访客自己的 AI 助手检索图谱、写评论和表态、选节点集、建议文献。只提议，不改图。",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "vite build && tsx scripts/pack.ts",
+    "build:agent": "vite build -c vite.agent.config.ts && tsx scripts/check-agent.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "@supabase/supabase-js": "2.120.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cyberpunk2048data/web": "workspace:*",
+    "@modelcontextprotocol/client": "2.5.0",
+    "tsx": "4.23.15",
+    "vite": "8.4.2"
+  }
+}

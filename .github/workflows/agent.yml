@@ -1,0 +1,79 @@
+name: 部署远程接入点
+
+# 远程接入点是 Supabase 的一个 Edge Function（函数名 agent），代码在 packages/mcp/src/remote/。
+# main 上和它有关的文件改了、或者手动触发时：打包，再用 Supabase 官方命令行部署。
+# 要两样设置：仓库 Secret SUPABASE_ACCESS_TOKEN（项目负责人自己填）、仓库变量 SUPABASE_PROJECT_REF（项目编号）。
+# 哪一样没设，这一步就跳过并写一句说明，整个流程不算失败。数据库的迁移不在这里跑（由项目负责人在 SQL 编辑器里执行）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/mcp/**
+      - packages/web/src/lib/**
+      - packages/web/src/comments/**
+      - supabase/functions/**
+      - supabase/config.toml
+      - pnpm-lock.yaml
+      - .github/workflows/agent.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: 没设访问令牌或项目编号就跳过
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "没设访问令牌，跳过部署接入点。"; fi
+          if [ -z "$SUPABASE_PROJECT_REF" ]; then echo "没设项目编号（仓库变量 SUPABASE_PROJECT_REF），跳过部署接入点。"; fi
+          echo "### 没部署接入点：没设访问令牌或项目编号" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+
+      - uses: pnpm/action-setup@v4
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+
+      - uses: actions/setup-node@v4
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 安装依赖
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: pnpm install --frozen-lockfile
+
+      - name: 打包接入点（supabase/functions/agent/dist/agent.mjs）
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: pnpm agent:build
+
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        with:
+          # 钉死版本；升级时先在这里改，再手动触发一次看部署日志。
+          version: 2.122.1
+
+      # --use-api：在 Supabase 那边打包，不用 Docker；--no-verify-jwt 和 config.toml 里的设置一致（不带我们密钥的客户端也要能连）。
+      # 访问令牌由命令行从环境变量 SUPABASE_ACCESS_TOKEN 读，不写进命令、不打印。
+      - name: 部署
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: supabase functions deploy agent --project-ref "$SUPABASE_PROJECT_REF" --use-api --no-verify-jwt
+
+      - name: 部署后自查：不带钥匙读一次
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+        run: |
+          url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/agent"
+          curl -fsS --max-time 60 "$url/tools" | head -c 300; echo
+          curl -fsS --max-time 60 "$url/call/get_node?id=N001" | head -c 300; echo

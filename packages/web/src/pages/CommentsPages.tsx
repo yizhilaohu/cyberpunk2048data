@@ -16,7 +16,7 @@ import { useComments } from '../comments/CommentsContext.tsx';
 import { DEMO_ADMIN } from '../comments/config.ts';
 import { downloadXlsx } from '../comments/export.ts';
 import { goneText, KIND_LABEL, rowTarget, rowTouchesEnding, rowTouchesGroup, targetHref, targetLabel } from '../comments/target.ts';
-import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, type CommentRow, type Target } from '../comments/types.ts';
+import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, isAgentSource, type CommentRow, type Target } from '../comments/types.ts';
 import { useData, useHistory } from '../data/DataContext.tsx';
 import { directionInfo, skillTitle, type GraphModel } from '../lib/model.ts';
 import { href, replaceParams, useRoute } from '../router.ts';
@@ -297,9 +297,11 @@ export interface AdminFilter {
   to: string;
   author: string;
   hidden: 'all' | 'only' | 'none';
+  /** 来源：全部、网页（含老数据）、经由 AI 助手。 */
+  source: 'all' | 'web' | 'agent';
 }
 
-export const EMPTY_ADMIN_FILTER: AdminFilter = { dir: '', group: '', ending: '', type: '', status: '', from: '', to: '', author: '', hidden: 'all' };
+export const EMPTY_ADMIN_FILTER: AdminFilter = { dir: '', group: '', ending: '', type: '', status: '', from: '', to: '', author: '', hidden: 'all', source: 'all' };
 
 export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: AdminFilter): CommentRow[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -320,6 +322,8 @@ export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: A
     if (f.author && !r.authorDirections.includes(f.author)) return false;
     if (f.hidden === 'only' && !r.hidden) return false;
     if (f.hidden === 'none' && r.hidden) return false;
+    if (f.source === 'agent' && !isAgentSource(r.source)) return false;
+    if (f.source === 'web' && isAgentSource(r.source)) return false;
     return true;
   });
 }
@@ -419,6 +423,20 @@ function AdminConsole() {
               { value: 'all', label: '都看' },
               { value: 'only', label: '只看隐藏' },
               { value: 'none', label: '不看' },
+            ]}
+          />
+        </span>
+        <span className="cm-filter">
+          <span>来源</span>
+          <Seg
+            size="sm"
+            label="评论的来源"
+            value={f.source}
+            onChange={(v) => setF((x) => ({ ...x, source: v }))}
+            options={[
+              { value: 'all', label: '全部' },
+              { value: 'web', label: '网页' },
+              { value: 'agent', label: 'AI 助手' },
             ]}
           />
         </span>

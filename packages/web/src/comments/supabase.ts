@@ -8,11 +8,18 @@
  *
  * 第二份迁移（20261214…）还没在库里执行时，网站也能用：写评论、表态先按新的写法发，库里还没有新栏或新参数时
  * 自动退回老写法（不带指纹、快照），段的原因统计取不到就当没有。
+ * 第三份迁移（20261215…）加的来源和文献建议：网页写的不带，不受影响；经 MCP 接入工具写的要带，
+ * 库里还没有这两栏时直接报「评论服务还没升级」，不退回老写法（不然「经由 AI 助手」的标记就丢了）。
+ *
+ * 这个文件网页和 MCP 服务共用（MCP 服务在 Node 里跑，身份存在用户主目录下，由它传 storage 进来）。
  */
-import { createClient, type PostgrestError, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { createClient, type PostgrestError, type SupabaseClient, type SupabaseClientOptions, type User } from '@supabase/supabase-js';
+import { asReference } from './reference.ts';
 import {
   CommentsError,
+  type Activity,
   type CommentRow,
+  type CommentSource,
   type CommentsApi,
   type CommentStatus,
   type CommentType,
@@ -51,7 +58,11 @@ interface DbRow {
   flagged_ids?: string[] | null;
   by_admin?: boolean | null;
   target_fp?: string | null;
+  source?: string | null;
+  reference?: unknown;
 }
+
+const sourceOf = (s: string | null | undefined): CommentSource => (s === 'agent' || s === 'web' ? s : '');
 
 /** 一次取多少行（Supabase 默认的上限）。 */
 const PAGE = 1000;
@@ -138,6 +149,8 @@ function fromDb(r: DbRow): CommentRow {
     flaggedIds: r.flagged_ids ?? [],
     byAdmin: !!r.by_admin,
     targetFp: r.target_fp ?? '',
+    source: sourceOf(r.source),
+    reference: asReference(r.reference),
   };
 }
 
@@ -164,12 +177,26 @@ export function toCommentsError(e: PostgrestError | { message?: string; code?: s
   return new CommentsError('network', fallback);
 }
 
-/** 测试用：换掉网络请求和身份的存放处（网站上不传）。 */
+type RealtimeTransport = NonNullable<NonNullable<SupabaseClientOptions<'public'>['realtime']>['transport']>;
+
+/**
+ * 评论接口不用实时推送。Supabase 客户端一建就要找 WebSocket，Node 20 及以下没有自带的会直接报错；
+ * 给它这个占位：不用就不报错，真有人要开实时连接时才说清楚。
+ */
+class NoRealtime {
+  constructor() {
+    throw new Error('评论接口不用实时推送（这里没有 WebSocket）。');
+  }
+}
+
+/** 换掉网络请求和身份的存放处（测试和 MCP 服务用；网站上不传）。 */
 export interface SupabaseApiOptions {
   fetch?: typeof fetch;
   /** 一个请求最多等多久（测试里调短）。 */
   timeoutMs?: number;
   storage?: { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
+  /** 不建实时推送（没有 WebSocket 的地方用，例如 Node 20）。 */
+  noRealtime?: boolean;
 }
 
 export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseApiOptions = {}): CommentsApi {
@@ -179,6 +206,7 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
     global: { fetch: robustFetch(base, opts.timeoutMs) },
     // Supabase 自带的重试（网络失败时等 1、2、4 秒再试三次）关掉：重试由 robustFetch 管，只再试一次，免得读者干等。
     db: { retry: false },
+    ...(opts.noRealtime ? { realtime: { transport: NoRealtime as unknown as RealtimeTransport } } : {}),
   });
 
   // 是不是管理员：每个账号在这次打开网页期间只查一次。游客（匿名身份）不查——管理员都是邮箱账号。
@@ -214,6 +242,7 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
   let oldSchema = false;
   const missingColumn = (e: PostgrestError | null) => e?.code === 'PGRST204' || e?.code === '42703';
   const missingFunction = (e: PostgrestError | null) => e?.code === 'PGRST202' || e?.code === '42883';
+  const notReadyForAgent = () => new CommentsError('off', MSG.agentNotReady);
 
   /** 网络失败时再试一次（只给重复做也无妨的事用）。 */
   async function twice<T>(fn: () => Promise<T>): Promise<T> {
@@ -349,7 +378,13 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
         }
       }
       if (c.targetFp && !oldSchema) row.target_fp = c.targetFp;
+      if (c.source) row.source = c.source;
+      if (c.reference && !c.parentId) row.reference = c.reference;
       const res = await sb.from('comments').insert(row).select('*').single();
+      if (res.error && missingColumn(res.error) && ('source' in row || 'reference' in row) && /source|reference/.test(res.error.message ?? '')) {
+        console.warn('库里还没有第三份迁移的新栏（来源、文献建议）。');
+        throw notReadyForAgent();
+      }
       if (res.error && missingColumn(res.error) && 'target_fp' in row) {
         console.warn('库里还没有第二份迁移的新栏，这条评论先不带指纹。');
         oldSchema = true;
@@ -390,9 +425,14 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
       if (target.kind === 'segment') args.p_members = meta?.members ?? [];
       if (meta?.dataVersion) args.p_version = meta.dataVersion;
       if (meta?.fp) args.p_fp = meta.fp;
+      if (meta?.source) args.p_source = meta.source;
       const send = async () => {
-        const plain = oldSchema && target.kind !== 'segment';
+        const plain = oldSchema && target.kind !== 'segment' && !('p_source' in args);
         const { error, status } = await sb.rpc('react', plain ? old : args);
+        if (error && missingFunction(error) && 'p_source' in args) {
+          console.warn('库里还没有第三份迁移的表态函数（带来源）。');
+          throw notReadyForAgent();
+        }
         if (error && !plain && target.kind !== 'segment' && missingFunction(error)) {
           console.warn('库里还没有第二份迁移的表态函数，先用老的三个参数。');
           oldSchema = true;
@@ -410,11 +450,27 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
       for (let from = 0; ; from += PAGE) {
         const { data, error, status } = await sb.rpc('reaction_details').order('seq').range(from, from + PAGE - 1);
         if (error) throw toCommentsError(error, undefined, status);
-        const rows = (data ?? []) as { seq: number; target_key: string; target_kind: TargetKind; value: ReactionValue; voter: string; created_at: string; updated_at: string; data_version: string; target_fp: string; members: string[] | null }[];
+        const rows = (data ?? []) as { seq: number; target_key: string; target_kind: TargetKind; value: ReactionValue; voter: string; created_at: string; updated_at: string; data_version: string; target_fp: string; members: string[] | null; source?: string | null }[];
         for (const r of rows)
-          out.push({ seq: Number(r.seq), targetKey: r.target_key, targetKind: r.target_kind, value: r.value, voter: r.voter, createdAt: r.created_at, updatedAt: r.updated_at, dataVersion: r.data_version ?? '', targetFp: r.target_fp ?? '', members: r.members ?? [] });
+          out.push({ seq: Number(r.seq), targetKey: r.target_key, targetKind: r.target_kind, value: r.value, voter: r.voter, createdAt: r.created_at, updatedAt: r.updated_at, dataVersion: r.data_version ?? '', targetFp: r.target_fp ?? '', members: r.members ?? [], source: sourceOf(r.source) });
         if (rows.length < PAGE) return out;
       }
+    },
+    async myActivity(sinceIso): Promise<Activity> {
+      // 只数得到评论和表态本身（写入记录读不到）：自己写的评论（含回复、删掉的），和最近改过的表态。只回个数，不取内容。
+      const { data: cur } = await sb.auth.getSession();
+      const uid = cur.session?.user.id;
+      if (!uid) return { comments: 0, reactions: 0 };
+      const count = async (q: PromiseLike<{ count: number | null; error: PostgrestError | null; status?: number }>) => {
+        const { count: n, error, status } = await q;
+        if (error) throw toCommentsError(error, undefined, status);
+        return n ?? 0;
+      };
+      const [comments, reactions] = await Promise.all([
+        count(sb.from('comments').select('id', { count: 'exact', head: true }).eq('author_id', uid).gte('created_at', sinceIso)),
+        count(sb.from('reactions').select('target_key', { count: 'exact', head: true }).eq('user_id', uid).gte('updated_at', sinceIso)),
+      ]);
+      return { comments, reactions };
     },
   };
 }

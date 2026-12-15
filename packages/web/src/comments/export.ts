@@ -9,11 +9,15 @@ import type { GraphModel } from '../lib/model.ts';
 import { directionInfo, skillTitle } from '../lib/model.ts';
 import { segmentById } from '../lib/segments.ts';
 import { KIND_LABEL, parseKey, rowTarget, targetDirections, targetLabel, targetStateText } from './target.ts';
-import { displayName, type CommentRow, type ReactionDetail, type Stats, type Target } from './types.ts';
+import { referenceState } from './reference.ts';
+import { displayName, isAgentSource, type CommentRow, type ReactionDetail, type Stats, type Target } from './types.ts';
 
-export const EXPORT_HEADER = ['评论编号', '对象类型', '对象编号', '对象名称', '对象现状', '评论后对象是否改过', '对象主方向', '类型', '内容', '回复给', '称呼', '管理员写的', '评论者方向', '状态', '隐藏', '已删除', '时间', '数据版本', '段成员（当时）', '原因', '点出的节点'] as const;
+export const EXPORT_HEADER = ['评论编号', '对象类型', '对象编号', '对象名称', '对象现状', '评论后对象是否改过', '对象主方向', '类型', '内容', '回复给', '称呼', '管理员写的', '评论者方向', '状态', '隐藏', '已删除', '时间', '数据版本', '段成员（当时）', '原因', '点出的节点', '来源', '文献种类', '文献标题', '文献作者', '文献年份', '文献出处', '文献网址', '文献 DOI', '文献支持的说法', '文献补充说明', '文献状态'] as const;
 export const SUMMARY_HEADER = ['对象类型', '对象编号', '对象名称', '对象现状', '对象主方向', '合理', '存疑', '评论数'] as const;
-export const DETAIL_HEADER = ['对象类型', '对象编号', '对象名称', '对象现状', '表态', '投票人', '第一次投', '最后改', '数据版本', '投票后对象是否改过', '段成员（当时）'] as const;
+export const DETAIL_HEADER = ['对象类型', '对象编号', '对象名称', '对象现状', '表态', '投票人', '第一次投', '最后改', '数据版本', '投票后对象是否改过', '段成员（当时）', '来源'] as const;
+
+/** 导出时「来源」一栏的写法：经 MCP 接入工具来的写「AI 助手」，别的（网页、老数据）写「网页」。 */
+export const sourceText = (s: string) => (isAgentSource(s) ? 'AI 助手' : '网页');
 
 /** 时间写成本地的「2026-12-13 14:05」。 */
 export function localTime(iso: string): string {
@@ -76,9 +80,18 @@ export function exportRows(m: GraphModel, rows: readonly CommentRow[], h?: Histo
         r.members.join('、'),
         r.tags.join('、'),
         r.flaggedIds.map((id) => `${id} ${m.indexOf.has(id) ? m.bundle.nodes.name[m.indexOf.get(id)!] : '（数据里已没有）'}`).join('、'),
+        sourceText(r.source),
+        ...referenceCells(r),
       ];
     }),
   ];
+}
+
+/** 文献建议的各栏（没有文献建议的评论都是空的）。 */
+function referenceCells(r: CommentRow): string[] {
+  const x = r.reference;
+  if (!x) return ['', '', '', '', '', '', '', '', '', ''];
+  return [x.kind, x.title, x.authors ?? '', x.year === undefined ? '' : String(x.year), x.venue ?? '', x.url ?? '', x.doi ?? '', x.claim, x.note ?? '', referenceState(r.status)];
 }
 
 const natural = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
@@ -109,7 +122,7 @@ export function detailRows(m: GraphModel, details: readonly ReactionDetail[] | s
     [...DETAIL_HEADER],
     ...details.map((d) => {
       const t = parseKey(d.targetKey) ?? { kind: d.targetKind, ids: [] };
-      return [KIND_LABEL[t.kind], t.ids.join('、'), targetLabel(m, t, h), targetStateText(m, h, t), d.value, d.voter, localTime(d.createdAt), localTime(d.updatedAt), d.dataVersion, changedText(m, h, t, d.targetFp, d.members), d.members.join('、')];
+      return [KIND_LABEL[t.kind], t.ids.join('、'), targetLabel(m, t, h), targetStateText(m, h, t), d.value, d.voter, localTime(d.createdAt), localTime(d.updatedAt), d.dataVersion, changedText(m, h, t, d.targetFp, d.members), d.members.join('、'), sourceText(d.source)];
     }),
   ];
 }
@@ -125,9 +138,9 @@ export interface ExportExtras {
 export async function buildXlsx(m: GraphModel, rows: readonly CommentRow[], extras: ExportExtras = {}): Promise<Uint8Array> {
   const { writeXlsx } = await import('@cyberpunk2048data/graph-core');
   const h = extras.history ?? null;
-  const sheets = [{ name: '评论', rows: exportRows(m, rows, h), freeze: { rows: 1, columns: 0 }, widths: [12, 10, 14, 36, 14, 10, 20, 10, 60, 12, 14, 8, 24, 8, 6, 6, 18, 12, 30, 24, 30] }];
+  const sheets = [{ name: '评论', rows: exportRows(m, rows, h), freeze: { rows: 1, columns: 0 }, widths: [12, 10, 14, 36, 14, 10, 20, 10, 60, 12, 14, 8, 24, 8, 6, 6, 18, 12, 30, 24, 30, 8, 10, 36, 20, 8, 20, 36, 20, 36, 30, 10] }];
   if (extras.stats) sheets.push({ name: '表态汇总', rows: summaryRows(m, extras.stats, h), freeze: { rows: 1, columns: 0 }, widths: [10, 14, 40, 14, 24, 8, 8, 8] });
-  if (extras.details !== undefined) sheets.push({ name: '表态明细', rows: detailRows(m, extras.details, h), freeze: { rows: 1, columns: 0 }, widths: [10, 14, 40, 14, 8, 12, 18, 18, 12, 10, 30] });
+  if (extras.details !== undefined) sheets.push({ name: '表态明细', rows: detailRows(m, extras.details, h), freeze: { rows: 1, columns: 0 }, widths: [10, 14, 40, 14, 8, 12, 18, 18, 12, 10, 30, 8] });
   return writeXlsx({ sheets });
 }
 

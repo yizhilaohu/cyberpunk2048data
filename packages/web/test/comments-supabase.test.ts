@@ -19,7 +19,7 @@ interface Req {
   body: unknown;
 }
 
-type Handler = (r: Req) => { status?: number; json: unknown } | undefined;
+type Handler = (r: Req) => { status?: number; json: unknown; headers?: Record<string, string> } | undefined;
 
 function fakeServer(handler: Handler) {
   const log: Req[] = [];
@@ -35,7 +35,8 @@ function fakeServer(handler: Handler) {
     };
     log.push(req);
     const res = handler(req) ?? { status: 404, json: { message: `没写这个接口：${req.method} ${req.path}` } };
-    return new Response(JSON.stringify(res.json), { status: res.status ?? 200, headers: { 'content-type': 'application/json' } });
+    const headers = { 'content-type': 'application/json', ...(res.headers ?? {}) };
+    return new Response(req.method === 'HEAD' || res.status === 204 ? null : JSON.stringify(res.json), { status: res.status ?? 200, headers });
   }) as typeof fetch;
   return { fetchImpl, log };
 }
@@ -220,7 +221,7 @@ describe('Supabase 实现（假的服务器）', () => {
     ]);
     const d = await api.reactionDetails();
     expect(d).toHaveLength(1002);
-    expect(d[0]).toEqual({ seq: 1, targetKey: 'node:N3', targetKind: 'node', value: '合理', voter: '游客-BEEF', createdAt: 't1', updatedAt: 't2', dataVersion: 'abc', targetFp: 'a1b2c3', members: [] });
+    expect(d[0]).toEqual({ seq: 1, targetKey: 'node:N3', targetKind: 'node', value: '合理', voter: '游客-BEEF', createdAt: 't1', updatedAt: 't2', dataVersion: 'abc', targetFp: 'a1b2c3', members: [], source: '' });
   });
 
   it('网络不好：读失败自动再试一次；超时算网络失败；给读者的话说明评论服务在境外、可能要开代理', async () => {
@@ -389,5 +390,98 @@ describe('Supabase 实现（假的服务器）', () => {
     expect(await api.getSession()).toMatchObject({ isAdmin: true });
     expect(await api.getSession()).toMatchObject({ isAdmin: true });
     expect(log.filter((r) => r.path === '/rest/v1/admins').length).toBe(n);
+  });
+  it('经 MCP 接入工具写的：评论和表态带来源，文献建议放在结构化栏里；读回来带来源和文献建议（样子不对的文献建议当没有）', async () => {
+    const ref = { kind: '证据' as const, title: 'Scaling Laws', claim: '算力增长带来能力提升', url: 'https://arxiv.org/abs/2001.08361', year: 2020 };
+    const { fetchImpl, log } = fakeServer((r) => {
+      if (r.path === '/rest/v1/comments' && r.method === 'POST') return { status: 201, json: { ...dbRow(1), ...(r.body as object) } };
+      if (r.path === '/rest/v1/rpc/react') return { status: 204, json: null };
+      if (r.path === '/rest/v1/comments' && r.method === 'GET') return { json: [{ ...dbRow(2), source: 'agent', type: '补充文献', reference: ref }, { ...dbRow(3), source: 'robot', reference: { kind: '乱写' } }, dbRow(4)] };
+      return undefined;
+    });
+    const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+    const row = await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '补充文献', body: '文献建议（证据）', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc', source: 'agent', reference: ref });
+    const sent = log.at(-1)!.body as Record<string, unknown>;
+    expect(sent.source).toBe('agent');
+    expect(sent.reference).toEqual(ref);
+    expect(row).toMatchObject({ source: 'agent', reference: ref });
+    // 回复不送文献建议
+    await api.create({ parentId: 'c1', body: '回复', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc', source: 'agent', reference: ref });
+    expect(log.at(-1)!.body).toEqual({ parent_id: 'c1', body: '回复', nickname: '', author_directions: [], data_version: 'abc', source: 'agent' });
+    // 网页写的不带来源（库里是空串）
+    await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '质疑', body: 'x', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc' });
+    expect('source' in (log.at(-1)!.body as object)).toBe(false);
+    await api.react({ kind: 'node', ids: ['N3'] }, '存疑', { dataVersion: 'abc', source: 'agent' });
+    expect(log.at(-1)!.body).toEqual({ p_kind: 'node', p_ids: ['N3'], p_value: '存疑', p_version: 'abc', p_source: 'agent' });
+    const rows = await api.list({ targetKey: 'node:N3' });
+    expect(rows.map((r) => [r.source, r.reference?.title ?? null])).toEqual([
+      ['agent', 'Scaling Laws'],
+      ['', null],
+      ['', null],
+    ]);
+  });
+
+  it('库里还没执行第三份迁移时：经 AI 助手写的评论和表态明说「评论服务还没升级」，不悄悄去掉来源重发；网页写的照常', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const { fetchImpl, log } = fakeServer((r) => {
+        if (r.path === '/rest/v1/comments' && r.method === 'POST') {
+          const b = r.body as object;
+          if ('source' in b || 'reference' in b) return { status: 400, json: { code: 'PGRST204', message: "Could not find the 'source' column of 'comments' in the schema cache" } };
+          return { status: 201, json: { ...dbRow(1), ...b } };
+        }
+        if (r.path === '/rest/v1/rpc/react') {
+          if ('p_source' in (r.body as object)) return { status: 404, json: { code: 'PGRST202', message: 'Could not find the function public.react(p_ids, p_kind, p_source, p_value)' } };
+          return { status: 204, json: null };
+        }
+        return undefined;
+      });
+      const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+      const agentWrite = api.create({ target: { kind: 'node', ids: ['N3'] }, type: '质疑', body: 'x', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc', source: 'agent' });
+      await expect(agentWrite).rejects.toMatchObject({ code: 'off', message: MSG.agentNotReady });
+      expect(log.filter((r) => r.path === '/rest/v1/comments')).toHaveLength(1); // 没有去掉来源重发
+      await expect(api.react({ kind: 'node', ids: ['N3'] }, '合理', { source: 'agent' })).rejects.toMatchObject({ code: 'off', message: MSG.agentNotReady });
+      expect(log.filter((r) => r.path === '/rest/v1/rpc/react').map((r) => 'p_source' in (r.body as object))).toEqual([true]);
+      // 网页写的不受影响
+      expect((await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '质疑', body: 'y', nickname: '', authorDirections: [], targetDirections: [], dataVersion: 'abc' })).body).toBe('y');
+      await api.react({ kind: 'node', ids: ['N3'] }, '合理');
+      expect(log.at(-1)!.body).toEqual({ p_kind: 'node', p_ids: ['N3'], p_value: '合理' });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('自己最近写了多少：没有身份时不发请求、都是 0；有身份时只要个数（HEAD 请求），按作者和时间筛', async () => {
+    const { fetchImpl, log } = fakeServer((r) => {
+      if (r.path === '/auth/v1/signup') return { json: session(true) };
+      if (r.path === '/rest/v1/comments' && r.method === 'HEAD') return { status: 200, json: null, headers: { 'content-range': '*/7' } };
+      if (r.path === '/rest/v1/reactions' && r.method === 'HEAD') return { status: 200, json: null, headers: { 'content-range': '*/12' } };
+      return undefined;
+    });
+    const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+    const since = '2026-12-15T00:00:00.000Z';
+    expect(await api.myActivity(since)).toEqual({ comments: 0, reactions: 0 });
+    expect(log).toHaveLength(0);
+    await api.ensureGuest();
+    expect(await api.myActivity(since)).toEqual({ comments: 7, reactions: 12 });
+    const c = log.find((r) => r.path === '/rest/v1/comments')!;
+    expect(c.method).toBe('HEAD');
+    expect(c.query.get('author_id')).toBe(`eq.${UID}`);
+    expect(c.query.get('created_at')).toBe(`gte.${since}`);
+    expect(c.headers.get('prefer')).toContain('count=exact');
+    const re = log.find((r) => r.path === '/rest/v1/reactions')!;
+    expect(re.query.get('user_id')).toBe(`eq.${UID}`);
+    expect(re.query.get('updated_at')).toBe(`gte.${since}`);
+  });
+  it('没有自带 WebSocket 的 Node（20 及以下）：不加 noRealtime 时客户端一建就报错；加了就能建、能拿游客身份（MCP 服务就这样用）', async () => {
+    const { fetchImpl } = fakeServer((r) => (r.path === '/auth/v1/signup' ? { json: session(true) } : undefined));
+    vi.stubGlobal('WebSocket', undefined);
+    try {
+      expect(() => createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() })).toThrow(/WebSocket/);
+      const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage(), noRealtime: true });
+      expect(await api.ensureGuest()).toMatchObject({ userId: UID, isAnonymous: true });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

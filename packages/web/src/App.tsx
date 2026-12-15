@@ -14,6 +14,7 @@ import { EndingPage, EndingsPage } from './pages/EndingsPage.tsx';
 import { HubsPage, MissingBasisPage } from './pages/ListPages.tsx';
 import { MapPage } from './pages/MapPage.tsx';
 import { AdminPage, BasketPage, CommentsPage } from './pages/CommentsPages.tsx';
+import { AgentPage } from './pages/AgentPage.tsx';
 import { BasketBar } from './components/Comments.tsx';
 import { useComments } from './comments/CommentsContext.tsx';
 import { MinePage } from './pages/MinePage.tsx';
@@ -86,6 +87,8 @@ function Page({ route, starter }: { route: Route; starter: boolean }) {
       return <BasketPage />;
     case 'admin':
       return <AdminPage />;
+    case 'agent':
+      return <AgentPage />;
     default:
       return <NotFound what="这个页面" />;
   }
@@ -112,6 +115,7 @@ function Footer() {
         {b.taxonomy.credits.length ? <p>分类体系出处：{b.taxonomy.credits.join('；')}</p> : null}
         <p className="footer-links">
           <a href={href('comments')}>最近的评论</a>
+          <a href={href('agent')}>接入你的 AI 助手</a>
           <a href={href('start')}>重新看起步页</a>
           <a href={href('admin')}>{comments.session?.isAdmin ? '评论管理' : '管理员登录'}</a>
         </p>

@@ -1045,3 +1045,257 @@ body:has(.cm-basket-bar) .footer {
   min-width: 0;
   padding: 4px 8px;
 }
+
+/* 经由 AI 助手：和「管理员」同一种小标记，颜色换成不抢眼的中性灰 */
+.cm-agent-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--neutral-wash);
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-medium);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* 文献建议：一小块，标「待核实」或「已核实采纳」；网址只当文字 */
+.cm-ref {
+  margin: var(--sp-1) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-13);
+}
+
+.cm-ref-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.cm-ref-state {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  line-height: 18px;
+}
+
+.cm-ref-state.is-ok {
+  background: var(--good-wash);
+  color: var(--good-ink);
+}
+
+.cm-ref-title {
+  margin: 4px 0 2px;
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.cm-ref-meta {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.cm-ref-meta > div {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.cm-ref-meta dt {
+  color: var(--ink-3);
+}
+
+.cm-ref-meta dd {
+  margin: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.cm-ref-url {
+  user-select: all;
+  font-size: var(--fs-12);
+}
+
+.cm-ref-claim,
+.cm-ref-note {
+  margin: 4px 0 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cm-ref-note {
+  color: var(--ink-2);
+}
+
+/* 接入你的 AI 助手（#/agent） */
+.agent-page .agent-section {
+  margin-top: var(--sp-6);
+}
+
+.agent-page .card.agent-section,
+.agent-client {
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.agent-client {
+  margin-top: var(--sp-3);
+}
+
+.agent-client h3,
+.agent-cando h3 {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-15);
+}
+
+.agent-client p {
+  margin: 0 0 var(--sp-2);
+}
+
+.agent-cando {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-3);
+}
+
+.agent-cando ul,
+.agent-notes {
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: var(--lh-read);
+}
+
+.agent-warn {
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+  font-size: var(--fs-13);
+}
+
+.agent-code {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.agent-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 4px 4px 4px var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+/* 长网址在窄屏上折行，不把整页撑宽 */
+.agent-pre {
+  margin: 0;
+  padding: var(--sp-3);
+  font-family: var(--mono);
+  font-size: var(--fs-12);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.agent-tools {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+
+.agent-tools th,
+.agent-tools td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.agent-tools th {
+  color: var(--ink-2);
+  font-weight: var(--fw-semibold);
+}
+
+.agent-tools td.mono {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-12);
+}
+
+.agent-tools td:last-child {
+  white-space: nowrap;
+}
+
+/* 接入页最上面一步到位：称呼、生成专属网址、网址的种类 */
+.agent-quick .agent-code {
+  margin-top: var(--sp-3);
+}
+
+.agent-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.agent-quick-name {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 240px;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.agent-quick-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  margin-top: var(--sp-3);
+  font-size: var(--fs-13);
+}
+
+.agent-quick-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agent-sub {
+  margin: var(--sp-5) 0 0;
+  font-size: var(--fs-15);
+}
+
+.agent-code-hint {
+  margin: 0;
+  padding: 0 var(--sp-3) var(--sp-2);
+}
+
+.agent-local > summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+
+.agent-local > summary .section-title {
+  display: inline;
+  margin-right: var(--sp-2);
+}
+
+.agent-local[open] > summary {
+  margin-bottom: var(--sp-3);
+}
