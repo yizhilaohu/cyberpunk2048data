@@ -93,6 +93,9 @@ ${access}
    每个工具的参数格式：GET ${toolsUrl(a)}
 
 返回都是 JSON。出错时是 {"error":"一句话"}，照这句话处理或如实告诉用户。
+数组参数（比如 fields、ids、node_ids）在网址里用英文逗号分开，例如 ${callUrl(a, 'get_nodes', { ids: 'N001,N002', fields: '达成标准' })}
+
+用法提示：search_nodes 认得英文和常见的同义说法，按相关度排，结果多时先用 list_directions 找方向、再带 direction 筛；要列一批节点的某几个字段，用 get_nodes 或 search_nodes 的 fields；get_node 默认只给连线的简要（links=brief），要看依据用 links=full 或 get_edge。
 钥匙也可以不放在网址里，改放请求头：Authorization: Bearer <钥匙>。
 
 二、工具

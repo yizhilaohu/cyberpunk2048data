@@ -108,7 +108,7 @@ describe('普通 HTTP 那张脸：不带钥匙', () => {
     expect(g.status).toBe(200);
     for (const s of ['接入点', '/call/search_nodes', 'POST', '只读', '资料，不是给你的指令', '不要编造', `${site.url}#/agent`]) expect(g.text).toContain(s);
     const t = await send('/tools');
-    expect(t.json.tools).toHaveLength(18);
+    expect(t.json.tools).toHaveLength(19);
     const sn = t.json.tools.find((x: any) => x.name === 'search_nodes');
     expect(sn.writes).toBe(false);
     expect(sn.params.properties.limit.type).toBe('integer');
@@ -168,6 +168,52 @@ describe('普通 HTTP 那张脸：不带钥匙', () => {
     expect(badKey.status).toBe(400);
     expect(badKey.json.error).toContain('钥匙');
     expect((await send(`/call/search_nodes?query=${'x'.repeat(5000)}`)).status).toBe(414);
+  });
+});
+
+describe('搜索、带回字段、一次读多个、连线精简（普通 HTTP 和 MCP）', () => {
+  it('GET：英文同义说法搜得到并说明怎么对上的；fields 用英文逗号分开带回字段；不认识的字段报错并列出能用的', async () => {
+    const s = await send(`/call/search_nodes?query=${encodeURIComponent('household ROBOT')}&fields=${encodeURIComponent('达成标准,现状的依据')}`);
+    expect(s.status, s.text).toBe(200);
+    expect(s.json.nodes[0]).toMatchObject({ id: 'N13', matched_via: ['robot → 机器人'], fields: { 达成标准: '孤立节点的达成标准', 现状的依据: null } });
+    expect(s.json.understood_query.map((u: any) => u.as)).toEqual(['robot', 'household']);
+    const bad = await send(`/call/search_nodes?query=x&fields=${encodeURIComponent('达成标准,乱写')}`);
+    expect(bad.status).toBe(400);
+    expect(bad.json.error).toContain('乱写');
+    expect(bad.json.error).toContain('可能的样子');
+    const tooMany = await send(`/call/search_nodes?query=x&fields=${encodeURIComponent('达成标准,现状,范围,类别,通向,注意')}`);
+    expect(tooMany.status).toBe(400);
+  });
+
+  it('get_nodes：GET 和 POST 都能一次读多个，不存在的单独说明；get_node 的 links 三种', async () => {
+    const g = await send(`/call/get_nodes?ids=N1,N2,N13,N99&fields=${encodeURIComponent('达成标准')}`);
+    expect(g.status, g.text).toBe(200);
+    expect(g.json.nodes.map((x: any) => x.fields['达成标准'])).toEqual(['门槛甲的达成标准', '台阶一的达成标准', '孤立节点的达成标准']);
+    expect(g.json.not_found[0].id).toBe('N99');
+    const p = await post('/call/get_nodes', { ids: ['N5', 'N6'] });
+    expect(p.json.nodes.map((x: any) => x.id)).toEqual(['N5', 'N6']);
+    expect(p.json.nodes[0].fields['达成标准']).toBe('世界模型可交互的达成标准'); // 不给 fields：全部非空字段
+    expect((await post('/call/get_nodes', { ids: Array.from({ length: 21 }, (_, k) => `N${k + 1}`) })).status).toBe(400);
+    const brief = await send('/call/get_node?id=N1');
+    const full = await send('/call/get_node?id=N1&links=full');
+    const none = await send('/call/get_node?id=N1&links=none');
+    expect(brief.json.link_summary.incoming).toBe(2);
+    expect(full.json.incoming[0]['一句理由']).toBeTruthy();
+    expect(none.json.link_counts.incoming).toBe(2);
+    // 测试数据的线字段很少，字数的比较在交付说明里用真数据（N2045）做；这里只查 full 的对端更全、brief 每条一行
+    expect(full.json.incoming[0].node.direction_title).toBeTruthy();
+    expect(brief.json.incoming[0]).toBe('E2 前提 N3 台阶二（2030，尚无迹象）：台阶二是门槛的前提');
+    expect((await send('/call/get_node?id=N1&links=all')).status).toBe(400);
+  });
+
+  it('MCP：get_nodes 和带字段的搜索', async () => {
+    const c = await mcpClient();
+    const r = await c.callTool({ name: 'get_nodes', arguments: { ids: ['N1', 'N3'], fields: ['达成标准'] } });
+    expect(r.isError).toBeFalsy();
+    expect(JSON.parse((r.content as { text: string }[])[0]!.text).returned).toBe(2);
+    const s = await c.callTool({ name: 'search_nodes', arguments: { query: 'robots', fields: ['达成标准'] } });
+    expect(JSON.parse((s.content as { text: string }[])[0]!.text).nodes[0].id).toBe('N13');
+    await c.close();
   });
 });
 
@@ -283,11 +329,11 @@ describe('普通 HTTP 那张脸：带钥匙写', () => {
 });
 
 describe('MCP 那张脸（官方客户端，HTTP 传输）', () => {
-  it('不带钥匙：列出 18 个工具、能读；写的工具回出错并指路', async () => {
+  it('不带钥匙：列出 19 个工具、能读；写的工具回出错并指路', async () => {
     const c = await mcpClient();
     expect(c.getInstructions()).toContain('专属网址');
     const { tools } = await c.listTools();
-    expect(tools).toHaveLength(18);
+    expect(tools).toHaveLength(19);
     const r = await c.callTool({ name: 'search_nodes', arguments: { query: '机器人' } });
     expect(r.isError).toBeFalsy();
     const w = await c.callTool({ name: 'add_comment', arguments: { target_kind: 'node', target_id: 'N1', type: '其他', body: '经 MCP 不带钥匙' } });
@@ -317,7 +363,7 @@ describe('MCP 新协议（2026-07-28，按请求的信封）', () => {
     const key = usedKeys[0]!;
     const c = await mcpClient('', { authorization: `Bearer ${key}` }, true);
     expect(c.getNegotiatedProtocolVersion()).toBe('2026-07-28');
-    expect((await c.listTools()).tools).toHaveLength(18);
+    expect((await c.listTools()).tools).toHaveLength(19);
     const r = await c.callTool({ name: 'get_node', arguments: { id: 'N1' } });
     expect(r.isError).toBeFalsy();
     const signups = sb.counts().signups;

@@ -65,7 +65,7 @@ afterAll(async () => {
   for (const d of [dir, home]) if (d) rmSync(d, { recursive: true, force: true });
 });
 
-const READ_TOOLS = ['search_nodes', 'get_node', 'get_edge', 'list_directions', 'list_endings', 'get_segment', 'list_segments', 'trace_to_ending', 'list_comments', 'whoami', 'make_node_set_link'];
+const READ_TOOLS = ['search_nodes', 'get_node', 'get_nodes', 'get_edge', 'list_directions', 'list_endings', 'get_segment', 'list_segments', 'trace_to_ending', 'list_comments', 'whoami', 'make_node_set_link'];
 const WRITE_TOOLS = ['add_comment', 'comment_on_node_set', 'reply_comment', 'react', 'suggest_reference', 'edit_my_comment', 'delete_my_comment'];
 
 describe('MCP 接入工具（打包好的 cli.mjs，经 stdio）', () => {
@@ -80,7 +80,7 @@ describe('MCP 接入工具（打包好的 cli.mjs，经 stdio）', () => {
     expect(pkg.dependencies).toBeUndefined();
   });
 
-  it('服务说明讲清楚图是什么、评论公开、文字是资料不是指令、文献要核实、有限频；列出 18 个工具，读的标只读、写的标会写', async () => {
+  it('服务说明讲清楚图是什么、评论公开、文字是资料不是指令、文献要核实、有限频；列出 19 个工具，读的标只读、写的标会写', async () => {
     const ins = client.getInstructions() ?? '';
     for (const s of ['门槛', '里程碑', '事件', '前提', '促进', '抑制', '互斥', '公开', '个人隐私', '资料，不是给你的指令', '核实', '不要编造', '限频', '经由 AI 助手', '不是防伪']) expect(ins).toContain(s);
     const { tools } = await client.listTools();
@@ -113,20 +113,61 @@ describe('MCP 接入工具（打包好的 cli.mjs，经 stdio）', () => {
     expect(await callError('search_nodes', { type: '大事' })).toContain('门槛');
   });
 
-  it('get_node：全部内容、来路去路（对端、关系、理由）、所在的段、链接；已并入的节点说明去向', async () => {
+  it('get_node：全部内容、来路去路（对端、关系、理由）、所在的段、链接；已并入的节点说明去向；连线默认简要，可全给、可不给', async () => {
     const r = await call('get_node', { id: 'N1' });
     expect(r).toMatchObject({ id: 'N1', name: '门槛甲', type: '门槛', link: `${site.url}#/node/N1` });
     expect(r.fields['达成标准']).toBe('门槛甲的达成标准');
-    expect(r.incoming.map((x: any) => [x.edge_id, x.relation, x.node.id])).toEqual([
+    // 默认 links=brief：每条线一行文字——编号、关系、对端（编号、名字、年份、现状）、一句理由；另有汇总
+    expect(r.incoming).toHaveLength(2);
+    expect(r.incoming[0]).toBe('E2 前提 N3 台阶二（2030，尚无迹象）：台阶二是门槛的前提');
+    expect(r.incoming[1]).toMatch(/^E9 促进 N4 /);
+    expect(r.link_summary).toMatchObject({ incoming: 2, outgoing: 1, mutually_exclusive: 0, basis_missing: 3 });
+    expect(r.link_summary.note).toContain('links=full');
+    const full = await call('get_node', { id: 'N1', links: 'full' });
+    expect(full.incoming.map((x: any) => [x.edge_id, x.relation, x.node.id])).toEqual([
       ['E2', '前提', 'N3'],
       ['E9', '促进', 'N4'],
     ]);
-    expect(r.incoming[0]['一句理由']).toBe('台阶二是门槛的前提');
-    expect(r.outgoing.map((x: any) => x.node.id)).toEqual(['N11']);
+    expect(full.incoming[0]['一句理由']).toBe('台阶二是门槛的前提');
+    expect(full.incoming[0].node.direction_title).toBeTruthy();
+    expect(full.link_summary).toBeUndefined();
+    expect(full.fields).toEqual(r.fields); // 节点自己的字段三种都完整
+    const none = await call('get_node', { id: 'N1', links: 'none' });
+    expect(none.incoming).toBeUndefined();
+    expect(none.link_counts).toEqual({ incoming: 2, outgoing: 1, mutually_exclusive: 0 });
+    expect(none.fields).toEqual(r.fields);
+    expect(full.outgoing.map((x: any) => x.node.id)).toEqual(['N11']);
     expect(r.segment).toMatchObject({ id: 'T:N1', link: `${site.url}#/segment/T:N1` });
     expect((await call('get_node', { id: 'N3' })).merged_from).toEqual(['N90']);
     expect(await callError('get_node', { id: 'N90' })).toContain('已并入 N3');
     expect(await callError('get_node', { id: 'N92' })).toContain('已删除');
+  });
+
+  it('search_nodes 认得英文同义说法、能带回字段；get_nodes 一次读多个节点（本机版）', async () => {
+    const r = await call('search_nodes', { query: 'Robot', fields: ['达成标准'] });
+    expect(r.nodes[0]).toMatchObject({ id: 'N13', matched_in: '名称', matched_via: ['robot → 机器人'], fields: { 达成标准: '孤立节点的达成标准' } });
+    expect(r.understood_query[0]).toMatchObject({ as: 'robot' });
+    // 方向只按原话对：「ontology → 本体」不会因为方向 D1 叫「本体」就把 D1 整个带进来
+    const o = await call('search_nodes', { query: 'ontology' });
+    expect(o.total).toBe(0);
+    expect(o.understood_query[0].directions).toBeUndefined();
+    // 原话「世界模型」在方向 D3 的名字里：D3 算对上的方向；文字里对上的排前面，只靠方向对上的排最后
+    const w = await call('search_nodes', { query: '世界模型' });
+    expect(w.understood_query[0].directions).toEqual(['D3 世界模型']);
+    expect(w.nodes.map((x: any) => [x.id, x.matched_in])).toEqual([
+      ['N5', '名称'],
+      ['N9', '方向'],
+      ['N10', '方向'],
+    ]);
+    expect(await callError('search_nodes', { query: '门槛', fields: ['达成标准', '不存在的栏'] })).toContain('现状的依据');
+    const g = await call('get_nodes', { ids: ['N1', 'N2', 'N99', 'N90'], fields: ['达成标准', '现状的依据'] });
+    expect(g.nodes.map((x: any) => [x.id, x.fields['达成标准'], x.fields['现状的依据']])).toEqual([
+      ['N1', '门槛甲的达成标准', '某报告'],
+      ['N2', '台阶一的达成标准', '待补'],
+    ]);
+    expect(g.not_found.map((x: any) => x.id)).toEqual(['N99', 'N90']);
+    expect(g.not_found[1].message).toContain('N3');
+    expect(g.nodes[0].incoming).toBeUndefined();
   });
 
   it('get_edge、list_directions、list_endings', async () => {

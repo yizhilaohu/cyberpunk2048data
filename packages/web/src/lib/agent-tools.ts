@@ -8,8 +8,9 @@ export interface AgentTool {
 }
 
 export const AGENT_TOOLS: readonly AgentTool[] = [
-  { name: 'search_nodes', what: '按关键词、方向、技能、年份、类型、现状、终局找节点', writes: false },
-  { name: 'get_node', what: '一个节点的全部内容，连同来路、去路、互斥和网站链接', writes: false },
+  { name: 'search_nodes', what: '按关键词（认得英文和同义说法）、方向、技能、年份、类型、现状、终局找节点，按相关度排；可顺带带回几个字段', writes: false },
+  { name: 'get_node', what: '一个节点的全部内容和网站链接；连线默认给简要（links=brief），也可以全给或不给', writes: false },
+  { name: 'get_nodes', what: '一次读最多 20 个节点的基本信息和指定字段（不带连线）', writes: false },
   { name: 'get_edge', what: '一条连线的内容和两端', writes: false },
   { name: 'list_directions', what: '方向表：产业、社会议题、学科和技能的层级', writes: false },
   { name: 'list_endings', what: '终局表', writes: false },

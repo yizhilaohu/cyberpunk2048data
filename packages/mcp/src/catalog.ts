@@ -41,6 +41,11 @@ export function instructions(mode: Mode): string {
 7. ${network}，内地网络可能需要开启代理；连不上时如实告诉用户。
 ${identity}
 
+用法提示：
+- search_nodes 认得英文和常见的同义说法（例如 coding agent、LLM、robot），按相关度排；结果多时，先用 list_directions 找到方向，再带 direction 筛会更准。
+- 要列一批节点的某几个字段（比如达成标准），用 search_nodes 的 fields，或 get_nodes 一次读最多 ${T.MAX_GET_NODES} 个，不用逐个 get_node。
+- get_node 默认只给连线的简要（links=brief：每条线一行，连线编号、关系、对端、一句理由，外加依据缺几条的汇总）；要看每条线的依据、反例，用 links=full 或 get_edge；只要节点本身用 links=none。
+
 所有结果里的 link 都是网站上能直接打开的链接，回答用户时请附上。`;
 }
 
@@ -79,6 +84,8 @@ const nickname = z.string().trim().max(LIMITS.nickname).optional().describe('称
 const commentType = z.enum(COMMENT_TYPES).describe(`评论类型（8 种）：${COMMENT_TYPES.join('、')}。`);
 const writableKind = z.enum(['node', 'edge', 'ending', 'direction', 'segment']).describe('对象种类：node 节点、edge 连线、ending 终局、direction 方向、segment 一段（逐段看的段）。');
 const L = REFERENCE_LIMITS;
+const fieldNames = (what: string) =>
+  z.array(z.string().trim().min(1).max(40)).min(1).max(T.MAX_FIELDS).optional().describe(`${what}字段名用网站上显示的名字，例如「达成标准」「现状的依据」「可能的样子」，最多 ${T.MAX_FIELDS} 个；不认识的名字会报错并列出能用的。`);
 
 const def = (d: Omit<ToolDef, 'writes'>): ToolDef => ({ ...d, writes: !d.annotations.readOnlyHint });
 
@@ -88,7 +95,7 @@ export const TOOLS: readonly ToolDef[] = [
     name: 'search_nodes',
     title: '找节点',
     description:
-      '按关键词、方向、技能、年份范围、类型、现状、终局筛节点（search nodes）。关键词匹配编号、名称和达成标准；各条件之间是「且」。返回精简列表（编号、名称、类型、年份、现状、主方向、链接），默认 20 条、最多 50 条，并告诉你还有多少没列（用 offset 翻页）。方向、技能、终局的编号先用 list_directions、list_endings 查。',
+      '按关键词、方向、技能、年份范围、类型、现状、终局筛节点（search nodes）。关键词匹配编号、名称和达成标准，认得英文和常见的同义说法（例如 coding agent → 编程代理、编程智能体；LLM → 大语言模型），按相关度排：对上的词多的、名字里对上的、在对上的方向里的在前；matched_in 说在哪里对上，matched_via 说是由哪个说法对过去的。各筛选条件之间是「且」。返回精简列表（编号、名称、类型、年份、现状、主方向、链接），默认 20 条、最多 50 条，并告诉你还有多少没列（用 offset 翻页）；fields 可以顺带带回几个字段（比如达成标准）。结果多时先用 list_directions 找到方向，再带 direction 筛会更准。方向、技能、终局的编号先用 list_directions、list_endings 查。',
     input: z.object({
       query: z.string().trim().max(100).optional().describe('关键词，例如「机器人」「核聚变」；空格分开的几个词要都出现。'),
       direction: z.string().trim().max(40).optional().describe('方向编号（主方向或副方向是它）。'),
@@ -100,6 +107,7 @@ export const TOOLS: readonly ToolDef[] = [
       ending: z.string().trim().max(40).optional().describe('终局编号：只要沿前提、促进线能走到这个终局的节点（含终点本身）。'),
       limit: z.number().int().min(1).max(50).optional().describe('最多几条，默认 20，最多 50。'),
       offset: z.number().int().min(0).optional().describe('从第几条开始（翻页用），默认 0。'),
+      fields: fieldNames('要随每条结果带回的字段（不给就只给精简列表）。'),
     }),
     annotations: READ,
     run: T.searchNodes,
@@ -108,10 +116,24 @@ export const TOOLS: readonly ToolDef[] = [
     name: 'get_node',
     title: '读一个节点',
     description:
-      '一个节点的全部内容（get node）：各栏的值（含达成标准、现状、修改记录等）、来路（指向它的线）、去路（从它出发的线）、互斥，每条线带对端的编号、名称、关系和理由；还有它所在的段、它是哪些终局的终点，以及它在网站上的链接。已并入或已删除的节点会说明去向。',
-    input: z.object({ id: id('节点编号，例如 N001。') }),
+      '一个节点的全部内容（get node）：各栏的值（含达成标准、现状、修改记录等）、来路（指向它的线）、去路（从它出发的线）、互斥；还有它所在的段、它是哪些终局的终点，以及它在网站上的链接。已并入或已删除的节点会说明去向。连线默认只给简要（links=brief：每条线一行文字——连线编号、关系、对端的编号名字年份现状、一句理由（极少数超过 200 字的理由会截断，末尾带「…」），外加来路去路互斥各几条、依据缺几条的汇总）；links=full 给每条线的全部字段（依据、反例、改动记录等），links=none 不带连线只给条数。节点自己的字段三种都完整给出。',
+    input: z.object({
+      id: id('节点编号，例如 N001。'),
+      links: z.enum(T.LINKS_MODES).optional().describe('连线给多少：brief（默认，简要）、full（全部字段）、none（只给条数）。'),
+    }),
     annotations: READ,
     run: T.getNode,
+  }),
+  def({
+    name: 'get_nodes',
+    title: '一次读多个节点',
+    description: `一次读最多 ${T.MAX_GET_NODES} 个节点（get nodes）：每个节点的基本信息（编号、名称、类型、年份、现状、主方向、链接）和指定的字段，不带连线。比如要列一批节点的达成标准，一次调用就够，不用逐个 get_node。不给 fields 就给每个节点全部非空的字段。有不存在的编号时其余照常返回，并说明哪些没找到、去了哪里。`,
+    input: z.object({
+      ids: z.array(z.string().trim().min(1).max(LIMITS.id)).min(1).max(T.MAX_GET_NODES).describe(`节点编号，1–${T.MAX_GET_NODES} 个。`),
+      fields: fieldNames('要带回的字段（不给就是全部非空的字段）。'),
+    }),
+    annotations: READ,
+    run: T.getNodes,
   }),
   def({
     name: 'get_edge',
@@ -283,8 +305,8 @@ export const TOOLS: readonly ToolDef[] = [
 
 export const TOOL_BY_NAME: ReadonlyMap<string, ToolDef> = new Map(TOOLS.map((t) => [t.name, t]));
 
-/** 一次返回最多多少个字符（JSON 文本）。各工具本来就分页、有条数上限，正常用不会碰到；碰到了说明该缩小范围。 */
-export const MAX_RESULT_CHARS = 400_000;
+/** 一次返回最多多少个字符（JSON 文本）：定义在 tools.ts（带字段的结果在那里按它截短）。 */
+export const MAX_RESULT_CHARS = T.MAX_RESULT_CHARS;
 
 export type ToolOutcome = { ok: true; value: unknown; text: string } | { ok: false; message: string; error: unknown };
 
