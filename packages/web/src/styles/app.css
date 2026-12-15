@@ -4003,6 +4003,25 @@ h2.family-title {
   }
 }
 
+/* 901–1080 像素：顶栏仍是一行（品牌、四个导航项、右边的工具），导航去掉图标、收窄内边距，搜索框不显示快捷键，免得横向溢出。 */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .topnav .pill {
+    padding: 0 10px;
+  }
+
+  .topnav .pill .icon {
+    display: none;
+  }
+
+  .search-trigger {
+    min-width: 140px;
+  }
+
+  .search-trigger-keys {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   :root {
     --topbar-h: 96px;

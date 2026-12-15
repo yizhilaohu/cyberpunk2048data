@@ -102,12 +102,17 @@ describe('接入你的 AI 助手', () => {
   });
 
   const ENDPOINT = 'https://abcdefghijklmnop.supabase.co/functions/v1/agent';
+  /** 网站配置里有接入点；记下页面发出的每个请求（方法和地址）。 */
   const withAgent = () => {
-    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) =>
-      String(input).endsWith('data/site.json')
+    const calls: { method: string; url: string }[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      calls.push({ method: (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase(), url });
+      return url.endsWith('data/site.json')
         ? new Response(JSON.stringify({ format: 1, comments: { url: 'https://abcdefghijklmnop.supabase.co', key: 'sb_publishable_x' }, data: { commit: '', date: '', label: '本地', hash: 'x' }, mcp: { file: 'mcp/qidian-mcp.tgz', version: '0.1.0' }, agent: { url: ENDPOINT } }), { headers: { 'content-type': 'application/json' } })
-        : new Response('not found', { status: 404 }),
-    ) as typeof fetch;
+        : new Response('not found', { status: 404 });
+    }) as typeof fetch;
+    return calls;
   };
 
   it('远程接入点的网址：钥匙 192 位、qk_ 开头；专属网址带 key（和称呼），只读网址不带；能设请求头的客户端把钥匙放请求头；site.json 里的接入点网址由项目编号拼出', () => {
@@ -144,10 +149,11 @@ describe('接入你的 AI 助手', () => {
     expect(parseSiteFile({}).agent).toBeNull();
   });
 
-  it('接入点配置了：第一屏是发给助手的一句话；填称呼、点一下生成专属网址；钥匙存在这台设备的浏览器里，再打开还在；能换一把、能切到只读；手动添加和整段说明折叠；本机版折叠在最后', async () => {
-    withAgent();
+  it('接入点配置了：第一屏是发给助手的一句话，打开就自动生成钥匙、默认是专属网址；不发任何请求；称呼跟着变；能换一把、能切到只读；手动添加和整段说明折叠；本机版折叠在最后', async () => {
+    const calls = withAgent();
     const writes: string[] = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void writes.push(t) } });
+    expect(localStorage.getItem('qidian.agent.key')).toBeNull();
     const { container } = await openApp('#/agent', null);
     const quick = container.querySelector('.agent-quick')!;
     expect(quick).not.toBeNull();
@@ -156,16 +162,22 @@ describe('接入你的 AI 助手', () => {
     expect(quick.querySelector('h2')!.textContent).toBe('发一句话给你的 AI 助手');
     const first = () => quick.querySelector('.agent-prompt .agent-pre')!.textContent!;
     expect(quick.querySelector('.agent-pre')!.textContent).toBe(first()); // 第一个复制框就是这句话
-    expect(first()).toBe(agentPrompt({ endpoint: ENDPOINT })); // 还没生成：只读版
-    expect(quick.textContent).toContain('这句话只能让助手读图、读评论，不能写');
-    expect(quick.textContent).toContain('Claude Code、Cursor');
-    const gen = [...quick.querySelectorAll('button')].find((b) => b.textContent?.includes('生成专属网址'))!;
-    await click(gen);
+    // 打开就有钥匙（在浏览器里生成、存下），默认选中专属网址，那句话带钥匙；没有「生成专属网址」按钮
     const key = localStorage.getItem('qidian.agent.key')!;
     expect(isKey(key)).toBe(true);
     expect(first()).toBe(agentPrompt({ endpoint: ENDPOINT, key }));
+    const radios = quick.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
+    expect([radios[0]!.checked, radios[0]!.disabled, radios[1]!.checked]).toEqual([true, false, false]);
+    expect([...quick.querySelectorAll('button')].some((b) => b.textContent?.includes('生成专属网址'))).toBe(false);
+    expect(quick.textContent).not.toContain('还没生成');
+    expect(quick.textContent).not.toContain('存不了东西');
     expect(quick.textContent).toContain('专属网址就是你的身份，不要外传');
     expect(quick.textContent).toContain('不要发给别人');
+    expect(quick.textContent).toContain('Claude Code、Cursor');
+    // 打开页面只读了网站配置：没有任何写请求，没碰接入点，也没碰评论服务
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.filter((c) => c.method !== 'GET')).toEqual([]);
+    expect(calls.filter((c) => c.url.startsWith(ENDPOINT) || c.url.includes('supabase.co'))).toEqual([]);
     // 称呼进网址
     const input = quick.querySelector('input.input') as HTMLInputElement;
     await act(async () => {
@@ -191,13 +203,14 @@ describe('接入你的 AI 助手', () => {
     expect(guide).toContain('接入说明');
     expect(guide).toContain('替用户把它配置成 MCP 连接器');
     expect(guide).toContain(`${ENDPOINT}/call/search_nodes`);
-    // 只读
-    const radios = quick.querySelectorAll('input[type="radio"]');
+    // 只读仍可切换
     await click(radios[1]!);
     expect(first()).toBe(agentPrompt({ endpoint: ENDPOINT }));
     expect(first()).not.toContain(key);
+    expect(quick.textContent).toContain('只读：助手只能读图、读评论，不能写');
     await click(radios[0]!);
-    // 换一把：先确认
+    expect(first()).toContain(`key=${key}`);
+    // 换一把：先确认，不确认就不换
     const answers = [false, true];
     Object.defineProperty(window, 'confirm', { configurable: true, value: () => answers.shift() ?? false });
     const swap = [...quick.querySelectorAll('button')].find((b) => b.textContent?.includes('换一把'))!;
@@ -207,7 +220,9 @@ describe('接入你的 AI 助手', () => {
     const key2 = localStorage.getItem('qidian.agent.key')!;
     expect(key2).not.toBe(key);
     expect(first()).toContain(`key=${key2}`);
-    // 注意事项补的两条；本机版折叠在最后
+    // 换钥匙也不发请求
+    expect(calls.filter((c) => c.method !== 'GET' || c.url.startsWith(ENDPOINT) || c.url.includes('supabase.co'))).toEqual([]);
+    // 注意事项；本机版折叠在最后
     const notes = container.querySelector('.agent-notes')!.textContent!;
     expect(notes).toContain('专属网址等于你的身份，不要外传');
     expect(notes).toContain('境外');
@@ -216,11 +231,55 @@ describe('接入你的 AI 助手', () => {
     expect(local.open).toBe(false);
     expect(local.textContent).toContain('不想经过我们的接入点');
     expect(container.querySelector('.agent-page')!.lastElementChild).toBe(local);
-    // 再打开还在
+    // 再打开还是这一把，不会自动换
     await mounted!.unmount();
     mounted = null;
     const again = await openApp('#/agent', null);
+    expect(localStorage.getItem('qidian.agent.key')).toBe(key2);
     expect(again.container.querySelector('.agent-quick .agent-prompt .agent-pre')!.textContent).toBe(agentPrompt({ endpoint: ENDPOINT, key: key2, nickname: '小王' }));
+  });
+
+  it('这台设备已经有钥匙：打开接入页照旧用原来那把，不自动换', async () => {
+    withAgent();
+    const old = makeKey((b) => b.fill(7));
+    localStorage.setItem('qidian.agent.key', old);
+    const { container } = await openApp('#/agent', null);
+    expect(localStorage.getItem('qidian.agent.key')).toBe(old);
+    expect(container.querySelector('.agent-quick .agent-prompt .agent-pre')!.textContent).toBe(agentPrompt({ endpoint: ENDPOINT, key: old }));
+  });
+
+  it('浏览器存不了东西（隐私模式等）：照样给一把钥匙，但明说只在这次打开期间有效、刷新就会变', async () => {
+    withAgent();
+    // 换上一个存不了钥匙的 localStorage（别的照常转给真的那个）
+    const real = localStorage;
+    const KEY = 'qidian.agent.key';
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => (k === KEY ? null : real.getItem(k)),
+      setItem: (k: string, v: string) => {
+        if (k === KEY) throw new DOMException('存不了', 'QuotaExceededError');
+        real.setItem(k, v);
+      },
+      removeItem: (k: string) => real.removeItem(k),
+      clear: () => real.clear(),
+      key: (i: number) => real.key(i),
+      get length() {
+        return real.length;
+      },
+    });
+    try {
+      const { container } = await openApp('#/agent', null);
+      const quick = container.querySelector('.agent-quick')!;
+      expect(real.getItem(KEY)).toBeNull();
+      const prompt = quick.querySelector('.agent-prompt .agent-pre')!.textContent!;
+      const key = /key=(qk_[A-Za-z0-9_-]+)/.exec(prompt)?.[1] ?? '';
+      expect(isKey(key)).toBe(true);
+      const warn = quick.querySelector('.agent-warn[role="status"]')!.textContent!;
+      expect(warn).toContain('存不了东西');
+      expect(warn).toContain('只在这次打开期间有效');
+      expect(warn).toContain('刷新');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

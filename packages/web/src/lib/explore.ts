@@ -53,4 +53,6 @@ export const NAV: readonly { path: string; label: string; icon: IconName; owns: 
   { path: 'mine', label: '我的方向', icon: 'target', owns: ['mine', 'select', 'cards'] },
   { path: 'explore', label: '浏览全图', icon: 'compass', owns: ['explore', ...EXPLORE_VIEWS.flatMap((v) => v.owns)] },
   { path: '', label: '概览', icon: 'home', owns: ['', 'start', 'hubs', 'missing', 'perspectives', 'perspective'] },
+  // 接入页原来只在页脚，不好找：放进顶部导航（页脚的链接也留着）。
+  { path: 'agent', label: '接入 AI 助手', icon: 'link', owns: ['agent'] },
 ];

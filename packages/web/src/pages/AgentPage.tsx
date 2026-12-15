@@ -1,6 +1,7 @@
 /**
  * 「接入你的 AI 助手」（#/agent）。网站的公开配置（data/site.json）里有远程接入点时，
- * 最上面只给一句话：填称呼（可不填）、点一下生成专属网址，复制那句话发给自己的助手——助手去读接入说明、替用户把连接器配好（先问用户）。
+ * 最上面只给一句话：打开这页时这台设备还没有钥匙，就在浏览器里自动生成一把（不发任何请求，身份要到第一次写的时候才建），
+ * 默认就是带钥匙的专属网址；填称呼（可不填），复制那句话发给自己的助手——助手去读接入说明、替用户把连接器配好（先问用户）。
  * 各家客户端的手动步骤、助手会读到的整段说明都折叠在下面。
  * 钥匙在这台设备的浏览器里随机生成、只存在这里（localStorage），接入点只存它的散列。
  * 本机版（npx）放在最后、折叠起来；接入点没配置时只显示本机版，不出现点不动的按钮。
@@ -96,27 +97,36 @@ function CopyBlock({ label, text, hint, className }: { label: string; text: stri
   );
 }
 
-/** 最上面：填称呼 → 生成专属网址 → 复制一句话发给助手。手动步骤和整段说明折叠在下面。 */
+/**
+ * 这台设备的钥匙：存过就用原来那把（绝不自动换）；没有就在浏览器里生成一把并存下。
+ * saved 为 false 表示浏览器存不了（隐私模式等），这把钥匙只在这次打开期间有效。
+ * 重复调用也只生成一次：第二次读得到第一次存下的那把。
+ */
+function deviceKey(): { key: string; saved: boolean } {
+  const k = readStore(KEY_STORE);
+  if (KEY_PATTERN.test(k)) return { key: k, saved: true };
+  return freshKey();
+}
+
+function freshKey(): { key: string; saved: boolean } {
+  const k = makeKey((b) => crypto.getRandomValues(b));
+  writeStore(KEY_STORE, k);
+  return { key: k, saved: readStore(KEY_STORE) === k };
+}
+
+/** 最上面：称呼（可不填）→ 复制一句话发给助手。钥匙打开就有；手动步骤和整段说明折叠在下面。 */
 function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
-  const [key, setKey] = useState(() => {
-    const k = readStore(KEY_STORE);
-    return KEY_PATTERN.test(k) ? k : '';
-  });
+  const [{ key, saved }, setDeviceKey] = useState(deviceKey);
   const [name, setName] = useState(() => readStore(NAME_STORE));
   const [readOnly, setReadOnly] = useState(false);
   const nameBad = name.trim().length > LIMITS.nickname ? `称呼最多 ${LIMITS.nickname} 个字。` : nicknameReserved(name.trim()) ? MSG.nickReserved : '';
-  const access: AgentAccess = { endpoint, key: readOnly ? undefined : key || undefined, nickname: readOnly || nameBad ? undefined : name };
+  const access: AgentAccess = { endpoint, key: readOnly ? undefined : key, nickname: readOnly || nameBad ? undefined : name };
   const c = remoteConfigs(access);
 
-  const generate = () => {
-    const k = makeKey((b) => crypto.getRandomValues(b));
-    writeStore(KEY_STORE, k);
-    setKey(k);
-    setReadOnly(false);
-  };
   const replace = () => {
     if (!window.confirm('换一把钥匙就是换一个新身份：用旧网址写过的评论，以后不能再改、不能再删。确定要换吗？')) return;
-    generate();
+    setDeviceKey(freshKey());
+    setReadOnly(false);
   };
   const onName = (v: string) => {
     setName(v);
@@ -132,32 +142,25 @@ function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
           <span>称呼（可不填，不填显示为「游客-XXXX」）</span>
           <input className="input" value={name} maxLength={LIMITS.nickname + 10} placeholder="例如：小王" onChange={(e) => onName(e.target.value)} aria-invalid={nameBad ? true : undefined} />
         </label>
-        {key ? (
-          <button type="button" className="btn" onClick={replace}>
-            <Icon name="link" size={14} />
-            换一把
-          </button>
-        ) : (
-          <button type="button" className="btn btn-primary" onClick={generate}>
-            <Icon name="link" size={14} />
-            生成专属网址
-          </button>
-        )}
+        <button type="button" className="btn" onClick={replace}>
+          <Icon name="link" size={14} />
+          换一把
+        </button>
       </div>
       {nameBad ? <p className="agent-warn">{nameBad}这次生成的网址里不带称呼。</p> : null}
       <div className="agent-quick-mode" role="radiogroup" aria-label="网址的种类">
         <label>
-          <input type="radio" name="agent-mode" checked={!readOnly} onChange={() => setReadOnly(false)} disabled={!key} /> 专属网址（能读能写）
+          <input type="radio" name="agent-mode" checked={!readOnly} onChange={() => setReadOnly(false)} /> 专属网址（能读能写）
         </label>
         <label>
-          <input type="radio" name="agent-mode" checked={readOnly || !key} onChange={() => setReadOnly(true)} /> 不要身份、只读的网址
+          <input type="radio" name="agent-mode" checked={readOnly} onChange={() => setReadOnly(true)} /> 不要身份、只读的网址
         </label>
       </div>
       <CopyBlock
         label="发给 AI 助手的一句话"
         text={agentPrompt(access)}
         className="agent-prompt"
-        hint={access.key ? undefined : key ? '只读：助手只能读图、读评论，不能写。' : '还没生成专属网址：这句话只能让助手读图、读评论，不能写。要写评论、表态，先点「生成专属网址」。'}
+        hint={access.key ? undefined : '只读：助手只能读图、读评论，不能写。要写评论、表态，切回「专属网址」。'}
       />
       <p className="muted small agent-quick-note">
         适合能运行命令或改配置文件的助手（Claude Code、Cursor 等）；聊天类应用请看下面的「手动添加」。{access.key ? '这句话里的专属网址等于你的身份，不要发给别人。' : ''}
@@ -165,12 +168,18 @@ function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
       {access.key ? (
         <p className="agent-warn">
           <strong>专属网址就是你的身份，不要外传。</strong>
-          网址里那一段 key=… 是只存在这台设备浏览器里的钥匙（我们只存它的散列）；拿到网址的人就能以你的身份写评论。换一把就是新身份，旧评论不能再改。换了设备想用同一个身份，就把网址自己带过去。
+          网址里那一段 key=… 是打开这页时在这台设备的浏览器里生成的钥匙，只存在这里（第一次写评论时我们才建游客身份，也只存它的散列）；拿到网址的人就能以你的身份写评论。换一把就是新身份，旧评论不能再改。换了设备想用同一个身份，就把网址自己带过去。
         </p>
       ) : null}
+      {saved ? null : (
+        <p className="agent-warn" role="status">
+          <strong>这个浏览器存不了东西（比如隐私模式），这把钥匙只在这次打开期间有效：刷新或重新打开这页就会换成新的。</strong>
+          用它写过的评论，换了以后就不能再改、不能再删。想一直用同一个身份，请把专属网址自己存好。
+        </p>
+      )}
       <details className="agent-fold">
         <summary>手动添加（聊天类应用，或想自己填）</summary>
-        <CopyBlock label={access.key ? '专属网址' : '只读网址'} text={c.url} hint={access.key ? undefined : key ? '只读网址谁都能用，不代表你的身份。' : '还没生成专属网址：这个只读网址能读图、读评论，不能写。'} />
+        <CopyBlock label={access.key ? '专属网址' : '只读网址'} text={c.url} hint={access.key ? undefined : '只读网址谁都能用，不代表你的身份。'} />
         <ClientSteps c={c} hasKey={!!access.key} />
       </details>
       <details className="agent-fold">

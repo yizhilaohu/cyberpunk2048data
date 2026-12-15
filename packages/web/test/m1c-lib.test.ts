@@ -266,8 +266,9 @@ describe('浏览全图', () => {
     expect(lastView()).toBe('endings');
   });
 
-  it('顶栏正好三个标签；每个页面最多归一个标签', () => {
-    expect(NAV.map((x) => x.label)).toEqual(['我的方向', '浏览全图', '概览']);
+  it('顶栏四个标签（接入 AI 助手放在最后）；每个页面最多归一个标签', () => {
+    expect(NAV.map((x) => x.label)).toEqual(['我的方向', '浏览全图', '概览', '接入 AI 助手']);
+    expect(NAV.at(-1)).toMatchObject({ path: 'agent', owns: ['agent'] });
     const owned = NAV.flatMap((x) => x.owns);
     expect(new Set(owned).size).toBe(owned.length);
   });

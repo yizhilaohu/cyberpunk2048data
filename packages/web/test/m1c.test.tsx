@@ -133,7 +133,7 @@ describe('起步页', () => {
 describe('顶栏和浏览全图', () => {
   it('顶栏只有三个标签；右上角是「改方向」和已选个数', async () => {
     const { container } = await openApp('#/', { selection: 'd=D3' });
-    expect([...container.querySelectorAll('.topnav .pill')].map((a) => a.textContent)).toEqual(['我的方向', '浏览全图', '概览']);
+    expect([...container.querySelectorAll('.topnav .pill')].map((a) => a.textContent)).toEqual(['我的方向', '浏览全图', '概览', '接入 AI 助手']);
     const edit = container.querySelector('.topbar-tools a.pill-strong')!;
     expect(edit.getAttribute('href')).toBe('#/select');
     expect(edit.textContent).toContain('改方向');
