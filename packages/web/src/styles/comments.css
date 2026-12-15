@@ -1242,9 +1242,45 @@ body:has(.cm-basket-bar) .footer {
   white-space: nowrap;
 }
 
-/* 接入页最上面一步到位：称呼、生成专属网址、网址的种类 */
+/* 接入页最上面一句话：称呼、生成专属网址、网址的种类，下面是醒目的复制框 */
 .agent-quick .agent-code {
   margin-top: var(--sp-3);
+}
+
+.agent-quick-lead {
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+
+.agent-prompt {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.agent-prompt .agent-pre,
+.agent-prompt .agent-pre code {
+  font-family: inherit;
+  font-size: var(--fs-15);
+  line-height: var(--lh-read);
+}
+
+.agent-quick-note {
+  margin: var(--sp-2) 0 0;
+}
+
+/* 手动添加、助手会读到的说明：默认折叠 */
+.agent-fold {
+  margin-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-3);
+}
+
+.agent-fold > summary {
+  cursor: pointer;
+  font-weight: var(--fw-semibold);
+}
+
+.agent-fold[open] > summary {
+  margin-bottom: var(--sp-2);
 }
 
 .agent-quick-row {

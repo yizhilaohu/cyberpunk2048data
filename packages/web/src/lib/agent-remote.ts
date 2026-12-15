@@ -57,7 +57,15 @@ export const toolsUrl = (a: AgentAccess): string => `${base(a)}/tools`;
 export const callUrl = (a: AgentAccess, tool: string, args: Record<string, string | number | boolean> = {}): string => `${base(a)}/call/${tool}${query(a, args)}`;
 
 /**
- * 发给 agent 的那段说明（整段复制给不支持 MCP、但能发 HTTP 请求的 agent）。
+ * 接入页最上面那一句话：用户复制了发给自己的 AI 助手，助手去读说明、替用户配置连接器（先问用户）、配好之前先用普通 HTTP 帮忙。
+ * 钥匙（有的话）只在网址里。
+ */
+export function agentPrompt(a: AgentAccess): string {
+  return `请打开 ${guideUrl(a)} 读接入说明，照说明替我把「奇点纪元情景图谱」配置成${a.key ? '' : '只读的'} MCP 连接器，改任何配置前先问我；配好之前，先按说明里的普通 HTTP 方式帮我用。`;
+}
+
+/**
+ * 发给 agent 的那段说明（接入点的根地址回这段；接入页也能整段复制给打不开网址的 agent）。
  * 带钥匙时网址里就有钥匙（这段话是用户自己复制给自己的 agent 的）；接入点自己回这段话时从不带钥匙。
  */
 export function agentGuide(a: AgentAccess & { site: string }): string {
@@ -79,10 +87,8 @@ ${access}
 
 一、怎么调
 
-1. 你的客户端支持远程 MCP（HTTP 传输）：把这个网址加成 MCP 服务，工具会自己列出来。
-   ${mcpUrl(a)}
-
-2. 不支持 MCP：直接发 HTTP 请求。
+1. 支持远程 MCP 的客户端：照第二节配置成连接器，工具会自己列出来。
+2. 不支持 MCP，或连接器还没生效：直接发 HTTP 请求。
    读（GET，参数放在网址里；数组用英文逗号分开）：
    ${callUrl(a, 'search_nodes', { query: '机器人', limit: 5 })}
    ${callUrl(a, 'get_node', { id: 'N001' })}
@@ -98,7 +104,29 @@ ${access}
 用法提示：search_nodes 认得英文和常见的同义说法，按相关度排，结果多时先用 list_directions 找方向、再带 direction 筛；要列一批节点的某几个字段，用 get_nodes 或 search_nodes 的 fields；get_node 默认只给连线的简要（links=brief），要看依据用 links=full 或 get_edge。
 钥匙也可以不放在网址里，改放请求头：Authorization: Bearer <钥匙>。
 
-二、工具
+二、替用户把它配置成 MCP 连接器
+
+MCP 网址是 ${base(a)}/mcp（用户给你的网址里有 ${NICKNAME_PARAM}=… 就加上 ?${NICKNAME_PARAM}=…）。<钥匙> 是用户给你的网址里 ${KEY_PARAM}= 后面那段（qk_ 开头）；没有 ${KEY_PARAM} 就配成只读的（不加请求头），并告诉用户要写评论得到接入页 ${site}#/agent 生成专属网址。
+按你是哪种客户端：
+- Claude Code：先用 claude mcp get qidian 查有没有同名的，再运行
+  claude mcp add --transport http qidian --scope user "<MCP 网址>" --header "Authorization: Bearer <钥匙>"
+- Cursor：在 ~/.cursor/mcp.json 的 mcpServers 里合并这一项（没有文件就新建，别的项不动）：
+  "qidian": {"url": "<MCP 网址>", "headers": {"Authorization": "Bearer <钥匙>"}}
+- Codex：在 ~/.codex/config.toml 里加
+  [mcp_servers.qidian]
+  url = "<MCP 网址>"
+  http_headers = { "X-Qidian-Key" = "<钥匙>" }
+- 其它能改配置的客户端：照它的官方说明加 MCP 服务，传输方式 HTTP，网址同上，请求头 Authorization: Bearer <钥匙>（或 X-Qidian-Key: <钥匙>）；拿不准写法就别猜，告诉用户。
+- 改不了配置的（聊天类应用）：如实告诉用户，请他到接入页按「手动添加」做。
+配置的规矩：
+1. 先告诉用户要运行的命令或要改的文件、加进去什么（钥匙打码），他同意了再做。
+2. 钥匙只写进连接器配置的请求头，不写进别的文件、回答和评论。
+3. 已经有叫 qidian 的连接器时先问用户，不要覆盖。
+4. 配好后提醒用户：多数客户端要重开会话或重新连接才生效。
+5. 生效之前，用第一节的普通 HTTP 照常帮用户做事，不让他干等。
+6. 除了这个连接器，不装别的东西，不改别的设置。
+
+三、工具
 
 读：
 ${list(reads)}
@@ -106,7 +134,7 @@ ${list(reads)}
 写（要钥匙；公开可见，网站上标「经由 AI 助手」）：
 ${list(writes)}
 
-三、规矩
+四、规矩
 
 1. 评论是公开的，谁都看得到；不要写个人隐私（姓名、联系方式、单位等）。
 2. 写之前先确认用户想写这一条；写得具体（哪个节点、哪句话、为什么、依据），用中文；不要批量刷。有限频，whoami 能看大约还能写多少。

@@ -1,6 +1,7 @@
 /**
- * 「接入你的 AI 助手」（#/agent）。以网址为主：网站的公开配置（data/site.json）里有远程接入点时，
- * 最上面一步到位——填称呼（可不填）、点一下生成专属网址、复制；再给各家客户端怎么填、一段能整段发给 agent 的说明。
+ * 「接入你的 AI 助手」（#/agent）。网站的公开配置（data/site.json）里有远程接入点时，
+ * 最上面只给一句话：填称呼（可不填）、点一下生成专属网址，复制那句话发给自己的助手——助手去读接入说明、替用户把连接器配好（先问用户）。
+ * 各家客户端的手动步骤、助手会读到的整段说明都折叠在下面。
  * 钥匙在这台设备的浏览器里随机生成、只存在这里（localStorage），接入点只存它的散列。
  * 本机版（npx）放在最后、折叠起来；接入点没配置时只显示本机版，不出现点不动的按钮。
  */
@@ -9,7 +10,7 @@ import { PageHead } from '../components/Common.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { LIMITS, MSG, nicknameReserved, RATE } from '../comments/types.ts';
-import { agentGuide, KEY_PATTERN, makeKey, mcpUrl, type AgentAccess } from '../lib/agent-remote.ts';
+import { agentGuide, agentPrompt, KEY_PATTERN, makeKey, mcpUrl, type AgentAccess } from '../lib/agent-remote.ts';
 import { AGENT_TOOLS } from '../lib/agent-tools.ts';
 import { MCP_FILE, parseSiteFile, SITE_FILE, type SiteFile } from '../lib/site.ts';
 
@@ -66,7 +67,7 @@ function writeStore(k: string, v: string | null): void {
   }
 }
 
-function CopyBlock({ label, text, hint }: { label: string; text: string; hint?: string }) {
+function CopyBlock({ label, text, hint, className }: { label: string; text: string; hint?: string; className?: string }) {
   const toast = useToast();
   const [done, setDone] = useState(false);
   const copy = async () => {
@@ -79,7 +80,7 @@ function CopyBlock({ label, text, hint }: { label: string; text: string; hint?: 
     }
   };
   return (
-    <div className="agent-code">
+    <div className={className ? `agent-code ${className}` : 'agent-code'}>
       <div className="agent-code-head">
         <span>{label}</span>
         <button type="button" className="btn btn-sm" onClick={() => void copy()} aria-label={`复制${label}`}>
@@ -95,7 +96,7 @@ function CopyBlock({ label, text, hint }: { label: string; text: string; hint?: 
   );
 }
 
-/** 最上面：填称呼 → 生成专属网址 → 复制。 */
+/** 最上面：填称呼 → 生成专属网址 → 复制一句话发给助手。手动步骤和整段说明折叠在下面。 */
 function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
   const [key, setKey] = useState(() => {
     const k = readStore(KEY_STORE);
@@ -124,7 +125,8 @@ function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
 
   return (
     <section className="agent-section card agent-quick">
-      <h2 className="section-title">一步到位：给你的 AI 助手一个网址</h2>
+      <h2 className="section-title">发一句话给你的 AI 助手</h2>
+      <p className="agent-quick-lead">把下面这句话复制给它：它会读接入说明，替你把连接器配好（改配置前先问你）；配好之前先直接帮你用。</p>
       <div className="agent-quick-row">
         <label className="agent-quick-name">
           <span>称呼（可不填，不填显示为「游客-XXXX」）</span>
@@ -151,19 +153,31 @@ function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
           <input type="radio" name="agent-mode" checked={readOnly || !key} onChange={() => setReadOnly(true)} /> 不要身份、只读的网址
         </label>
       </div>
-      <CopyBlock label={access.key ? '专属网址' : '只读网址'} text={c.url} hint={access.key ? undefined : key ? '只读网址谁都能用，不代表你的身份。' : '还没生成专属网址：这个只读网址能读图、读评论，不能写。'} />
+      <CopyBlock
+        label="发给 AI 助手的一句话"
+        text={agentPrompt(access)}
+        className="agent-prompt"
+        hint={access.key ? undefined : key ? '只读：助手只能读图、读评论，不能写。' : '还没生成专属网址：这句话只能让助手读图、读评论，不能写。要写评论、表态，先点「生成专属网址」。'}
+      />
+      <p className="muted small agent-quick-note">
+        适合能运行命令或改配置文件的助手（Claude Code、Cursor 等）；聊天类应用请看下面的「手动添加」。{access.key ? '这句话里的专属网址等于你的身份，不要发给别人。' : ''}
+      </p>
       {access.key ? (
         <p className="agent-warn">
           <strong>专属网址就是你的身份，不要外传。</strong>
           网址里那一段 key=… 是只存在这台设备浏览器里的钥匙（我们只存它的散列）；拿到网址的人就能以你的身份写评论。换一把就是新身份，旧评论不能再改。换了设备想用同一个身份，就把网址自己带过去。
         </p>
       ) : null}
-      <ClientSteps c={c} hasKey={!!access.key} />
-      <div className="card agent-client">
-        <h3>不支持 MCP 的 agent：把这段话发给它</h3>
-        <p>能发 HTTP 请求（甚至只会打开网页）的 agent，读完这段就知道怎么读、怎么写、要守什么规矩。{access.key ? '这段话里带着你的钥匙，只发给你自己的 agent。' : ''}</p>
-        <CopyBlock label="给 agent 的说明" text={agentGuide({ ...access, site })} />
-      </div>
+      <details className="agent-fold">
+        <summary>手动添加（聊天类应用，或想自己填）</summary>
+        <CopyBlock label={access.key ? '专属网址' : '只读网址'} text={c.url} hint={access.key ? undefined : key ? '只读网址谁都能用，不代表你的身份。' : '还没生成专属网址：这个只读网址能读图、读评论，不能写。'} />
+        <ClientSteps c={c} hasKey={!!access.key} />
+      </details>
+      <details className="agent-fold">
+        <summary>查看助手会读到的说明</summary>
+        <p className="muted small">接入点的网址本身就回这段说明（不带钥匙）。打不开网址的助手，可以把整段复制给它{access.key ? '；这一版带着你的钥匙，只发给你自己的助手' : ''}。</p>
+        <CopyBlock label="给助手的说明" text={agentGuide({ ...access, site })} />
+      </details>
     </section>
   );
 }
@@ -171,7 +185,6 @@ function QuickStart({ endpoint, site }: { endpoint: string; site: string }) {
 function ClientSteps({ c, hasKey }: { c: ReturnType<typeof remoteConfigs>; hasKey: boolean }) {
   return (
     <>
-      <h3 className="agent-sub">各家客户端怎么填</h3>
       <div className="card agent-client">
         <h3>Claude Code</h3>
         <p>在终端里运行（--scope user 表示所有项目都能用）{hasKey ? '；钥匙放在请求头里，网址里就不带钥匙' : ''}：</p>
