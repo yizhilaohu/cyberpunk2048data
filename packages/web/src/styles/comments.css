@@ -1335,3 +1335,155 @@ body:has(.cm-basket-bar) .footer {
 .agent-local[open] > summary {
   margin-bottom: var(--sp-3);
 }
+
+/* 回应和作者的确认（评论闭环） */
+.cm-ack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: var(--fs-12);
+}
+
+.cm-ack-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--neutral-wash);
+  color: var(--ink-2);
+}
+
+.cm-ack.is-confirmed .cm-ack-tag {
+  background: var(--good-wash);
+  color: var(--good-ink);
+}
+
+.cm-ack.is-disputed .cm-ack-tag {
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+}
+
+.cm-ack-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 手机上按钮够大、好点 */
+@media (max-width: 640px) {
+  .cm-ack-actions {
+    width: 100%;
+  }
+  .cm-ack-actions .btn {
+    flex: 1 1 0;
+    min-height: 40px;
+  }
+}
+
+.cm-ack-hint {
+  margin: 6px 0 0;
+  color: var(--warn-ink);
+  font-size: var(--fs-12);
+}
+
+/* 顶栏的提醒：自己评论的新回复、状态变化 */
+.updates {
+  position: relative;
+}
+
+.updates-trigger {
+  position: relative;
+}
+
+.updates-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--crit);
+  color: #fff;
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  line-height: 18px;
+  text-align: center;
+}
+
+.updates-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.updates-title {
+  margin: 0 0 8px;
+  font-weight: var(--fw-semibold);
+}
+
+.updates-list {
+  display: grid;
+  gap: 10px;
+}
+
+.updates-item {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-13, 13px);
+}
+
+.updates-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.updates-comment {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.updates-line {
+  margin: 2px 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.updates-who {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+
+.updates-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+}
+
+/* 手机上弹层贴着屏幕两边 */
+@media (max-width: 640px) {
+  .updates {
+    position: static;
+  }
+  .updates-pop {
+    position: fixed;
+    top: var(--updates-top, 56px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}

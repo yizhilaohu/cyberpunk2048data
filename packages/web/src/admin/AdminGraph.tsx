@@ -16,6 +16,7 @@ import type { ChangeState, DraftReview, ReviewGraphEdge, ReviewGraphNode, Review
 import { parseSiteFile, SITE_FILE } from '../lib/site.ts';
 import { CopyBlock, siteAddress } from '../pages/AgentPage.tsx';
 import { nodeHref } from '../router.ts';
+import { LinkedComments, ResponsesPanel, type ResponseJob } from './DraftResponses.tsx';
 import { AdminError, createAdminClient, type AdminClient, type AdminKeyRow, type DraftListItem, type ReviewReply } from './client.ts';
 
 /** 接入点的网址（从网站的公开配置读）。 */
@@ -371,6 +372,8 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [problems, setProblems] = useState<{ title: string; messages: string[] } | null>(null);
   const [history, setHistory] = useState<DraftListItem[] | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [just, setJust] = useState<ResponseJob | null>(null);
 
   const load = useCallback(async () => {
     if (!client) return;
@@ -423,6 +426,8 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
     try {
       const out = await client.publish(d.rev);
       toast(out.message);
+      // 发布成功：接着以管理员的登录身份回应关联的评论（见 ResponsesPanel）。
+      if (out.responds_to?.length) setJust({ draftId: out.draft_id ?? d.id, commit: out.commit, respondsTo: out.responds_to, responses: out.responses ?? {} });
     } catch (e) {
       if (e instanceof AdminError && e.messages.length) setProblems({ title: e.message, messages: e.messages });
       else toast(errText(e), 'warn');
@@ -435,6 +440,7 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
   const groups = groupByNode(r);
   return (
     <div className="draft-panel">
+      <ResponsesPanel just={just} history={history} onDone={() => void load()} />
       {!d ? (
         <Empty icon="info" title="没有进行中的草稿">
           草稿由你的 AI 助手经管理员钥匙去改（「管理员钥匙」里生成），改完回到这里审阅、发布。也可以在「更新记录」里撤销某个版本，生成一份反向的草稿。
@@ -453,9 +459,8 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
               {r.summary.endings.added + r.summary.endings.removed + r.summary.endings.modified ? ` · 终局改动 ${r.summary.endings.added + r.summary.endings.removed + r.summary.endings.modified}` : ''} · 追加墓碑 {r.summary.tombstones}
             </p>
             {d.note ? <p className="draft-note">说明：{d.note}</p> : <p className="muted small">还没写说明（让助手用 draft_set_note 写；发布时放在提交说明里）。</p>}
-            {d.responds_to.length ? <p className="muted small">回应了 {d.responds_to.length} 条评论（下一版做回复评论）。</p> : null}
             <div className="draft-actions">
-              <button type="button" className="btn btn-primary" disabled={!r.publishable || !r.publish.configured || !!busy} onClick={() => void publish()}>
+              <button type="button" className="btn btn-primary" disabled={!r.publishable || !r.publish.configured || !!busy || dirty} title={dirty ? '回应评论的设置还没保存' : undefined} onClick={() => void publish()}>
                 {busy === 'publish' ? '正在发布…' : '发布'}
               </button>
               <button type="button" className="btn btn-sm" disabled={!r.ops.length || !!busy} onClick={() => void act('undo', () => client.undo(d.rev), '撤掉了最后一步。')}>
@@ -494,6 +499,8 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
               </div>
             ) : null}
           </section>
+
+          <LinkedComments client={client} draft={d} onSaved={load} onDirty={setDirty} />
 
           {r.conflicts.length || r.validation.errors.length || r.validation.warnings.length ? (
             <section className="card draft-check">

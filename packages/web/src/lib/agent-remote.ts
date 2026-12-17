@@ -91,7 +91,7 @@ export function agentPrompt(a: AgentAccess): string {
  * 接入页那一版给了 key，就在开头写明「<钥匙> 是什么」，好让打不开网址的助手照着用。
  * 网址里的例子一律不放钥匙：钥匙放请求头，key= 只作备选。
  */
-export function agentGuide(a: AgentAccess & { site: string; keyed?: boolean }): string {
+export function agentGuide(a: AgentAccess & { site: string; keyed?: boolean; admin?: boolean }): string {
   const site = a.site.endsWith('/') ? a.site : `${a.site}/`;
   const keyed = !!a.key || !!a.keyed;
   const nick = a.nickname?.trim() ?? '';
@@ -100,7 +100,9 @@ export function agentGuide(a: AgentAccess & { site: string; keyed?: boolean }): 
   const reads = AGENT_TOOLS.filter((t) => !t.writes);
   const writes = AGENT_TOOLS.filter((t) => t.writes);
   const list = (ts: typeof reads) => ts.map((t) => `- ${t.name}：${t.what}`).join('\n');
-  const access = keyed
+  const access = a.admin
+    ? `你用的是管理员钥匙（qa_ 开头，下面写作 <钥匙>）：读写都能用，写的评论算管理员本人写的（网站上标「管理员」）；另有一组改图的工具，只改草稿，发布要用户到网站管理页 ${site}#/admin 审阅后点发布。钥匙就是管理员身份：只用来调这个接入点，不要写进评论，不要转述或转给别人。`
+    : keyed
     ? `你用的是专属网址：读写都能用。钥匙（网址里 ${KEY_PARAM}= 后面那段，qk_ 开头，下面写作 <钥匙>）就是用户在这个网站上的游客身份：只用来调这个接入点，不要写进评论，不要转述或转给别人。${a.key ? `\n<钥匙> 是：${a.key}` : ''}`
     : `这是只读的网址：读的工具都能用，写的工具会被拒绝。要写评论、表态，请用户到 ${site}#/agent 领一个专属网址（网址里带一把钥匙）。`;
   const nickLine = nick
@@ -109,7 +111,7 @@ export function agentGuide(a: AgentAccess & { site: string; keyed?: boolean }): 
   return `「奇点纪元」情景图谱 · 接入说明（给 AI 助手看）
 
 这张图把 2026 到 2055 年技术与社会可能怎样演变，写成一个个可判定的节点（门槛、里程碑、事件）和连线（前提、促进、抑制、互斥），最后汇到几十种终局。它不预测哪种未来会发生。
-你可以经下面的接入点读图、读评论${keyed ? '，并以游客身份写评论、表态、建议文献' : ''}。只提议，不改图。
+${a.admin ? '你可以经下面的接入点读图、读评论，以管理员本人的身份写评论、表态，并在草稿里改图（改图工具只改草稿；没有发布的工具，发布由用户在网站上做）。' : `你可以经下面的接入点读图、读评论${keyed ? '，并以游客身份写评论、表态、建议文献' : ''}。只提议，不改图。`}
 
 网站：${site}
 接入点：${base(a)}

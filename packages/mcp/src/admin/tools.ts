@@ -337,7 +337,7 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
   def({
     name: 'draft_mark_responded',
     title: '标记回应了哪些评论（管理员）',
-    description: `记下这份草稿回应了哪些评论（mark responded comments；评论编号用 list_comments 查）。现在只记下来，发布后怎么回复评论下一版再做。remove=true 是去掉。${PUBLISH_HINT('网站的管理页')}`,
+    description: `记下这份草稿回应了哪些评论（mark responded comments；评论编号用 list_comments 查）。发布成功后，网站会把这些评论改成「已采纳」（管理员可以在管理页改成「已解决」、改回复文字或去掉某条），并以管理员的名义回复一条带差异页链接的说明，请评论者确认。remove=true 是去掉。${PUBLISH_HINT('网站的管理页')}`,
     input: z.object({ comment_ids: commentIds.describe('评论编号（UUID），一次最多 50 个。'), remove: z.boolean().optional().describe('true 表示从列表里去掉。') }),
     annotations: EDIT,
     run: (ctx, a: { comment_ids: string[]; remove?: boolean }) =>

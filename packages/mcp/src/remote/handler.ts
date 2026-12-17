@@ -256,9 +256,9 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger; 
       if (route === '/tools') return tools(caller);
       if (route === '/') {
         // 按这次请求带没带钥匙、有没有称呼生成说明；说明里从不写钥匙本身（只说带了），钥匙由助手从用户给的网址里取。
-        const guide = agentGuide({ endpoint, site: env.site, keyed: !!caller.key, nickname: caller.nickname || undefined });
-        const head = caller.admin ? `这次带的是管理员钥匙（qa_ 开头）：除了下面说的读写，还多出一组改图的工具（只改草稿，见 ${endpoint}/tools；没有发布的工具，改完请用户到网站管理页审阅发布：${adminPage}）。经这把钥匙写的评论算管理员本人写的。\n\n` : '';
-        return new Response(head + guide, { headers: { ...COMMON, 'content-type': 'text/plain; charset=utf-8' } });
+        // 按这次请求带的钥匙种类生成：管理员钥匙、专属网址、只读。
+        const guide = agentGuide({ endpoint, site: env.site, keyed: !!caller.key, admin: !!caller.admin, nickname: caller.nickname || undefined });
+        return new Response(guide, { headers: { ...COMMON, 'content-type': 'text/plain; charset=utf-8' } });
       }
       return fail(`没有这个地址。说明见 ${endpoint}`, 404);
     } catch (e) {

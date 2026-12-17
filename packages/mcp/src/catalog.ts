@@ -30,7 +30,7 @@ export function instructions(mode: Mode): string {
 - 连线四种关系（relations）：前提（A 达成了 B 才可能达成）、促进（A 让 B 更快或更可能）、抑制（A 阻碍 B）、互斥（两者不能同时成立，没有方向）。
 - 年份是粗略估计，不是预测；现状（已达成、已起步、尚无迹象）按 2026 年底的公开信息判断。
 
-你能做的（only propose, never edit the graph）：读图（search_nodes、get_node、get_edge、list_directions、list_endings、list_segments、get_segment、trace_to_ending）、读评论（list_comments）、写评论和表态（add_comment、comment_on_node_set、reply_comment、react）、帮人挑一组节点并给出网站链接（make_node_set_link）、建议文献（suggest_reference）、改删自己写的（edit_my_comment、delete_my_comment）。没有改图、管理员、隐藏、改状态的工具。
+你能做的（only propose, never edit the graph）：读图（search_nodes、get_node、get_edge、list_directions、list_endings、list_segments、get_segment、trace_to_ending）、读评论（list_comments）、写评论和表态（add_comment、comment_on_node_set、reply_comment、react）、帮人挑一组节点并给出网站链接（make_node_set_link）、建议文献（suggest_reference）、改删自己写的（edit_my_comment、delete_my_comment）、看自己评论的动静和确认管理员的回应（list_my_comments、my_updates、respond_to_resolution）。没有改图、管理员、隐藏、改状态的工具。
 
 请遵守：
 1. 评论是公开的，网站上谁都看得到；不要写个人隐私（姓名、联系方式、单位等）。
@@ -41,6 +41,7 @@ export function instructions(mode: Mode): string {
 6. 有限频：评论每 10 分钟 ${RATE.comment.per10} 条、每天 ${RATE.comment.perDay} 条；表态每 10 分钟 ${RATE.reaction.per10} 次、每天 ${RATE.reaction.perDay} 次；修改每 10 分钟 ${RATE.edit.per10} 次、每天 ${RATE.edit.perDay} 次。写之前先确认用户想写，别批量刷。whoami 能看大约还能写多少。
 7. ${network}，内地网络可能需要开启代理；连不上时如实告诉用户。
 ${identity}
+9. 管理员按评论改了图以后，会把评论改成「已采纳」或「已解决」并回复差异页链接。用户问起「我的评论怎么样了」时用 my_updates；要确认时，先把 diff_link 给用户看、问用户，再按用户的意思调 respond_to_resolution，不要替用户确认。
 
 用法提示：
 - search_nodes 认得英文和常见的同义说法（例如 coding agent、LLM、robot），按相关度排；结果多时，先用 list_directions 找到方向，再带 direction 筛会更准。
@@ -312,6 +313,44 @@ export const TOOLS: readonly ToolDef[] = [
     input: z.object({ comment_id: commentId }),
     annotations: { ...WRITE, destructiveHint: true, idempotentHint: true },
     run: T.deleteMyComment,
+  }),
+  // ---------------------------------------------------------------- 自己的评论、回应和确认
+  def({
+    name: 'list_my_comments',
+    title: '自己写的评论',
+    description:
+      '列出自己（这个身份）写的顶层评论和它们现在的状态、作者确认、最后一条回复（list my comments）。管理员按评论改了图的，会带 diff_link（差异页链接）。还没有身份时是空的。',
+    input: z.object({ limit: z.number().int().min(1).max(200).optional().describe('最多几条，默认 50，按最近动静排。') }),
+    annotations: READ,
+    run: T.listMyComments,
+  }),
+  def({
+    name: 'my_updates',
+    title: '自己评论的新动静',
+    description:
+      '自己（这个身份）写的评论，上次看过以后有了新回复或状态变了的（my updates since last seen），带谁回复了什么、新的状态、diff_link（管理员改图后的差异页链接）。' +
+      '把这些告诉用户、给用户看 diff_link；用户看过以后再带 mark_seen=true 调一次，记下看过，下次只列这以后的。只记时间，不发任何通知。',
+    input: z.object({
+      mark_seen: z.boolean().optional().describe('记下看过（到这批里最晚的那条为止）。默认不记。'),
+      limit: z.number().int().min(1).max(100).optional().describe('最多几条评论，默认 50。'),
+    }),
+    annotations: { ...WRITE, idempotentHint: true, openWorldHint: false },
+    run: T.myUpdates,
+  }),
+  def({
+    name: 'respond_to_resolution',
+    title: '确认管理员的回应',
+    description:
+      '管理员按自己的评论改了图（状态「已采纳」或「已解决」）以后，作者本人确认（respond to a resolution）：confirmed 确认没问题（状态不变），disputed 还有问题（状态回到「待处理」；note 里写哪里还不对，会作为一条回复发出）。' +
+      '只能对自己写的评论点。调之前必须先把 diff_link 给用户看、问用户的意见，由用户决定选哪一个；不要替用户决定。',
+    input: z.object({
+      comment_id: commentId,
+      choice: z.enum(['confirmed', 'disputed']).describe('confirmed 确认没问题；disputed 还有问题。'),
+      note: z.string().trim().max(LIMITS.body).optional().describe('选 disputed 时可以带：哪里还不对（公开可见，作为一条回复发出）。'),
+      nickname,
+    }),
+    annotations: WRITE,
+    run: T.respondToResolution,
   }),
 ];
 

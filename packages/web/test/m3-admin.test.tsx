@@ -56,6 +56,8 @@ function fakeClient(over: Partial<AdminClient> = {}): AdminClient & { calls: str
       return { published: true, commit: 'f'.repeat(40), title: 'Update graph', files: [], ids: {}, marked: true, message: '已发布到 main。' };
     },
     revert: async () => ({ rev: 1, steps: 1 }),
+    setResponses: async (rev) => (calls.push(`responses ${rev}`), rev + 1),
+    setRespondsTo: async (rev) => (calls.push(`responds ${rev}`), rev + 1),
     keys: async () => keys,
     async createKey(label, dump) {
       calls.push(`create ${label} ${dump.length > 0}`);
@@ -160,7 +162,7 @@ describe('改图草稿', () => {
   it('审阅：计数、说明、回应的评论、检查（只列新带来的）、局部图、按节点分组的改前改后、每一步、以前的草稿', async () => {
     const { container } = await mount(<DraftPanel client={fakeClient()} />, await adminApi());
     const text = container.textContent ?? '';
-    for (const s of ['草稿 #7', '节点：新加 1，删除 1，修改 1', '说明：合并重复的台阶', '回应了 1 条评论', '警告：节点 N21 新的门槛：没有去路', '2 条线改连到 N2', '把节点 N4 并进 N2：同一件事', '已发布（abc1234）']) expect(text).toContain(s);
+    for (const s of ['草稿 #7', '节点：新加 1，删除 1，修改 1', '说明：合并重复的台阶', '发布后回应这些评论（1 条）', '警告：节点 N21 新的门槛：没有去路', '2 条线改连到 N2', '把节点 N4 并进 N2：同一件事', '已发布（abc1234）']) expect(text).toContain(s);
     // 新加的边跟着起点 N1 分在一组
     const groups = [...container.querySelectorAll('.draft-group')];
     expect(groups[0]!.textContent).toContain('N1 促进 N21');

@@ -125,7 +125,7 @@ describe('普通 HTTP 那张脸：不带钥匙', () => {
     expect(named.text).toContain('name=%E5%B0%8F%E7%8E%8B');
     expect(named.text).not.toContain(k);
     const t = await send('/tools');
-    expect(t.json.tools).toHaveLength(19);
+    expect(t.json.tools).toHaveLength(22);
     const sn = t.json.tools.find((x: any) => x.name === 'search_nodes');
     expect(sn.writes).toBe(false);
     expect(sn.params.properties.limit.type).toBe('integer');
@@ -346,11 +346,11 @@ describe('普通 HTTP 那张脸：带钥匙写', () => {
 });
 
 describe('MCP 那张脸（官方客户端，HTTP 传输）', () => {
-  it('不带钥匙：列出 19 个工具、能读；写的工具回出错并指路', async () => {
+  it('不带钥匙：列出 22 个工具、能读；写的工具回出错并指路', async () => {
     const c = await mcpClient();
     expect(c.getInstructions()).toContain('专属网址');
     const { tools } = await c.listTools();
-    expect(tools).toHaveLength(19);
+    expect(tools).toHaveLength(22);
     const r = await c.callTool({ name: 'search_nodes', arguments: { query: '机器人' } });
     expect(r.isError).toBeFalsy();
     const w = await c.callTool({ name: 'add_comment', arguments: { target_kind: 'node', target_id: 'N1', type: '其他', body: '经 MCP 不带钥匙' } });
@@ -380,7 +380,7 @@ describe('MCP 新协议（2026-07-28，按请求的信封）', () => {
     const key = usedKeys[0]!;
     const c = await mcpClient('', { authorization: `Bearer ${key}` }, true);
     expect(c.getNegotiatedProtocolVersion()).toBe('2026-07-28');
-    expect((await c.listTools()).tools).toHaveLength(19);
+    expect((await c.listTools()).tools).toHaveLength(22);
     const r = await c.callTool({ name: 'get_node', arguments: { id: 'N1' } });
     expect(r.isError).toBeFalsy();
     const signups = sb.counts().signups;

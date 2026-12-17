@@ -6,7 +6,7 @@
  * - 节点的版本线（节点页里）：动过这个节点的版本。
  * 版本列表和每个版本的 diff 都是网站构建时由 git 历史算好的静态文件（src/lib/graph-edit.ts），用到才取。
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAdminClient } from '../admin/AdminGraph.tsx';
 import { AdminError } from '../admin/client.ts';
 import { PageHead } from '../components/Common.tsx';
@@ -118,11 +118,11 @@ function show(v: unknown): string {
   return String(v);
 }
 
-function VersionRecordCard({ r, focus }: { r: VersionRecord; focus: boolean }) {
+function VersionRecordCard({ r, focus, first = false }: { r: VersionRecord; focus: boolean; first?: boolean }) {
   const { model } = useData();
   const live = r.kind === 'nodes' && model.indexOf.has(r.id);
   return (
-    <li className={`draft-rec is-${r.state}${focus ? ' is-focus' : ''}`} id={focus ? 'focus' : undefined}>
+    <li className={`draft-rec is-${r.state}${focus ? ' is-focus' : ''}`} id={focus && first ? 'focus' : undefined}>
       <div className="draft-rec-head">
         <span className={`draft-tag is-${r.mergedInto ? 'merged' : r.state}`}>{r.mergedInto ? '合并' : STATE_TEXT[r.state]}</span>
         <span className="muted small">{KIND_TEXT[r.kind]}</span>
@@ -170,6 +170,9 @@ function VersionRecordCard({ r, focus }: { r: VersionRecord; focus: boolean }) {
 export function VersionPage({ commit }: { commit: string }) {
   const route = useRoute();
   const focus = route.params.get('focus') ?? '';
+  // 可以标出几个编号（逗号隔开；评论回复里的差异页链接就是这样）。
+  const focusIds = useMemo(() => new Set(focus.split(',').map((x) => x.trim()).filter(Boolean)), [focus]);
+  const touches = useCallback((r: VersionRecord) => focusIds.has(r.id) || (!!r.from && focusIds.has(r.from)) || (!!r.to && focusIds.has(r.to)) || (!!r.mergedInto && focusIds.has(r.mergedInto)), [focusIds]);
   const from = route.params.get('from') ?? '';
   const v = useVersions();
   const { model } = useData();
@@ -197,15 +200,28 @@ export function VersionPage({ commit }: { commit: string }) {
   const records = useMemo(() => {
     if (!files || files === 'failed') return [];
     const all = composeRecords(files, labels);
-    if (!focus) return all;
-    const touches = (r: VersionRecord) => r.id === focus || r.from === focus || r.to === focus;
+    if (!focusIds.size) return all;
     return [...all.filter(touches), ...all.filter((r) => !touches(r))];
-  }, [files, labels, focus]);
+  }, [files, labels, focusIds, touches]);
   useEffect(() => {
     if (focus && records.length) document.getElementById('focus')?.scrollIntoView?.({ block: 'center' });
   }, [focus, records]);
 
   if (v === 'loading') return <div className="page"><p className="muted">正在读取……</p></div>;
+  if (!entry && /^[0-9a-f]{40}$/.test(commit)) {
+    // 完整的提交号但列表里还没有：多半是刚发布、网站还没重新发布完（评论回复里的链接发布后马上就能点）。
+    return (
+      <div className="page">
+        <PageHead crumbs={[['概览', href('')], ['更新记录', href('versions')], [commit.slice(0, 7), undefined]]} icon="timeline" title="这一版刚发布" />
+        <Empty icon="info" title="这一版刚发布，网站几分钟后更新，请稍后刷新">
+          <button type="button" className="btn btn-sm" onClick={() => location.reload()}>
+            刷新
+          </button>{' '}
+          <a href={href('versions')}>看更新记录</a>
+        </Empty>
+      </div>
+    );
+  }
   if (!entry) {
     return (
       <div className="page">
@@ -264,7 +280,7 @@ export function VersionPage({ commit }: { commit: string }) {
       ) : null}
       {focus ? (
         <p className="muted small">
-          标出了 <span className="mono">{focus}</span> 和连着它的线。<a href={href(`version/${entry.commit}`, from ? { from } : undefined)}>不标</a>
+          标出了 <span className="mono">{[...focusIds].slice(0, 12).join('、')}{focusIds.size > 12 ? ` 等 ${focusIds.size} 个` : ''}</span> 和连着它们的线。<a href={href(`version/${entry.commit}`, from ? { from } : undefined)}>不标</a>
         </p>
       ) : null}
       {entry.initial && !from ? (
@@ -277,8 +293,8 @@ export function VersionPage({ commit }: { commit: string }) {
         <Empty icon="info" title="没有图的改动" />
       ) : (
         <ul className="plain draft-recs">
-          {records.map((r) => (
-            <VersionRecordCard key={`${r.kind}:${r.id}`} r={r} focus={!!focus && (r.id === focus || r.from === focus || r.to === focus)} />
+          {records.map((r, i) => (
+            <VersionRecordCard key={`${r.kind}:${r.id}`} r={r} focus={touches(r)} first={i === 0} />
           ))}
         </ul>
       )}

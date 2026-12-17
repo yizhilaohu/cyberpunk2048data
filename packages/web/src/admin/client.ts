@@ -3,6 +3,7 @@
  * 生成管理员钥匙也在这里：钥匙在浏览器里生成（qa_ 开头，256 位随机），只显示一次；交给接入点的只有钥匙的散列，
  * 和用钥匙加密过的一份独立会话（管理员再输一次密码另登录得到的，接入点拿它以管理员身份写评论）。
  */
+import type { ChangedRecord, ResponseSetting } from '../lib/comment-loop.ts';
 import type { DraftReview } from '../lib/graph-edit.ts';
 import { makeAdminKey } from '../lib/agent-remote.ts';
 import { seal, sha256Hex } from '../lib/secure.ts';
@@ -24,6 +25,9 @@ export interface DraftListItem {
   updated_at: string;
   closed_at: string | null;
   published_commit: string | null;
+  /** 关联的评论、给它们的回应设置（第六份迁移以后才有回应设置）。 */
+  responds_to?: string[];
+  responses?: Record<string, ResponseSetting>;
 }
 
 export type ReviewReply = DraftReview & { publish: { configured: boolean; message: string } };
@@ -34,6 +38,13 @@ export interface PublishReply {
   title: string;
   files: string[];
   ids: Record<string, string>;
+  /** 这次动过的记录（算差异页标出哪些编号用）。 */
+  changed?: ChangedRecord[];
+  draft_id?: number;
+  /** 关联的评论和发布时定下的回应设置（含差异页标出的编号）；responses_saved 为 false 表示没能存进草稿（这次照样能回应，只是以后补做要重新算）。 */
+  responds_to?: string[];
+  responses?: Record<string, ResponseSetting>;
+  responses_saved?: boolean;
   marked: boolean;
   message: string;
 }
@@ -56,6 +67,10 @@ export interface AdminClient {
   undo(rev: number): Promise<void>;
   discard(rev: number): Promise<void>;
   publish(rev: number): Promise<PublishReply>;
+  /** 存回应设置（状态、回复文字），回新的 rev。 */
+  setResponses(rev: number, responses: Record<string, ResponseSetting>): Promise<number>;
+  /** 从这次回应里去掉评论：给还要回应的那些，回新的 rev。 */
+  setRespondsTo(rev: number, respondsTo: string[]): Promise<number>;
   revert(commit: string): Promise<{ rev: number; steps: number }>;
   keys(): Promise<AdminKeyRow[]>;
   /** 生成一把管理员钥匙：回钥匙本身（只这一次拿得到）。 */
@@ -99,6 +114,8 @@ export function createAdminClient(o: AdminClientOptions): AdminClient {
     undo: async (rev) => void (await call('POST', '/draft/undo', { rev })),
     discard: async (rev) => void (await call('POST', '/draft/discard', { rev })),
     publish: (rev) => call<PublishReply>('POST', '/draft/publish', { rev }),
+    setResponses: async (rev, responses) => (await call<{ rev: number }>('POST', '/draft/responses', { rev, responses })).rev,
+    setRespondsTo: async (rev, respondsTo) => (await call<{ rev: number }>('POST', '/draft/responds', { rev, responds_to: respondsTo })).rev,
     revert: (commit) => call<{ rev: number; steps: number }>('POST', '/revert', { commit }),
     keys: async () => (await call<{ keys: AdminKeyRow[] }>('GET', '/keys')).keys ?? [],
     async createKey(label, sessionDump) {

@@ -15,7 +15,7 @@ import { useToast } from '../components/Toast.tsx';
 import { Card, Empty, Seg } from '../components/ui.tsx';
 import { useComments } from '../comments/CommentsContext.tsx';
 import { DEMO_ADMIN } from '../comments/config.ts';
-import { downloadXlsx } from '../comments/export.ts';
+import { ackText, downloadXlsx } from '../comments/export.ts';
 import { goneText, KIND_LABEL, rowTarget, rowTouchesEnding, rowTouchesGroup, targetHref, targetLabel } from '../comments/target.ts';
 import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, isAgentSource, type CommentRow, type Target } from '../comments/types.ts';
 import { useData, useHistory } from '../data/DataContext.tsx';
@@ -349,9 +349,11 @@ export interface AdminFilter {
   hidden: 'all' | 'only' | 'none';
   /** 来源：全部、网页（含老数据）、经由 AI 助手。 */
   source: 'all' | 'web' | 'agent';
+  /** 作者对回应的确认（看顶层评论）：已确认、有异议、没回应（管理员回应过、作者还没点）。可选，老的筛选条件里没有。 */
+  ack?: '' | 'confirmed' | 'disputed' | 'none';
 }
 
-export const EMPTY_ADMIN_FILTER: AdminFilter = { dir: '', group: '', ending: '', type: '', status: '', from: '', to: '', author: '', hidden: 'all', source: 'all' };
+export const EMPTY_ADMIN_FILTER: AdminFilter = { dir: '', group: '', ending: '', type: '', status: '', from: '', to: '', author: '', hidden: 'all', source: 'all', ack: '' };
 
 export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: AdminFilter): CommentRow[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -374,6 +376,10 @@ export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: A
     if (f.hidden === 'none' && r.hidden) return false;
     if (f.source === 'agent' && !isAgentSource(r.source)) return false;
     if (f.source === 'web' && isAgentSource(r.source)) return false;
+    if (f.ack) {
+      const a = top ? ackText(top) : '';
+      if (a !== { confirmed: '已确认', disputed: '有异议', none: '没回应' }[f.ack]) return false;
+    }
     return true;
   });
 }
@@ -454,6 +460,16 @@ function AdminConsole({ nav }: { nav?: ReactNode }) {
         <Select label="终局" value={f.ending} onChange={set('ending')} options={model.bundle.endings.map((d) => ({ value: d.id, label: `${d.id} ${d.name}` }))} />
         <Select label="类型" value={f.type} onChange={set('type')} options={COMMENT_TYPES.map((t) => ({ value: t, label: t }))} />
         <Select label="状态" value={f.status} onChange={set('status')} options={COMMENT_STATUSES.map((t) => ({ value: t, label: t }))} />
+        <Select
+          label="作者确认"
+          value={f.ack ?? ''}
+          onChange={(v) => setF((x) => ({ ...x, ack: v as AdminFilter['ack'] }))}
+          options={[
+            { value: 'confirmed', label: '已确认' },
+            { value: 'disputed', label: '有异议' },
+            { value: 'none', label: '没回应' },
+          ]}
+        />
         <Select label="评论者方向" value={f.author} onChange={set('author')} options={authors} />
         <label className="cm-filter">
           <span>从</span>

@@ -155,7 +155,14 @@ describe('页面', () => {
 
   it('找不到的版本：说一句，给回到更新记录的链接', async () => {
     files['data/versions/index.json'] = { format: 1, versions: [] };
-    const { container } = await openApp(`#/version/${sha('f')}`);
+    const { container } = await openApp(`#/version/${sha('f').slice(0, 7)}`);
     expect(getByText(container, '更新记录里没有这个版本')).toBeTruthy();
+  });
+
+  it('完整提交号但列表里还没有（刚发布）：请稍后刷新，不报错', async () => {
+    files['data/versions/index.json'] = { format: 1, versions: [] };
+    const { container } = await openApp(`#/version/${sha('f')}?focus=N1,N2`);
+    expect(container.textContent).toContain('这一版刚发布，网站几分钟后更新，请稍后刷新');
+    expect(container.textContent).not.toContain('更新记录里没有这个版本');
   });
 });

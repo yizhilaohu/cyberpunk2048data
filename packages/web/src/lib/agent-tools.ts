@@ -20,6 +20,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   { name: 'list_comments', what: '某个对象下的评论，或全站最近的评论，带表态汇总', writes: false },
   { name: 'whoami', what: '有没有游客身份、称呼、大约还能写多少', writes: false },
   { name: 'make_node_set_link', what: '只生成一组节点的网站链接，什么也不写', writes: false },
+  { name: 'list_my_comments', what: '自己写的评论、现在的状态和作者确认，管理员改图的附差异页链接', writes: false },
   { name: 'add_comment', what: '对节点、连线、终局、方向、一段写评论（8 种类型）', writes: true },
   { name: 'comment_on_node_set', what: '把 2–50 个节点作为一组写评论', writes: true },
   { name: 'reply_comment', what: '回复一条评论', writes: true },
@@ -27,4 +28,6 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   { name: 'suggest_reference', what: '给节点或连线建议一条文献（待核实）', writes: true },
   { name: 'edit_my_comment', what: '改自己写的评论', writes: true },
   { name: 'delete_my_comment', what: '删自己写的评论', writes: true },
+  { name: 'my_updates', what: '自己评论上次看过以后的新回复、状态变化和差异页链接；可以记下看过', writes: true },
+  { name: 'respond_to_resolution', what: '管理员按自己的评论改图后，按用户的意思确认没问题或说还有问题', writes: true },
 ];

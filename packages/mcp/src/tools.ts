@@ -10,6 +10,7 @@ import { checkReference, cleanReference, referenceBody, referenceState, type Ref
 import { goneText, KIND_LABEL, rowTarget, targetDirections, targetHref, targetLabel } from '@cyberpunk2048data/web/comments/target.ts';
 import { threads } from '@cyberpunk2048data/web/comments/threads.ts';
 import {
+  ACKABLE,
   checkNewComment,
   COMMENT_TYPES,
   CommentsError,
@@ -24,10 +25,13 @@ import {
   type CommentRow,
   type CommentsApi,
   type CommentType,
+  type MyComment,
+  type MyReply,
   type NewComment,
   type Stats,
   type Target,
 } from '@cyberpunk2048data/web/comments/types.ts';
+import { diffLink } from '@cyberpunk2048data/web/lib/comment-loop.ts';
 import { linkGroups, traceBack, type Link } from '@cyberpunk2048data/web/lib/graph.ts';
 import { basketHref, edgeHref, endingHref, nodeHref, segmentHref, siteLink } from '@cyberpunk2048data/web/lib/hrefs.ts';
 import { directionInfo, type GraphModel } from '@cyberpunk2048data/web/lib/model.ts';
@@ -700,8 +704,8 @@ export async function whoami(ctx: ToolContext) {
   if (!session) return { ...base, identity: null, note: notes.none };
   return {
     ...base,
-    identity: { display: displayName({ nickname: '', authorId: session.userId }), kind: session.isAnonymous ? '游客' : '账号' },
-    quota: await quota(ctx, api),
+    identity: { display: displayName({ nickname: '', authorId: session.userId, byAdmin: session.isAdmin }), kind: session.isAdmin ? '管理员' : session.isAnonymous ? '游客' : '账号' },
+    quota: session.isAdmin ? { limits: '管理员不受限频。' } : await quota(ctx, api),
     note: notes.have,
   };
 }
@@ -848,4 +852,102 @@ export async function deleteMyComment(ctx: ToolContext, a: { comment_id: string 
   const api = await writer(ctx, l);
   const row = await call(() => api.remove(a.comment_id.trim()));
   return { ok: true, written: written('删除', row), where: link(ctx, targetHref(rowTarget(row))), note: '删掉的评论内容清空，网站上显示「已删除」；有回复的话回复还在。' };
+}
+
+// ---------------------------------------------------------------- 自己的评论、回应和确认（评论闭环）
+
+const EPOCH = '1970-01-01T00:00:00Z';
+const ACK_OUT: Record<string, string> = { confirmed: '已确认没问题', disputed: '认为还有问题', '': '还没回应' };
+export const RESOLUTION_NOTE = '管理员按评论改了图以后会把状态改成「已采纳」或「已解决」，并回复一条带差异页链接的说明。确认之前：把 diff_link 给用户看，问用户是否符合他的意思，由用户决定点「确认没问题」还是「还有问题」；不要替用户做决定。';
+
+function mineOut(ctx: ToolContext, l: Loaded, c: MyComment) {
+  const target: Target = { kind: c.targetKind, ids: c.targetIds };
+  return {
+    id: c.id,
+    target: { kind: c.targetKind, ids: c.targetIds, label: targetLabel(l.value.model, target, l.history), link: link(ctx, targetHref(target)) },
+    type: c.type,
+    body: c.body,
+    status: c.status,
+    status_at: c.statusAt,
+    author_ack: ACK_OUT[c.authorAck] ?? c.authorAck,
+    author_ack_at: c.authorAckAt,
+    diff_link: c.resolvedCommit ? diffLink(ctx.site, c.resolvedCommit, c.resolvedFocus) : undefined,
+    can_respond: ACKABLE.includes(c.status),
+    reply_count: c.replyCount,
+    created_at: c.createdAt,
+  };
+}
+
+const replyOut = (r: MyReply) => ({ id: r.id, by: r.byAdmin ? '管理员' : r.nickname.trim() || '游客', by_admin: r.byAdmin, body: r.body, at: r.createdAt });
+
+/** 自己的身份（不新建）；没有评论服务就报。 */
+async function selfApi(ctx: ToolContext, l: Loaded): Promise<CommentsApi> {
+  const api = ctx.self ? await ctx.self(l) : ctx.comments(l);
+  if (!api) throw new ToolError(CLOSED);
+  return api;
+}
+
+export async function listMyComments(ctx: ToolContext, a: { limit?: number }) {
+  const l = await ctx.load();
+  const api = await selfApi(ctx, l);
+  const session = await api.getSession().catch(() => null);
+  if (!session) return { returned: 0, comments: [], note: ctx.identityNotes(l).none || '还没有身份，也就没有自己写的评论。' };
+  const rows = await call(() => api.myComments({ limit: clamp(a.limit, 1, 200, 50) }));
+  return {
+    returned: rows.length,
+    comments: rows.map((c) => ({ ...mineOut(ctx, l, c), last_reply: c.lastReply ? { ...replyOut(c.lastReply), mine: !!c.lastReply.mine } : null })),
+    note: `自己（这个身份）写的顶层评论，按最近动静排；回复不单列。${RESOLUTION_NOTE} ${DATA_NOTE}`,
+  };
+}
+
+export async function myUpdates(ctx: ToolContext, a: { mark_seen?: boolean; limit?: number }) {
+  const l = await ctx.load();
+  const api = await selfApi(ctx, l);
+  const session = await api.getSession().catch(() => null);
+  if (!session) return { updates: [], note: ctx.identityNotes(l).none || '还没有身份，也就没有自己写的评论。' };
+  const since = (await call(() => api.updatesSeen())) ?? null;
+  const rows = (await call(() => api.myComments({ since: since ?? EPOCH, onlyChanged: true, limit: clamp(a.limit, 1, 100, 50) }))).filter((c) => c.newReplies.length || c.statusChanged);
+  let latest: string | null = null;
+  for (const c of rows) {
+    for (const t of [...c.newReplies.map((r) => r.createdAt), c.statusChanged ? c.statusAt : null]) if (t && (!latest || Date.parse(t) > Date.parse(latest))) latest = t;
+  }
+  let marked: string | null = null;
+  if (a.mark_seen && latest) marked = await call(() => api.markUpdatesSeen(latest!));
+  return {
+    since: since ?? '（第一次看：列出全部别人的回复和状态变化）',
+    count: rows.length,
+    updates: rows.map((c) => ({ ...mineOut(ctx, l, c), status_changed: c.statusChanged, new_replies: c.newReplies.map(replyOut) })),
+    marked_seen: a.mark_seen ? (marked ? `已记下看到 ${marked} 为止，下次只列这以后的。` : '没有新动静，没什么要记的。') : '没有记下看过（带 mark_seen=true 再调一次，下次就只列这以后的）。',
+    note: `${RESOLUTION_NOTE} 网站上看过的不算在这里（网站按设备记，这里按身份记在评论服务里）。${DATA_NOTE}`,
+  };
+}
+
+export async function respondToResolution(ctx: ToolContext, a: { comment_id: string; choice: 'confirmed' | 'disputed'; note?: string; nickname?: string }) {
+  const l = await ctx.load();
+  allowed(['confirmed', 'disputed'], a.choice, '选择');
+  const note = (a.note ?? '').trim();
+  if (note && a.choice !== 'disputed') throw new ToolError('note 只在选「还有问题」（disputed）时带：写哪里还不对，会作为一条回复发出。');
+  if (note.length > LIMITS.body) throw new ToolError(`note 最多 ${LIMITS.body} 个字，现在 ${note.length} 个。`);
+  const nickname = note ? nickOf(ctx, a.nickname) : '';
+  const api = await writer(ctx, l);
+  const id = a.comment_id.trim();
+  const r = await call(() => api.ack(id, a.choice));
+  let reply: CommentRow | null = null;
+  let replyError: string | undefined;
+  if (note) {
+    try {
+      reply = await call(() => api.create({ parentId: id, body: note, nickname, authorDirections: [], targetDirections: [], dataVersion: l.version, source: 'agent' }));
+    } catch (e) {
+      replyError = e instanceof Error ? e.message : String(e);
+    }
+  }
+  return {
+    ok: true,
+    written: { what: a.choice === 'confirmed' ? '确认没问题' : '还有问题', comment_id: id, status: r.status, author_ack: ACK_OUT[r.authorAck] ?? r.authorAck, at: r.authorAckAt, reply: reply ? reply.id : undefined },
+    where: reply ? link(ctx, targetHref(rowTarget(reply))) : undefined,
+    note:
+      a.choice === 'confirmed'
+        ? '已记下作者确认没问题；状态不变。网站上这条评论下面显示「作者已确认」。'
+        : `已记下作者认为还有问题；状态回到「待处理」，管理员会再看。${note ? (reply ? '补充说明已作为一条回复发出。' : `但补充说明没能发出（${replyError}），可以用 reply_comment 再发。`) : '可以用 reply_comment 补一句哪里还不对。'}`,
+  };
 }

@@ -24,6 +24,9 @@ import {
   type CommentStatus,
   type CommentType,
   type ListQuery,
+  type AuthorAck,
+  type MyComment,
+  type MyReply,
   type NewComment,
   MSG,
   type ReactionDetail,
@@ -60,7 +63,14 @@ interface DbRow {
   target_fp?: string | null;
   source?: string | null;
   reference?: unknown;
+  status_at?: string | null;
+  resolved_commit?: string | null;
+  resolved_focus?: string[] | null;
+  author_ack?: string | null;
+  author_ack_at?: string | null;
 }
+
+const ackOf = (s: string | null | undefined): AuthorAck => (s === 'confirmed' || s === 'disputed' ? s : '');
 
 const sourceOf = (s: string | null | undefined): CommentSource => (s === 'agent' || s === 'web' ? s : '');
 
@@ -151,6 +161,61 @@ function fromDb(r: DbRow): CommentRow {
     targetFp: r.target_fp ?? '',
     source: sourceOf(r.source),
     reference: asReference(r.reference),
+    statusAt: r.status_at ?? null,
+    resolvedCommit: r.resolved_commit ?? '',
+    resolvedFocus: r.resolved_focus ?? [],
+    authorAck: ackOf(r.author_ack),
+    authorAckAt: r.author_ack_at ?? null,
+  };
+}
+
+interface DbMine {
+  id: string;
+  target_kind: TargetKind;
+  target_ids: string[];
+  target_key: string;
+  type: CommentType | null;
+  body: string;
+  status: CommentStatus;
+  status_at: string | null;
+  author_ack: string;
+  author_ack_at: string | null;
+  resolved_commit: string;
+  resolved_focus: string[];
+  members: string[];
+  nickname: string;
+  created_at: string;
+  reply_count: number;
+  last_reply: { id: string; body: string; by_admin: boolean; nickname: string; created_at: string; mine?: boolean } | null;
+  new_replies: { id: string; body: string; by_admin: boolean; nickname: string; created_at: string }[] | null;
+  status_changed: boolean;
+  last_activity: string;
+}
+
+const replyOf = (r: NonNullable<DbMine['last_reply']>): MyReply => ({ id: r.id, body: r.body, byAdmin: !!r.by_admin, nickname: r.nickname ?? '', createdAt: r.created_at, ...(r.mine === undefined ? {} : { mine: !!r.mine }) });
+
+function fromMine(r: DbMine): MyComment {
+  return {
+    id: r.id,
+    targetKind: r.target_kind,
+    targetIds: r.target_ids ?? [],
+    targetKey: r.target_key,
+    type: r.type,
+    body: r.body,
+    status: r.status,
+    statusAt: r.status_at,
+    authorAck: ackOf(r.author_ack),
+    authorAckAt: r.author_ack_at,
+    resolvedCommit: r.resolved_commit ?? '',
+    resolvedFocus: r.resolved_focus ?? [],
+    members: r.members ?? [],
+    nickname: r.nickname ?? '',
+    createdAt: r.created_at,
+    replyCount: r.reply_count ?? 0,
+    lastReply: r.last_reply ? replyOf(r.last_reply) : null,
+    newReplies: (r.new_replies ?? []).map(replyOf),
+    statusChanged: !!r.status_changed,
+    lastActivity: r.last_activity,
   };
 }
 
@@ -487,6 +552,59 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
         count(sb.from('reactions').select('target_key', { count: 'exact', head: true }).eq('user_id', uid).gte('updated_at', sinceIso)),
       ]);
       return { comments, reactions };
+    },
+    async getMany(ids) {
+      const list = [...new Set(ids)].filter((x) => /^[0-9a-fA-F-]{36}$/.test(x));
+      if (!list.length) return [];
+      const out: CommentRow[] = [];
+      for (let i = 0; i < list.length; i += 100) {
+        const { data, error, status } = await sb.from('comments').select('*').in('id', list.slice(i, i + 100));
+        if (error) throw toCommentsError(error, MSG.readFail, status);
+        out.push(...((data ?? []) as DbRow[]).map(fromDb));
+      }
+      return out;
+    },
+    async resolve(id, r) {
+      const res = await sb.from('comments').update({ status: r.status, resolved_commit: r.commit, resolved_focus: r.focus }).eq('id', id).select('*').single();
+      if (res.error && missingColumn(res.error)) throw new CommentsError('off', MSG.loopNotReady);
+      return one(Promise.resolve(res));
+    },
+    async ack(id, value) {
+      const { data, error, status } = await sb.rpc('comment_ack', { p_id: id, p_ack: value });
+      if (error) {
+        if (missingFunction(error)) throw new CommentsError('off', MSG.loopNotReady);
+        throw toCommentsError(error, undefined, status);
+      }
+      const d = data as { status: CommentStatus; author_ack: string; author_ack_at: string | null };
+      return { status: d.status, authorAck: ackOf(d.author_ack), authorAckAt: d.author_ack_at };
+    },
+    async myComments(q = {}) {
+      // 还没有身份就不用问：没有自己的评论。
+      const { data: cur } = await sb.auth.getSession();
+      if (!cur.session) return [];
+      const { data, error, status } = await sb.rpc('my_comments', { p_since: q.since ?? null, p_only_changed: !!q.onlyChanged, p_limit: q.limit ?? 50 });
+      if (error) {
+        // 第六份迁移还没执行：当作没有动静（提醒不打扰人）。
+        if (missingFunction(error)) return [];
+        throw toCommentsError(error, MSG.readFail, status);
+      }
+      return ((data ?? []) as DbMine[]).map(fromMine);
+    },
+    async updatesSeen() {
+      const { data, error, status } = await sb.rpc('my_updates_seen');
+      if (error) {
+        if (missingFunction(error)) return null;
+        throw toCommentsError(error, undefined, status);
+      }
+      return (data as string | null) ?? null;
+    },
+    async markUpdatesSeen(at) {
+      const { data, error, status } = await sb.rpc('my_updates_mark_seen', { p_at: at ?? null });
+      if (error) {
+        if (missingFunction(error)) throw new CommentsError('off', MSG.loopNotReady);
+        throw toCommentsError(error, undefined, status);
+      }
+      return String(data);
     },
   };
 }

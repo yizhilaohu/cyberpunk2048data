@@ -192,7 +192,7 @@ export function buildReview(base: BaseGraph, draft: DraftRecord | null): DraftRe
   if (errors.length) blockers.push(`校验有 ${errors.length} 个错误，改掉才能发布（警告不拦）。`);
   const count = (x: { added: unknown[]; removed: unknown[]; modified: unknown[] }) => ({ added: x.added.length, removed: x.removed.length, modified: x.modified.length });
   return {
-    draft: { id: draft.id, rev: draft.rev, status: draft.status, base_commit: draft.base_commit, note: draft.note, responds_to: draft.responds_to, created_at: draft.created_at, updated_at: draft.updated_at },
+    draft: { id: draft.id, rev: draft.rev, status: draft.status, base_commit: draft.base_commit, note: draft.note, responds_to: draft.responds_to, responses: draft.responses ?? {}, created_at: draft.created_at, updated_at: draft.updated_at },
     snapshot: base.commit,
     ops: draft.ops.map((op, index) => ({ index, text: describeOp(op, base, applied.ids) })),
     summary: { nodes: count(d.nodes), edges: count(d.edges), endings: count(d.endings), tombstones: d.tombstones.added.length },

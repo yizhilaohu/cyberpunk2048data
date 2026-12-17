@@ -17,7 +17,9 @@ import {
   type CommentsApi,
   type CommentSource,
   type CommentStatus,
+  ACKABLE,
   type ListQuery,
+  type MyComment,
   type NewComment,
   type RateKind,
   type ReactionDetail,
@@ -50,6 +52,8 @@ interface State {
   session: Session | null;
   adminIds: Record<string, string>;
   seq: number;
+  /** 每个身份上次标记看过动静的时刻。 */
+  seen?: Record<string, string>;
 }
 
 export interface MemoryCommentsApi extends CommentsApi {
@@ -139,6 +143,11 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     targetFp: c.targetFp ?? '',
     source: c.source ?? '',
     reference: c.reference ? { ...c.reference } : null,
+    statusAt: c.statusAt ?? null,
+    resolvedCommit: c.resolvedCommit ?? '',
+    resolvedFocus: [...(c.resolvedFocus ?? [])],
+    authorAck: c.authorAck ?? '',
+    authorAckAt: c.authorAckAt ?? null,
   });
 
   const api: MemoryCommentsApi = {
@@ -297,6 +306,7 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     async setStatus(id, status: CommentStatus) {
       if (!isAdmin()) throw new CommentsError('forbidden', '只有管理员能改状态和隐藏。');
       const c = find(id);
+      if (c.status !== status) c.statusAt = iso();
       c.status = status;
       c.updatedAt = iso();
       save();
@@ -357,6 +367,99 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
         }
       return out;
     },
+    async getMany(ids) {
+      const want = new Set(ids);
+      return state.comments.filter((c) => want.has(c.id) && visible(c)).map(copy);
+    },
+    async resolve(id, r) {
+      if (!isAdmin()) throw new CommentsError('forbidden', '只有管理员能记下回应。');
+      const c = find(id);
+      if (c.parentId) throw new CommentsError('invalid', '回应只记在顶层评论上。');
+      const t = iso();
+      if (c.status !== r.status) c.statusAt = t;
+      if (r.commit && r.commit !== (c.resolvedCommit ?? '')) {
+        c.authorAck = '';
+        c.authorAckAt = null;
+      }
+      c.status = r.status;
+      c.resolvedCommit = r.commit;
+      c.resolvedFocus = [...r.focus];
+      c.updatedAt = t;
+      save();
+      return copy(c);
+    },
+    async ack(id, value) {
+      if (!me()) throw new CommentsError('auth', '要先有身份。');
+      const c = find(id);
+      if (c.authorId !== me()!.userId) throw new CommentsError('forbidden', '只有评论的作者本人能确认。');
+      if (c.parentId) throw new CommentsError('invalid', '只能对顶层评论确认（回复没有状态）。');
+      if (c.deleted) throw new CommentsError('forbidden', '已删除的评论不能确认。');
+      if (!ACKABLE.includes(c.status)) throw new CommentsError('invalid', `这条评论现在是「${c.status}」：只有「已采纳」或「已解决」的评论能确认。`);
+      requireWriter('确认');
+      checkRate('edit');
+      const t = iso();
+      c.authorAck = value;
+      c.authorAckAt = t;
+      if (value === 'disputed') {
+        c.status = '待处理';
+        c.statusAt = t;
+      }
+      c.updatedAt = t;
+      save();
+      return { status: c.status, authorAck: c.authorAck, authorAckAt: c.authorAckAt };
+    },
+    async myComments(q = {}) {
+      const s = me();
+      if (!s) return [];
+      const since = q.since ?? null;
+      const out: MyComment[] = [];
+      for (const c of state.comments) {
+        if (c.authorId !== s.userId || c.parentId || c.deleted) continue;
+        const replies = state.comments.filter((r) => r.parentId === c.id && !r.deleted && visible(r)).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+        const fresh = since ? replies.filter((r) => r.authorId !== s.userId && r.createdAt > since).slice(0, 10) : [];
+        const changed = !!since && !!c.statusAt && c.statusAt > since && c.statusAt !== c.authorAckAt;
+        if (q.onlyChanged && !changed && !fresh.length) continue;
+        const last = replies[0];
+        out.push({
+          id: c.id,
+          targetKind: c.targetKind,
+          targetIds: [...c.targetIds],
+          targetKey: c.targetKey,
+          type: c.type,
+          body: c.body.slice(0, 300),
+          status: c.status,
+          statusAt: c.statusAt ?? null,
+          authorAck: c.authorAck ?? '',
+          authorAckAt: c.authorAckAt ?? null,
+          resolvedCommit: c.resolvedCommit ?? '',
+          resolvedFocus: [...(c.resolvedFocus ?? [])],
+          members: [...(c.members ?? [])],
+          nickname: c.nickname,
+          createdAt: c.createdAt,
+          replyCount: replies.length,
+          lastReply: last ? { id: last.id, body: last.body.slice(0, 300), byAdmin: !!last.byAdmin, nickname: last.nickname, createdAt: last.createdAt, mine: last.authorId === s.userId } : null,
+          newReplies: fresh.map((r) => ({ id: r.id, body: r.body.slice(0, 300), byAdmin: !!r.byAdmin, nickname: r.nickname, createdAt: r.createdAt })),
+          statusChanged: changed,
+          lastActivity: [c.createdAt, c.statusAt ?? '', last?.createdAt ?? ''].sort().at(-1)!,
+        });
+      }
+      return out.sort((a, b) => (a.lastActivity < b.lastActivity ? 1 : a.lastActivity > b.lastActivity ? -1 : a.id < b.id ? -1 : 1)).slice(0, Math.min(Math.max(q.limit ?? 50, 1), 200));
+    },
+    async updatesSeen() {
+      const s = me();
+      return s ? (state.seen?.[s.userId] ?? null) : null;
+    },
+    async markUpdatesSeen(at) {
+      const s = me();
+      if (!s) throw new CommentsError('auth', '要先有身份。');
+      const nowIso = iso();
+      const t = at && at < nowIso ? at : nowIso;
+      state.seen ??= {};
+      const prev = state.seen[s.userId];
+      state.seen[s.userId] = prev && prev > t ? prev : t;
+      save();
+      return state.seen[s.userId]!;
+    },
     async myActivity(sinceIso) {
       const s = me();
       if (!s) return { comments: 0, reactions: 0 };
@@ -399,6 +502,11 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
           targetFp: r.targetFp ?? '',
           source: r.source ?? '',
           reference: r.reference ?? null,
+          statusAt: r.statusAt ?? null,
+          resolvedCommit: r.resolvedCommit ?? '',
+          resolvedFocus: r.resolvedFocus ?? [],
+          authorAck: r.authorAck ?? '',
+          authorAckAt: r.authorAckAt ?? null,
         });
       }
       save();

@@ -72,6 +72,8 @@ export interface CommentsValue {
   removeComment(row: CommentRow): Promise<string | null>;
   setCommentStatus(row: CommentRow, status: CommentStatus): Promise<string | null>;
   setCommentHidden(row: CommentRow, hidden: boolean): Promise<string | null>;
+  /** 作者本人对回应的确认：confirmed 确认没问题；disputed 还有问题（状态回到「待处理」）。返回错误说明，成功返回 null。 */
+  ackComment(row: CommentRow, value: 'confirmed' | 'disputed'): Promise<string | null>;
   /** 表态：数字立刻变，失败退回。meta 里给段的成员；数据版本和指纹这里补上。返回错误说明，成功返回 null。 */
   react(target: Target, value: ReactionValue | null, meta?: ReactMeta): Promise<string | null>;
   nickname: string;
@@ -105,6 +107,7 @@ const DEFAULT: CommentsValue = {
   removeComment: async () => MSG.generic,
   setCommentStatus: async () => MSG.generic,
   setCommentHidden: async () => MSG.generic,
+  ackComment: async () => MSG.generic,
   react: async () => MSG.generic,
   nickname: '',
   setNickname: () => undefined,
@@ -454,6 +457,11 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
   const editComment = useCallback((row: CommentRow, body: string) => change(row, { ...row, body: body.trim(), editedAt: new Date().toISOString() }, (a) => a.edit(row.id, body)), [change]);
   const removeComment = useCallback((row: CommentRow) => change(row, { ...row, deleted: true, body: '' }, (a) => a.remove(row.id), counted(row) ? -1 : 0), [change]);
   const setCommentStatus = useCallback((row: CommentRow, status: CommentStatus) => change(row, { ...row, status }, (a) => a.setStatus(row.id, status)), [change]);
+  const ackComment = useCallback(
+    (row: CommentRow, value: 'confirmed' | 'disputed') =>
+      change(row, { ...row, authorAck: value, authorAckAt: new Date().toISOString(), status: value === 'disputed' ? '待处理' : row.status }, async (a) => ({ ...row, ...(await a.ack(row.id, value)) })),
+    [change],
+  );
   const setCommentHidden = useCallback(
     (row: CommentRow, hidden: boolean) => change(row, { ...row, hidden }, (a) => a.setHidden(row.id, hidden), row.deleted || hidden === row.hidden ? 0 : hidden ? -1 : 1),
     [change],
@@ -546,6 +554,7 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
       removeComment,
       setCommentStatus,
       setCommentHidden,
+      ackComment,
       react,
       nickname,
       setNickname,
@@ -555,7 +564,7 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
       clearBasket,
       dataVersion,
     }),
-    [status, api, session, settings, stats, mine, rev, refresh, statsState, subscribe, localRows, createComment, retryComment, discardComment, editComment, removeComment, setCommentStatus, setCommentHidden, react, nickname, setNickname, basket, toggleBasket, clearBasket, dataVersion],
+    [status, api, session, settings, stats, mine, rev, refresh, statsState, subscribe, localRows, createComment, retryComment, discardComment, editComment, removeComment, setCommentStatus, setCommentHidden, ackComment, react, nickname, setNickname, basket, toggleBasket, clearBasket, dataVersion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

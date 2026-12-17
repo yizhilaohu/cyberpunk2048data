@@ -336,6 +336,12 @@ describe('整理成串、管理筛选、导出', () => {
     expect(ids({ author: 'K1' })).toEqual(['n11']);
     expect(ids({ hidden: 'only' })).toEqual(['n7']);
     expect(ids({ hidden: 'none' })).toEqual(['n3', 'n11', 'r', 'end']);
+    // 作者确认（看顶层评论，回复跟原评论）
+    const looped = rows.map((r) => (r.id === 'n11' ? { ...r, resolvedCommit: 'b'.repeat(40), authorAck: 'confirmed' as const } : r.id === 'n7' ? { ...r, resolvedCommit: 'b'.repeat(40) } : r.id === 'end' ? { ...r, resolvedCommit: 'b'.repeat(40), authorAck: 'disputed' as const } : r));
+    const acked = (ack: typeof EMPTY_ADMIN_FILTER.ack) => filterAdminRows(m, looped, { ...EMPTY_ADMIN_FILTER, ack }).map((r) => r.id);
+    expect(acked('confirmed')).toEqual(['n11', 'r']);
+    expect(acked('disputed')).toEqual(['end']);
+    expect(acked('none')).toEqual(['n7']);
   });
 
   it('导出：一行一条评论，表头和每一格都对；真的写成 xlsx 再读回来也一样', async () => {
@@ -346,10 +352,22 @@ describe('整理成串、管理筛选、导出', () => {
     ];
     const table = exportRows(m, rows);
     expect(table[0]).toEqual([...EXPORT_HEADER]);
-    expect(table[1]).toEqual(['c1', '节点', 'N3', '台阶二', '在', '', '控制', '质疑', '第一行\n第二行', '', '李工', '', '世界模型、强化学习', '已采纳', '', '', localTime('2026-12-10T08:30:00Z'), 'abc1234', '', '', '', '网页', ...Array<string>(10).fill('')]);
+    expect(table[1]).toEqual(['c1', '节点', 'N3', '台阶二', '在', '', '控制', '质疑', '第一行\n第二行', '', '李工', '', '世界模型、强化学习', '已采纳', '', '', '', '', localTime('2026-12-10T08:30:00Z'), 'abc1234', '', '', '', '网页', ...Array<string>(10).fill('')]);
     expect(table[2]!.slice(0, 11)).toEqual(['c2', '节点', 'N3', '台阶二', '在', '', '控制', '回复', '同意', 'c1', '游客-00FF']);
     expect(table[3]!.slice(0, 9)).toEqual(['c3', '一组节点', 'N1、N3', '2 个节点：门槛甲、台阶二', '在', '', '本体、控制', '疑似重复', '（已删除）']);
-    expect(table[3]!.slice(14, 16)).toEqual(['是', '是']);
+    expect(table[3]!.slice(16, 18)).toEqual(['是', '是']);
+    // 作者确认的两栏：已确认（带时间）、有异议、管理员回应过但作者没点的「没回应」；回复为空。
+    const acks = exportRows(m, [
+      row({ id: 'a1', status: '已采纳', resolvedCommit: 'a'.repeat(40), authorAck: 'confirmed', authorAckAt: '2026-12-17T08:00:00Z' }),
+      row({ id: 'a2', status: '待处理', resolvedCommit: 'a'.repeat(40), authorAck: 'disputed', authorAckAt: '2026-12-17T09:00:00Z' }),
+      row({ id: 'a3', status: '已解决', resolvedCommit: 'a'.repeat(40) }),
+      row({ id: 'a4' }),
+      row({ id: 'a5', parentId: 'a1', type: null }),
+    ]);
+    const ack = EXPORT_HEADER.indexOf('作者确认');
+    expect(EXPORT_HEADER[ack + 1]).toBe('作者确认时间');
+    expect(acks.slice(1).map((r) => r[ack])).toEqual(['已确认', '有异议', '没回应', '', '']);
+    expect(acks[1]![ack + 1]).toBe(localTime('2026-12-17T08:00:00Z'));
     expect(localTime('2026-12-10T08:30:00Z')).toMatch(/^2026-12-10 \d\d:30$/);
 
     const back = readXlsx(await buildXlsx(m, rows));

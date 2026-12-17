@@ -107,7 +107,17 @@ export async function startFakeSupabase(port = 0) {
   const seen: Seen[] = [];
   const rows: Row[] = [];
   let n = 0;
-  const opts = { sessionSeconds: 3600, paused: false, limits: { perIpHour: 5, perIpDay: 20, globalDay: 300 } };
+  const opts = {
+    sessionSeconds: 3600,
+    paused: false,
+    limits: { perIpHour: 5, perIpDay: 20, globalDay: 300 },
+    /** 第六份迁移执行了没有（没执行：新函数 404、新栏写不进）。 */
+    migration6: true,
+    /** 接下来几次记下回应（PATCH 带 resolved_commit）要失败（模拟回应失败、要补做）。 */
+    failResolve: 0,
+  };
+  /** 第六份迁移：每个身份在评论服务里记下的「看过」时间。 */
+  const seenAt = new Map<string, string>();
   /** 令牌 → 游客编号。 */
   const users = new Map<string, string>();
   const refreshes = new Map<string, string>();
@@ -147,7 +157,7 @@ export async function startFakeSupabase(port = 0) {
     const now = new Date().toISOString();
     if (b.p_expected_rev === null || b.p_expected_rev === undefined) {
       if (cur) return raise(res, `draft_conflict: 已经有一份进行中的草稿（版本 ${String(cur.rev)}），请重新读一遍再改。`);
-      const d: Row = { id: ++draftSeq, status: 'open', base_commit: b.p_base_commit ?? '', ops: b.p_ops ?? [], note: b.p_note ?? '', responds_to: b.p_responds_to ?? [], rev: 1, created_by: user, created_at: now, updated_at: now, closed_at: null, published_commit: null };
+      const d: Row = { id: ++draftSeq, status: 'open', base_commit: b.p_base_commit ?? '', ops: b.p_ops ?? [], note: b.p_note ?? '', responds_to: b.p_responds_to ?? [], responses: {}, rev: 1, created_by: user, created_at: now, updated_at: now, closed_at: null, published_commit: null };
       drafts.push(d);
       return json(res, 200, d);
     }
@@ -279,9 +289,71 @@ export async function startFakeSupabase(port = 0) {
       if (p === '/rest/v1/rpc/graph_draft_current') return json(res, 200, openDraft());
       if (p === '/rest/v1/rpc/graph_draft_save') return draftSave(res, caller!, b5);
       if (p === '/rest/v1/rpc/graph_draft_close') return draftClose(res, String(b5.p_status), b5.p_expected_rev, b5.p_commit);
+      if (p === '/rest/v1/rpc/graph_draft_set_responses') {
+        if (!opts.migration6) return json(res, 404, { code: 'PGRST202', message: 'Could not find the function' });
+        const cur = openDraft();
+        if (!cur) return raise(res, 'draft_conflict: 没有进行中的草稿。');
+        if (cur.rev !== b5.p_expected_rev) return raise(res, `draft_conflict: 草稿刚被别处改过（版本 ${String(cur.rev)} ，你手上的是 ${String(b5.p_expected_rev)}），请重新读一遍。`);
+        const r = b5.p_responses as Record<string, Record<string, unknown>>;
+        for (const [k, v] of Object.entries(r ?? {})) {
+          if (!/^[0-9a-f-]{36}$/.test(k) || !v || typeof v !== 'object' || Object.keys(v).some((x) => !['status', 'text', 'focus'].includes(x)) || (v.status !== undefined && !['已采纳', '已解决'].includes(String(v.status)))) return raise(res, `回应的设置不对：${k}`, '22023');
+        }
+        Object.assign(cur, { responses: r ?? {}, rev: Number(cur.rev) + 1, updated_at: new Date().toISOString() });
+        return json(res, 200, cur);
+      }
       if (p === '/rest/v1/rpc/graph_draft_list') return json(res, 200, [...drafts].reverse().map(({ ops, ...d }) => ({ ...d, op_count: (ops as unknown[]).length })));
     }
     if (p === '/rest/v1/site_settings') return json(res, 200, [{ comments_paused: false, invite_only: false }]);
+    // ---- 第六份迁移：作者确认、自己的评论、看过的时间
+    if (p === '/rest/v1/rpc/comment_ack' || p === '/rest/v1/rpc/my_comments' || p === '/rest/v1/rpc/my_updates_seen' || p === '/rest/v1/rpc/my_updates_mark_seen') {
+      if (!opts.migration6) return json(res, 404, { code: 'PGRST202', message: 'Could not find the function' });
+      const me = users.get(String(req.headers.authorization ?? '').replace(/^Bearer /, ''));
+      if (!me) return json(res, 401, { code: '42501', message: '要先有身份。' });
+      const b6 = (body ?? {}) as Record<string, unknown>;
+      if (p === '/rest/v1/rpc/comment_ack') {
+        const ack = String(b6.p_ack ?? '');
+        if (!['confirmed', 'disputed'].includes(ack)) return json(res, 400, { code: 'QD005', message: '只能是「确认没问题」或「还有问题」。' });
+        const r = rows.find((x) => x.id === b6.p_id && !x.hidden);
+        if (!r) return json(res, 400, { code: 'QD003', message: '找不到这条评论。' });
+        if (r.author_id !== me) return json(res, 400, { code: 'QD003', message: '只有评论的作者本人能确认。' });
+        if (r.parent_id) return json(res, 400, { code: 'QD005', message: '回复不用确认。' });
+        if (r.deleted) return json(res, 400, { code: 'QD003', message: '这条评论已经删除了。' });
+        if (!['已采纳', '已解决'].includes(String(r.status))) return json(res, 400, { code: 'QD005', message: '只有「已采纳」或「已解决」的评论才能确认。' });
+        if (opts.paused && !admins.has(me)) return json(res, 400, { code: 'QD002', message: '评论现在暂停了，过一阵再来。' });
+        const at = new Date(Date.now() + ++n).toISOString();
+        Object.assign(r, { author_ack: ack, author_ack_at: at }, ack === 'disputed' ? { status: '待处理', status_at: at } : {});
+        return json(res, 200, { id: r.id, status: r.status, author_ack: r.author_ack, author_ack_at: r.author_ack_at });
+      }
+      if (p === '/rest/v1/rpc/my_updates_seen') return json(res, 200, seenAt.get(me) ?? null);
+      if (p === '/rest/v1/rpc/my_updates_mark_seen') {
+        const want = b6.p_at ? String(b6.p_at) : new Date().toISOString();
+        const at = Date.parse(want) > Date.now() ? new Date().toISOString() : want;
+        const cur = seenAt.get(me);
+        if (!cur || Date.parse(at) > Date.parse(cur)) seenAt.set(me, at);
+        return json(res, 200, seenAt.get(me));
+      }
+      // my_comments
+      const since = b6.p_since ? Date.parse(String(b6.p_since)) : null;
+      const out = rows
+        .filter((c) => c.author_id === me && !c.parent_id && !c.deleted)
+        .map((c) => {
+          const replies = rows.filter((r) => r.parent_id === c.id && !r.deleted).sort((a, b) => (String(a.created_at) < String(b.created_at) ? 1 : -1));
+          const brief = (r: Row) => ({ id: r.id, body: String(r.body).slice(0, 300), by_admin: r.by_admin, nickname: r.nickname, created_at: r.created_at });
+          const fresh = since === null ? [] : replies.filter((r) => r.author_id !== me && Date.parse(String(r.created_at)) > since).slice(0, 10);
+          const changed = since !== null && !!c.status_at && Date.parse(String(c.status_at)) > since && c.status_at !== c.author_ack_at;
+          const last = replies[0];
+          const activity = [c.created_at, c.status_at, last?.created_at].filter(Boolean).map(String).sort().at(-1);
+          return {
+            id: c.id, target_kind: c.target_kind, target_ids: c.target_ids, target_key: c.target_key, type: c.type, body: String(c.body).slice(0, 300), status: c.status, status_at: c.status_at ?? null,
+            author_ack: c.author_ack ?? '', author_ack_at: c.author_ack_at ?? null, resolved_commit: c.resolved_commit ?? '', resolved_focus: c.resolved_focus ?? [], members: c.members, nickname: c.nickname, created_at: c.created_at,
+            reply_count: replies.length, last_reply: last ? { ...brief(last), mine: last.author_id === me } : null, new_replies: fresh.map(brief), status_changed: changed, last_activity: activity,
+          };
+        })
+        .filter((c) => !b6.p_only_changed || c.new_replies.length > 0 || c.status_changed)
+        .sort((a, b) => (String(a.last_activity) < String(b.last_activity) ? 1 : -1))
+        .slice(0, Math.min(Number(b6.p_limit ?? 50), 200));
+      return json(res, 200, out);
+    }
     if (p === '/rest/v1/rpc/comment_stats') {
       const m = new Map<string, number>();
       for (const r of rows) if (!r.deleted) m.set(String(r.target_key), (m.get(String(r.target_key)) ?? 0) + 1);
@@ -331,6 +403,7 @@ export async function startFakeSupabase(port = 0) {
           target_fp: b.target_fp ?? '',
           source: b.source ?? '',
           reference: parent ? null : (b.reference ?? null),
+          ...(opts.migration6 ? { status_at: null, resolved_commit: '', resolved_focus: [], author_ack: '', author_ack_at: null } : {}),
         };
         rows.push(row);
         return json(res, 201, row);
@@ -339,7 +412,18 @@ export async function startFakeSupabase(port = 0) {
         const id = (u.searchParams.get('id') ?? '').replace(/^eq\./, '');
         const r = rows.find((x) => x.id === id);
         if (!r) return json(res, 406, { code: 'PGRST116', message: 'no rows' });
-        Object.assign(r, body as Row, { updated_at: new Date().toISOString() });
+        const patch = body as Row;
+        if ('resolved_commit' in patch || 'resolved_focus' in patch) {
+          if (!opts.migration6) return json(res, 400, { code: 'PGRST204', message: "Could not find the 'resolved_commit' column of 'comments' in the schema cache" });
+          if (!admins.has(userOf(req.headers))) return json(res, 403, { code: '42501', message: '只有管理员能记下回应。' });
+          if (opts.failResolve > 0) {
+            opts.failResolve--;
+            return json(res, 503, { code: 'XX000', message: '评论服务出错了（假后端模拟的）' });
+          }
+          if (patch.resolved_commit && patch.resolved_commit !== r.resolved_commit) Object.assign(r, { author_ack: '', author_ack_at: null });
+        }
+        if ('status' in patch && patch.status !== r.status && opts.migration6) r.status_at = new Date(Date.now() + ++n).toISOString();
+        Object.assign(r, patch, { updated_at: new Date().toISOString() });
         if (r.deleted) Object.assign(r, { body: '', reference: null });
         return json(res, 200, r);
       }

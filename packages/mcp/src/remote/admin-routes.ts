@@ -5,7 +5,10 @@
  *   GET  admin/draft            审阅进行中的草稿（按记录分组的改前改后、校验、局部图），外加发布配没配好
  *   POST admin/draft/undo       撤掉最后一步          { rev }
  *   POST admin/draft/discard    丢弃                  { rev }
- *   POST admin/draft/publish    发布到 main           { rev }
+ *   POST admin/draft/publish    发布到 main           { rev }   发布后算好每条关联评论的回应设置（含差异页标出的编号）存进草稿，
+ *                                                              回给网站；改状态、发回复由网站以管理员登录的身份做（走行级权限）
+ *   POST admin/draft/responses  存回应设置             { rev, responses: { 评论编号: { status?, text? } } }
+ *   POST admin/draft/responds   从这次回应里去掉评论    { rev, responds_to: [还要回应的评论编号] }（只能去掉，不能加）
  *   POST admin/revert           撤销一个版本：生成反向的草稿 { commit }
  *   GET  admin/drafts           最近的草稿（进行中的和留档的）
  *   GET  admin/keys             自己的管理员钥匙       POST admin/keys { key_hash, session_box, label }
@@ -16,7 +19,8 @@
 import { reverseOps, type GraphDiff } from '@cyberpunk2048data/graph-core';
 import { versionFile, type VersionDiffFile } from '@cyberpunk2048data/web/lib/graph-edit.ts';
 import type { BaseLoader } from '../admin/base.ts';
-import { DbError, userDrafts, userRpc } from '../admin/db.ts';
+import { DEFAULT_REPLY, focusFor, type ResponseSetting } from '@cyberpunk2048data/web/lib/comment-loop.ts';
+import { DbError, asResponses, userCommentTargets, userDrafts, userRpc, type DraftRecord } from '../admin/db.ts';
 import { GitHubError, publishDraft, type GitHub } from '../admin/publish.ts';
 import { buildReview } from '../admin/review.ts';
 import { log } from '../log.ts';
@@ -73,7 +77,7 @@ export async function adminRoute(d: AdminRouteDeps, req: Request, route: string)
     if (route === '/admin/drafts' && req.method === 'GET') return ok({ drafts: await rpc('graph_draft_list', { p_limit: 20 }) });
     if (route === '/admin/keys' && req.method === 'GET') return ok({ keys: await rpc('admin_key_list', {}) });
     if (req.method !== 'POST') return bad(405, '这个地址只收 POST。');
-    const body = await readJson(req);
+    const body = await readJson(req, route === '/admin/draft/responses' ? 400_000 : 20_000);
     switch (route) {
       case '/admin/keys': {
         const hash = String(body.key_hash ?? '');
@@ -116,9 +120,22 @@ export async function adminRoute(d: AdminRouteDeps, req: Request, route: string)
         if (r.status === 'invalid') return bad(422, '没有发布：放到 main 现在的版本上校验有错误。', { code: 'invalid', messages: r.messages });
         if (r.status === 'empty') return bad(422, '没有发布：放到 main 现在的版本上没有任何改动（可能别人已经改成一样的了）。可以丢弃这份草稿。', { code: 'empty' });
         if (r.status === 'moved') return bad(409, 'main 刚刚又变了（别处同时推了提交），这次没有发布。请再点一次发布。', { code: 'moved' });
+        // 发布已经成功：下面几步出错都不回滚，只如实回报（网站上能补做）。
+        let markRev = rev;
+        let responses: Record<string, ResponseSetting> = {};
+        let responsesSaved = true;
+        if (cur.responds_to.length) {
+          try {
+            responses = await responseSettings(d, m[1]!, cur, r.changed);
+            markRev = (await drafts.setResponses(rev, responses)).rev;
+          } catch (e) {
+            responsesSaved = false;
+            log('发布成功但没能存下回应设置：', (e as Error).message);
+          }
+        }
         let marked = true;
         try {
-          await drafts.markPublished(rev, r.commit);
+          await drafts.markPublished(markRev, r.commit);
         } catch (e) {
           marked = false;
           log('发布成功但没能把草稿标成已发布：', (e as Error).message);
@@ -129,9 +146,39 @@ export async function adminRoute(d: AdminRouteDeps, req: Request, route: string)
           title: r.title,
           files: r.files,
           ids: r.ids,
+          changed: r.changed,
+          draft_id: cur.id,
+          responds_to: cur.responds_to,
+          responses,
+          responses_saved: responsesSaved,
           marked,
           message: marked ? '已发布到 main。网站会在几分钟后自动重新发布。' : `已发布到 main（提交 ${r.commit.slice(0, 7)}），但草稿没能标成已发布：请手动丢弃这份草稿，免得再发一次。`,
         });
+      }
+      case '/admin/draft/responses': {
+        const rev = intOf(body.rev, 'rev');
+        const cur = await drafts.current();
+        if (!cur) return bad(404, '没有进行中的草稿。');
+        const want = new Set(cur.responds_to);
+        const given = asResponses(body.responses);
+        const next: Record<string, ResponseSetting> = {};
+        for (const [id, v] of Object.entries(given)) {
+          if (!want.has(id)) continue;
+          // 差异页标出的编号由发布时算，这里不收。
+          next[id] = { ...(v.status ? { status: v.status } : {}), ...(v.text !== undefined ? { text: v.text.slice(0, 1500) } : {}) };
+        }
+        const saved = await drafts.setResponses(rev, next);
+        return ok({ rev: saved.rev, responses: saved.responses ?? {} });
+      }
+      case '/admin/draft/responds': {
+        const rev = intOf(body.rev, 'rev');
+        const cur = await drafts.current();
+        if (!cur) return bad(404, '没有进行中的草稿。');
+        if (!Array.isArray(body.responds_to)) return bad(400, '缺 responds_to（还要回应的评论编号）。');
+        const keep = new Set(body.responds_to.map(String));
+        const next = cur.responds_to.filter((id) => keep.has(id));
+        const saved = await drafts.save({ base_commit: cur.base_commit, ops: cur.ops, note: cur.note, responds_to: next }, rev);
+        return ok({ rev: saved.rev, responds_to: saved.responds_to });
       }
       case '/admin/revert': {
         const commit = String(body.commit ?? '');
@@ -155,4 +202,20 @@ export async function adminRoute(d: AdminRouteDeps, req: Request, route: string)
     if (e instanceof DbError || e instanceof ToolError) return bad(e.status ?? 400, e.message, e instanceof DbError ? { code: e.code } : {});
     throw e;
   }
+}
+
+/**
+ * 发布后每条关联评论的回应设置：管理员在管理页设的状态和文字（没设就是「已采纳」和默认文字），加上差异页标出的编号（见 focusFor）。
+ * 评论读不到（例如已经被彻底删了）就跳过。
+ */
+async function responseSettings(d: AdminRouteDeps, jwt: string, draft: DraftRecord, changed: Parameters<typeof focusFor>[1]): Promise<Record<string, ResponseSetting>> {
+  const targets = new Map((await userCommentTargets(d.supabaseUrl, d.publishableKey, jwt, d.fetch, draft.responds_to)).map((t) => [t.id, t]));
+  const out: Record<string, ResponseSetting> = {};
+  for (const id of draft.responds_to) {
+    const t = targets.get(id);
+    if (!t || t.parentId) continue;
+    const s = draft.responses?.[id] ?? {};
+    out[id] = { status: s.status ?? '已采纳', text: s.text ?? DEFAULT_REPLY, focus: focusFor(t, changed) };
+  }
+  return out;
 }

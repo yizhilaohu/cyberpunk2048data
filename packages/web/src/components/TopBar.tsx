@@ -1,4 +1,5 @@
 import { useComments } from '../comments/CommentsContext.tsx';
+import { UpdatesBell } from './Updates.tsx';
 import { useSelection } from '../data/SelectionContext.tsx';
 import { lastView, NAV } from '../lib/explore.ts';
 import { href, useRoute } from '../router.ts';
@@ -51,6 +52,7 @@ export function TopBar() {
           ) : null}
         </nav>
         <div className="topbar-tools">
+          <UpdatesBell />
           {session?.isAdmin ? (
             <a className="pill pill-admin pill-admin-tools" href={href('admin')} aria-current={first === 'admin' ? 'page' : undefined}>
               <Icon name="shield" size={16} />

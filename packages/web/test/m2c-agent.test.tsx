@@ -67,7 +67,7 @@ describe('接入你的 AI 助手', () => {
     expect(c.generic).toContain('参数：-y https://a.example/repo/mcp/qidian-mcp.tgz');
   });
 
-  it('页面：Claude Code、Claude Desktop、Cursor、通用配置各一段，带复制按钮；注意事项；工具清单 19 个；读到网站配置后显示版本、评论没开的提示；页脚和概览页有入口', async () => {
+  it('页面：Claude Code、Claude Desktop、Cursor、通用配置各一段，带复制按钮；注意事项；工具清单 22 个；读到网站配置后显示版本、评论没开的提示；页脚和概览页有入口', async () => {
     const writes: string[] = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void writes.push(t) } });
     const { container } = await openApp('#/agent', null);
@@ -84,7 +84,7 @@ describe('接入你的 AI 助手', () => {
     const notes = container.querySelector('.agent-notes')!.textContent!;
     for (const s of ['公开', '经由 AI 助手', '不是防伪', '待核实', '限频', '代理']) expect(notes).toContain(s);
     expect([...container.querySelectorAll('.agent-tools tbody tr td.mono')].map((td) => td.textContent)).toEqual(AGENT_TOOLS.map((t) => t.name));
-    expect(AGENT_TOOLS).toHaveLength(19);
+    expect(AGENT_TOOLS).toHaveLength(22);
     expect(container.textContent).toContain('接入工具版本 0.1.0');
     expect(container.querySelector('.agent-warn')!.textContent).toContain('还没开评论服务');
     // 接入点没配置：照旧只显示本机版，没有那句话、没有生成专属网址的按钮

@@ -103,8 +103,65 @@ export interface CommentRow {
   source: CommentSource;
   /** 文献建议的结构化内容：只有类型是「补充文献」的顶层评论可能有。 */
   reference: Reference | null;
+  /** 状态最后一次变的时间（第六份迁移以前的老数据为 null）。 */
+  statusAt?: string | null;
+  /** 管理员发布草稿后记下的回应：哪个提交、差异页标出哪些编号（没有就是空）。 */
+  resolvedCommit?: string;
+  resolvedFocus?: string[];
+  /** 作者本人对回应的确认：confirmed 确认没问题、disputed 还有问题、空串是还没回应。 */
+  authorAck?: AuthorAck;
+  authorAckAt?: string | null;
   /** 只在本机：还在发送、保存，或发送失败（不是从后端来的）。 */
   local?: LocalState;
+}
+
+export type AuthorAck = '' | 'confirmed' | 'disputed';
+export const ACK_TEXT: Record<Exclude<AuthorAck, ''>, string> = { confirmed: '作者已确认', disputed: '作者认为还有问题' };
+/** 能让作者确认的状态。 */
+export const ACKABLE: readonly CommentStatus[] = ['已采纳', '已解决'];
+
+/** 发布草稿后对一条评论的回应：改成什么状态、记下哪个提交和差异页标出的编号。 */
+export interface Resolution {
+  status: '已采纳' | '已解决';
+  commit: string;
+  focus: string[];
+}
+
+/** 自己写的一条顶层评论和它的动静（my_comments() 回的一行）。 */
+export interface MyComment {
+  id: string;
+  targetKind: TargetKind;
+  targetIds: string[];
+  targetKey: string;
+  type: CommentType | null;
+  /** 正文摘要（最多 300 字）。 */
+  body: string;
+  status: CommentStatus;
+  statusAt: string | null;
+  authorAck: AuthorAck;
+  authorAckAt: string | null;
+  resolvedCommit: string;
+  resolvedFocus: string[];
+  members: string[];
+  nickname: string;
+  createdAt: string;
+  replyCount: number;
+  lastReply: MyReply | null;
+  /** since 以后别人的回复（最多 10 条，新的在前）。 */
+  newReplies: MyReply[];
+  /** since 以后状态变过（自己点「还有问题」改的不算）。 */
+  statusChanged: boolean;
+  lastActivity: string;
+}
+
+export interface MyReply {
+  id: string;
+  body: string;
+  byAdmin: boolean;
+  nickname: string;
+  createdAt: string;
+  /** 是不是自己写的（只有 lastReply 带）。 */
+  mine?: boolean;
 }
 
 export interface LocalState {
@@ -248,6 +305,17 @@ export interface CommentsApi {
   reactionDetails(): Promise<ReactionDetail[]>;
   /** 自己从某个时刻起写了几条评论（含回复）、对几个对象表过态；没有身份时都是 0。 */
   myActivity(sinceIso: string): Promise<Activity>;
+  /** 按编号取几条评论（看得到的才回）。 */
+  getMany(ids: readonly string[]): Promise<CommentRow[]>;
+  /** 管理员发布草稿后回应一条评论：改状态、记下提交和差异页标出的编号。 */
+  resolve(id: string, r: Resolution): Promise<CommentRow>;
+  /** 作者本人确认或说还有问题（还有问题会把状态改回待处理）。 */
+  ack(id: string, value: Exclude<AuthorAck, ''>): Promise<{ status: CommentStatus; authorAck: AuthorAck; authorAckAt: string | null }>;
+  /** 自己写的顶层评论和动静；since 给了就算出这以后的新回复和状态变化，onlyChanged 只回有动静的。没有身份时是空的。 */
+  myComments(q?: { since?: string | null; onlyChanged?: boolean; limit?: number }): Promise<MyComment[]>;
+  /** 自己上次标记看过动静的时刻（没标过是 null）；标记看过（回记下的时刻）。MCP 用；网站按设备自己记。 */
+  updatesSeen(): Promise<string | null>;
+  markUpdatesSeen(at?: string): Promise<string>;
 }
 
 /** 给读者看的几句话（和后端无关的部分）。 */
@@ -261,6 +329,7 @@ export const MSG = {
   generic: '没能完成，请稍后再试。',
   nickReserved: '称呼里不能有「管理员」「官方」「admin」这类字样。',
   agentNotReady: '评论服务还没升级到能接收 AI 助手写的内容，请稍后再来。',
+  loopNotReady: '评论服务还没升级到能确认回应（第六份迁移还没执行），请稍后再来。',
 } as const;
 
 /** 称呼里有没有冒充管理员的字样（和数据库的 app_private.nickname_reserved 一样：先统一全角半角、去掉空白和点线，再不分大小写地找）。 */

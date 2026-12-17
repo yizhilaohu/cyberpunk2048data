@@ -72,6 +72,9 @@ const REF_B = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 /** 第四份迁移：经远程接入点（专属网址）拿到身份的游客。 */
 const REMOTE_A = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const REMOTE_B = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+/** 第六份迁移：评论闭环里写评论的游客和别的游客。 */
+const LOOP_A = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
+const LOOP_B = 'f1f1f1f1-f1f1-4f1f-8f1f-f1f1f1f1f1f1';
 
 let dir = '';
 let port = 0;
@@ -128,7 +131,7 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     execFileSync(join(BIN!, 'pg_ctl'), ['-D', join(dir, 'data'), '-o', `-k ${dir} -p ${port} -c listen_addresses=''`, '-l', join(dir, 'log'), '-w', 'start'], { stdio: 'ignore' });
     const stub = psql(STUB_ROLES + STUB);
     if (!stub.ok) throw new Error(stub.err);
-    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true), ('${AGENT_A}', true), ('${AGENT_B}', true), ('${REF_A}', true), ('${REF_B}', true), ('${REMOTE_A}', true), ('${REMOTE_B}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
+    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true), ('${AGENT_A}', true), ('${AGENT_B}', true), ('${REF_A}', true), ('${REF_B}', true), ('${REMOTE_A}', true), ('${REMOTE_B}', true), ('${LOOP_A}', true), ('${LOOP_B}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
   });
 
   afterAll(() => {
@@ -140,8 +143,8 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
   });
 
-  it('有五份迁移：前四份是线上已经执行过的，第五份是追加的', () => {
-    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql']);
+  it('有六份迁移：前五份是线上已经执行过的，第六份是追加的', () => {
+    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql', '20261218000000_comment_loop.sql']);
   });
 
   it('线上的情况：只跑过第一份、库里已经有评论和表态时，再跑第二份能跑通，老数据一点不变；第二份重复执行也不报错', () => {
@@ -921,5 +924,120 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     expect(c.err).toBe('');
     expect(psql(`select by_admin || '|' || source from public.comments where id = '${c.out.split('\n')[0]}';`).out).toBe('true|agent');
     expect(psql(`select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'admin\\_%' or p.proname like 'graph\\_draft\\_%') and p.prosrc ~* 'comments|reactions|write_log';`).out).toBe('0');
+  });
+  // ---------------------------------------------------------------- 第六份迁移：评论闭环
+
+  it('第六份迁移：在前五份之上执行、重复执行都不报错；已有的评论和草稿一点不变（只多出默认值）', () => {
+    const before = psql(`select count(*) || '|' || string_agg(id::text || status || body, ',' order by id) from public.comments;`).out;
+    const drafts = psql(`select string_agg(id || status || rev || note, ',' order by id) from public.graph_drafts;`).out;
+    expect(runFile(FILES[5]!).err).toBe('');
+    expect(runFile(FILES[5]!).err).toBe('');
+    expect(psql(`select count(*) || '|' || string_agg(id::text || status || body, ',' order by id) from public.comments;`).out).toBe(before);
+    expect(psql(`select string_agg(id || status || rev || note, ',' order by id) from public.graph_drafts;`).out).toBe(drafts);
+    expect(psql(`select count(*) from public.comments where author_ack <> '' or resolved_commit <> '' or status_at is not null;`).out).toBe('0');
+    expect(psql(`select count(*) from public.graph_drafts where responses <> '{}'::jsonb;`).out).toBe('0');
+  });
+
+  const COMMIT = 'c'.repeat(40);
+  const COMMIT2 = 'd'.repeat(40);
+  let loopComment = '';
+
+  it('网页写不进新栏：作者不能自己记确认、改状态时间、记回应；管理员能记回应和改状态（状态时间由数据库记）', () => {
+    loopComment = as(LOOP_A, insertComment('这个节点的年份应该再晚几年')).out.split('\n')[0]!;
+    expect(loopComment).toMatch(/^[0-9a-f-]{36}$/);
+    expect(as(LOOP_A, `update public.comments set author_ack = 'confirmed' where id = '${loopComment}';`).err).toMatch(/permission denied/);
+    expect(as(LOOP_A, `update public.comments set status_at = now() where id = '${loopComment}';`).err).toMatch(/permission denied/);
+    expect(as(LOOP_A, `update public.comments set resolved_commit = '${COMMIT}' where id = '${loopComment}';`).err).toContain('只有管理员能记下回应');
+    expect(as(LOOP_B, `insert into public.comments (target_kind, target_ids, type, body, author_ack) values ('node', '{N001}', '其他', 'x', 'confirmed');`).err).toMatch(/permission denied/);
+    // 管理员：改状态、记回应（一次改）
+    const r = as(ADMIN, `update public.comments set status = '已采纳', resolved_commit = '${COMMIT}', resolved_focus = '{N001,E002}' where id = '${loopComment}' returning status, status_at is not null, resolved_commit = '${COMMIT}', array_to_string(resolved_focus, ',');`);
+    expect(r.err).toBe('');
+    expect(r.out).toBe('已采纳|t|t|N001,E002');
+    // 回应只记在顶层评论上
+    const reply = as(ADMIN, `insert into public.comments (parent_id, body) values ('${loopComment}', '已按这条意见修改') returning id;`).out.split('\n')[0];
+    expect(as(ADMIN, `update public.comments set resolved_commit = '${COMMIT}' where id = '${reply}';`).err).toContain('回应只记在顶层评论上');
+    expect(as(ADMIN, `update public.comments set resolved_commit = 'abc' where id = '${loopComment}';`).err).toMatch(/comments_resolved_commit/);
+  });
+
+  it('作者确认：只有作者本人、只在已采纳或已解决时能点；别人、管理员、没登录的都不行；「还有问题」把状态改回待处理', () => {
+    expect(as(LOOP_B, `select public.comment_ack('${loopComment}', 'confirmed');`).err).toContain('只有评论的作者本人能确认');
+    expect(as(ADMIN, `select public.comment_ack('${loopComment}', 'confirmed');`).err).toContain('只有评论的作者本人能确认');
+    expect(as(null, `select public.comment_ack('${loopComment}', 'confirmed');`).err).toMatch(/permission denied/);
+    expect(as(LOOP_A, `select public.comment_ack('${loopComment}', 'maybe');`).err).toContain('只能是');
+    // 还有问题：状态回到待处理，记下时间；my_comments 不把作者自己点的算成「状态变了」
+    const since = psql(`select now() - interval '1 minute';`).out;
+    const d = as(LOOP_A, `select (x ->> 'status') || '|' || (x ->> 'author_ack') from public.comment_ack('${loopComment}', 'disputed') x;`);
+    expect(d.err).toBe('');
+    expect(d.out).toBe('待处理|disputed');
+    expect(as(LOOP_A, `select status_changed from public.my_comments('${since}') where id = '${loopComment}';`).out).toBe('f');
+    // 待处理时不能再点
+    expect(as(LOOP_A, `select public.comment_ack('${loopComment}', 'confirmed');`).err).toContain('只有「已采纳」或「已解决」');
+    // 再改再发布：记下新的提交号时确认清空；已解决也能确认
+    expect(as(ADMIN, `update public.comments set status = '已解决', resolved_commit = '${COMMIT2}' where id = '${loopComment}' returning author_ack || '|' || (author_ack_at is null);`).out).toBe('|true');
+    expect(as(LOOP_A, `select (x ->> 'status') || '|' || (x ->> 'author_ack') from public.comment_ack('${loopComment}', 'confirmed') x;`).out).toBe('已解决|confirmed');
+    // 回复不能确认；删掉的不能确认
+    const reply = psql(`select id from public.comments where parent_id = '${loopComment}' limit 1;`).out;
+    expect(as(LOOP_A, `select public.comment_ack('${reply}', 'confirmed');`).err).toContain('只有评论的作者本人能确认');
+  });
+
+  it('作者确认和全站暂停、限频配合：暂停时不能点；按「修改」限频', () => {
+    const c = as(LOOP_B, insertComment('另一条意见')).out.split('\n')[0]!;
+    as(ADMIN, `update public.comments set status = '已采纳', resolved_commit = '${COMMIT}' where id = '${c}';`);
+    psql(`update public.site_settings set comments_paused = true where id = 1;`);
+    expect(as(LOOP_B, `select public.comment_ack('${c}', 'confirmed');`).err).toContain('暂停');
+    psql(`update public.site_settings set comments_paused = false where id = 1;`);
+    psql(`insert into public.write_log (user_id, kind) select '${LOOP_B}', 'edit' from generate_series(1, 30);`);
+    expect(as(LOOP_B, `select public.comment_ack('${c}', 'confirmed');`).err).toContain('太频繁');
+    psql(`delete from public.write_log where user_id = '${LOOP_B}';`);
+    expect(as(LOOP_B, `select (public.comment_ack('${c}', 'confirmed')) ->> 'author_ack';`).out).toBe('confirmed');
+  });
+
+  it('我的评论：只回自己的顶层评论，带最新回复、自某时以来别人的新回复和状态变化；只要有动静的；没登录什么也不回', () => {
+    const t0 = psql(`select now();`).out;
+    const mine = as(LOOP_A, `select count(*) from public.my_comments();`).out;
+    expect(Number(mine)).toBeGreaterThan(0);
+    expect(as(LOOP_A, `select count(*) from public.my_comments() where id in (select id from public.comments where author_id <> '${LOOP_A}');`).out).toBe('0');
+    expect(as(null, `select count(*) from public.my_comments();`).err).toMatch(/permission denied/);
+    expect(as(LOOP_A, `select count(*) from public.my_comments('${t0}', true);`).out).toBe('0');
+    // 管理员回复一条、改一次状态：都算新动静；作者自己的回复不算
+    as(ADMIN, `insert into public.comments (parent_id, body) values ('${loopComment}', '又改了一处');`);
+    as(LOOP_A, `insert into public.comments (parent_id, body) values ('${loopComment}', '我自己补一句');`);
+    const r = as(LOOP_A, `select jsonb_array_length(new_replies) || '|' || (new_replies -> 0 ->> 'body') || '|' || (new_replies -> 0 ->> 'by_admin') || '|' || (last_reply ->> 'mine') || '|' || reply_count from public.my_comments('${t0}', true) where id = '${loopComment}';`);
+    expect(r.err).toBe('');
+    expect(r.out).toBe('1|又改了一处|true|true|3');
+    expect(as(LOOP_A, `select resolved_commit = '${COMMIT2}' from public.my_comments() where id = '${loopComment}';`).out).toBe('t');
+  });
+
+  it('看过的时刻：只能记、读自己的；不能记到将来；只往后挪', () => {
+    expect(as(LOOP_A, `select public.my_updates_seen() is null;`).out).toBe('t');
+    expect(as(LOOP_A, `select public.my_updates_mark_seen() <= now();`).out).toBe('t');
+    expect(as(LOOP_A, `select public.my_updates_mark_seen(now() + interval '1 day') <= now();`).out).toBe('t');
+    expect(as(LOOP_A, `select public.my_updates_mark_seen('2020-01-01') > '2020-01-02';`).out).toBe('t');
+    expect(as(LOOP_B, `select public.my_updates_seen() is null;`).out).toBe('t');
+    expect(as(null, `select public.my_updates_mark_seen();`).err).toMatch(/permission denied/);
+    expect(as(LOOP_A, `select count(*) from app_private.comment_seen;`).err).toMatch(/permission denied/);
+    expect(asService(`select count(*) from app_private.comment_seen;`).err).toMatch(/permission denied/);
+  });
+
+  it('草稿的回应设置：只有管理员能写，只写进行中的草稿、版本对上才写；格式不对被拒；草稿的 JSON 带上它', () => {
+    const rev = as(ADMIN, `select (public.graph_draft_save('', '[]'::jsonb, '回应测试', '{${loopComment}}', null)) ->> 'rev';`).out;
+    const set = (who: string | null, body: string, r = rev) => as(who, `select (public.graph_draft_set_responses(${r}, '${body}'::jsonb)) -> 'responses';`);
+    const ok = set(ADMIN, `{"${loopComment}": {"status": "已解决", "text": "改好了：{链接}"}}`);
+    expect(ok.err).toBe('');
+    expect(JSON.parse(ok.out)).toEqual({ [loopComment]: { status: '已解决', text: '改好了：{链接}' } });
+    expect(as(ADMIN, `select (public.graph_draft_current()) -> 'responses' -> '${loopComment}' ->> 'status';`).out).toBe('已解决');
+    expect(set(ADMIN, '{}').err).toContain('draft_conflict');
+    const next = String(Number(rev) + 1);
+    expect(set(LOOP_A, '{}', next).err).toContain('not_admin');
+    expect(set(ADMIN, `{"${loopComment}": {"status": "不采纳"}}`, next).err).toContain('回应的设置不对');
+    expect(set(ADMIN, `{"x": {}}`, next).err).toContain('回应的设置不对');
+    expect(set(ADMIN, `{"${loopComment}": {"text": 1}}`, next).err).toContain('回应的设置不对');
+    expect(set(ADMIN, `{"${loopComment}": {"other": "x"}}`, next).err).toContain('回应的设置不对');
+    expect(set(ADMIN, `{"${loopComment}": {"focus": "N1"}}`, next).err).toContain('回应的设置不对');
+    expect(set(ADMIN, `{"${loopComment}": {"focus": [1]}}`, next).err).toContain('回应的设置不对');
+    expect(set(ADMIN, `{"${loopComment}": {"status": "已采纳", "focus": ["N1", "E2"]}}`, next).err).toBe('');
+    const next2 = String(Number(next) + 1);
+    expect(as(ADMIN, `select count(*) from public.graph_draft_list() x where x ? 'responses';`).out).not.toBe('0');
+    expect(as(ADMIN, `select (public.graph_draft_close('discarded', ${next2})) ->> 'status';`).out).toBe('discarded');
   });
 });

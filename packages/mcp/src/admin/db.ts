@@ -7,6 +7,7 @@
  * 令牌、密钥、钥匙不进日志。
  */
 import type { DraftMeta } from '@cyberpunk2048data/web/lib/graph-edit.ts';
+import type { ResponseSetting } from '@cyberpunk2048data/web/lib/comment-loop.ts';
 import { parseOps, type DraftOp } from '@cyberpunk2048data/graph-core';
 import { log } from '../log.ts';
 import { ToolError } from '../tools.ts';
@@ -88,6 +89,37 @@ export function rpcClient(url: string, headers: Record<string, string>, get: typ
   };
 }
 
+export interface CommentTarget {
+  id: string;
+  targetKind: 'node' | 'edge' | 'ending' | 'direction' | 'group' | 'segment';
+  targetIds: string[];
+  members: string[];
+  flaggedIds: string[];
+  parentId: string | null;
+}
+
+/** 凭网站登录的令牌读几条评论的对象（行级权限照常：隐藏的读不到就算了）。发布后算差异页标出哪些编号用。 */
+export async function userCommentTargets(url: string, publishableKey: string, jwt: string, get: typeof fetch, ids: readonly string[]): Promise<CommentTarget[]> {
+  const want = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  const base = url.replace(/\/+$/, '');
+  const out: CommentTarget[] = [];
+  const arr = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+  for (let i = 0; i < want.length; i += 100) {
+    const q = `id=in.(${want.slice(i, i + 100).join(',')})&select=id,target_kind,target_ids,members,flagged_ids,parent_id`;
+    let res: Response;
+    try {
+      res = await get(`${base}/rest/v1/comments?${q}`, { headers: { apikey: publishableKey, authorization: `Bearer ${jwt}` } });
+    } catch {
+      throw new DbError(DB_DOWN, 503, 'down');
+    }
+    if (!res.ok) throw dbError(res.status, (await res.json().catch(() => null)) as { code?: string; message?: string } | null);
+    for (const r of (await res.json()) as Record<string, unknown>[]) {
+      out.push({ id: String(r.id), targetKind: String(r.target_kind ?? '') as CommentTarget['targetKind'], targetIds: arr(r.target_ids), members: arr(r.members), flaggedIds: arr(r.flagged_ids), parentId: r.parent_id ? String(r.parent_id) : null });
+    }
+  }
+  return out;
+}
+
 /** 服务端密钥调的（只给管理员钥匙那几个函数用）。 */
 export const serviceRpc = (url: string, secretKey: string, get: typeof fetch): Rpc => rpcClient(url, { apikey: secretKey, authorization: `Bearer ${secretKey}` }, get);
 
@@ -111,10 +143,28 @@ export function asDraft(x: unknown): DraftRecord | null {
     base_commit: String(o.base_commit ?? ''),
     note: String(o.note ?? ''),
     responds_to: Array.isArray(o.responds_to) ? o.responds_to.map(String) : [],
+    responses: asResponses(o.responses),
+    published_commit: typeof o.published_commit === 'string' ? o.published_commit : null,
     created_at: String(o.created_at ?? ''),
     updated_at: String(o.updated_at ?? ''),
     ops,
   };
+}
+
+/** 草稿里的回应设置：只留认得的键（数据库已经校验过，这里只防老数据和意外）。 */
+export function asResponses(x: unknown): Record<string, ResponseSetting> {
+  const out: Record<string, ResponseSetting> = {};
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
+  for (const [id, v] of Object.entries(x as Record<string, unknown>)) {
+    if (!v || typeof v !== 'object') continue;
+    const o = v as Record<string, unknown>;
+    out[id] = {
+      ...(o.status === '已采纳' || o.status === '已解决' ? { status: o.status } : {}),
+      ...(typeof o.text === 'string' ? { text: o.text } : {}),
+      ...(Array.isArray(o.focus) ? { focus: o.focus.map(String) } : {}),
+    };
+  }
+  return out;
 }
 
 function mustDraft(x: unknown): DraftRecord {
@@ -135,8 +185,9 @@ export function keyDrafts(rpc: Rpc, keyHash: string): DraftAccess {
 }
 
 /** 凭网站登录的令牌读写草稿（行级权限 + 函数里的 is_admin()）。另能标记发布。 */
-export function userDrafts(rpc: Rpc): DraftAccess & { markPublished(rev: number, commit: string): Promise<DraftRecord> } {
+export function userDrafts(rpc: Rpc): DraftAccess & { markPublished(rev: number, commit: string): Promise<DraftRecord>; setResponses(rev: number, responses: Record<string, ResponseSetting>): Promise<DraftRecord> } {
   return {
+    setResponses: async (rev, responses) => mustDraft(await rpc('graph_draft_set_responses', { p_expected_rev: rev, p_responses: responses })),
     current: async () => asDraft(await rpc('graph_draft_current', {})),
     save: async (d, rev) => mustDraft(await rpc('graph_draft_save', saveArgs(d, rev))),
     discard: async (rev) => mustDraft(await rpc('graph_draft_close', { p_status: 'discarded', p_expected_rev: rev, p_commit: null })),

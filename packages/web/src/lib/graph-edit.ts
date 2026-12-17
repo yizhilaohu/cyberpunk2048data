@@ -6,6 +6,8 @@
  * - 版本：main 上改过 data/graph/ 或 data/refs/ 的提交；网站构建时由 git 历史算出列表和每个版本的 diff（各自一个文件，用到才取）。
  */
 
+import type { ResponseSetting } from './comment-loop.ts';
+
 // ---------------------------------------------------------------- 原始数据快照
 
 export const RAW_DIR = 'data/raw/';
@@ -89,6 +91,10 @@ export interface DraftMeta {
   base_commit: string;
   note: string;
   responds_to: string[];
+  /** 管理员给每条关联评论的回应设置（状态、回复文字；发布时接入点补上差异页标出的编号）。第六份迁移以前没有。 */
+  responses?: Record<string, ResponseSetting>;
+  /** 发布成的提交（已发布的才有）。 */
+  published_commit?: string | null;
   created_at: string;
   updated_at: string;
 }

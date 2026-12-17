@@ -11,6 +11,7 @@
  * 令牌只放在请求头里，不进日志、不进任何返回。
  */
 import { commitTitle, diffGraphs, writeDataset } from '@cyberpunk2048data/graph-core';
+import { changedFromDiff, type ChangedRecord } from '@cyberpunk2048data/web/lib/comment-loop.ts';
 import { log } from '../log.ts';
 import { baseFromRepoFiles, readRepoAt, type BaseLoader } from './base.ts';
 import type { DraftRecord } from './db.ts';
@@ -112,7 +113,7 @@ export function githubApi(token: string, repo: string, get: typeof fetch, userAg
 }
 
 export type PublishResult =
-  | { status: 'published'; commit: string; title: string; files: string[]; ids: Record<string, string>; head: string }
+  | { status: 'published'; commit: string; title: string; files: string[]; ids: Record<string, string>; head: string; changed: ChangedRecord[] }
   | { status: 'conflict'; messages: string[]; head: string }
   | { status: 'invalid'; messages: string[]; head: string }
   | { status: 'empty'; head: string }
@@ -147,5 +148,6 @@ export async function publishDraft(gh: GitHub, draft: DraftRecord, loader?: Base
   const title = commitTitle(diff);
   const commit = await gh.createCommit(commitMessage(title, draft), tree, head);
   if (!(await gh.moveBranch(commit))) return { status: 'moved', head };
-  return { status: 'published', commit, title, files: changes.map((c) => c.path), ids: applied.ids, head };
+  const changed = changedFromDiff(diff, applied.ds.edges as Record<string, unknown>[]);
+  return { status: 'published', commit, title, files: changes.map((c) => c.path), ids: applied.ids, head, changed };
 }

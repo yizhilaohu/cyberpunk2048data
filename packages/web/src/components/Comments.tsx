@@ -10,7 +10,7 @@ import { applyPatch, rowMatches, useComments } from '../comments/CommentsContext
 import { localTime } from '../comments/export.ts';
 import { referenceBody, referenceState, type Reference } from '../comments/reference.ts';
 import { KIND_LABEL, targetDirections } from '../comments/target.ts';
-import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, displayName, isAgentSource, LIMITS, MSG, nicknameReserved, REACTIONS, targetKey, type CommentRow, type CommentStatus, type CommentType, type ListQuery, type ReactionValue, type SegmentSnapshot, type Target } from '../comments/types.ts';
+import { ACK_TEXT, ACKABLE, COMMENT_STATUSES, COMMENT_TYPES, CommentsError, displayName, isAgentSource, LIMITS, MSG, nicknameReserved, REACTIONS, targetKey, type CommentRow, type CommentStatus, type CommentType, type ListQuery, type ReactionValue, type SegmentSnapshot, type Target } from '../comments/types.ts';
 import { segmentById } from '../lib/segments.ts';
 import { useData, useHistory } from '../data/DataContext.tsx';
 import { useSelection } from '../data/SelectionContext.tsx';
@@ -459,10 +459,11 @@ export function useChangedSince(row: CommentRow): string | null {
 
 /** 一条评论（和它下面的回复）。origin 是「原来评的是 N123」这类说明（并入的节点的评论）。 */
 export function CommentItem({ row, replies = [], showTarget, origin }: { row: CommentRow; replies?: CommentRow[]; showTarget?: React.ReactNode; origin?: React.ReactNode }) {
-  const { api, session, editComment, removeComment, setCommentStatus, setCommentHidden, retryComment, discardComment } = useComments();
+  const { api, session, editComment, removeComment, setCommentStatus, setCommentHidden, retryComment, discardComment, ackComment } = useComments();
   const toast = useToast();
   const changed = useChangedSince(row);
   const [mode, setMode] = useState<'view' | 'edit' | 'reply' | 'confirm'>('view');
+  const [disputed, setDisputed] = useState(false);
   const [draft, setDraft] = useState(row.body);
   const mineRow = !!session && session.userId === row.authorId;
   const admin = !!session?.isAdmin;
@@ -555,6 +556,26 @@ export function CommentItem({ row, replies = [], showTarget, origin }: { row: Co
       ) : (
         <p className="cm-body">{row.body}</p>
       )}
+      {top && !row.deleted && !row.local ? (
+        <AckLine
+          row={row}
+          mine={mineRow}
+          onAck={(v) => {
+            if (v === 'disputed') {
+              // 状态回到「待处理」，接着请作者写一句哪里还不对。
+              setDisputed(true);
+              setMode('reply');
+            }
+            void ackComment(row, v).then((err) => {
+              if (err) {
+                setDisputed(false);
+                toast(err, 'warn');
+              } else toast(v === 'confirmed' ? '已确认，谢谢！' : '已告诉管理员还有问题，状态回到「待处理」。');
+            });
+          }}
+        />
+      ) : null}
+      {disputed && mode === 'reply' ? <p className="cm-ack-hint">请在下面写一句哪里还不对，管理员会再看。</p> : null}
       {failed ? (
         <div className="cm-failed" role="alert">
           <span>没发出去：{row.local?.error ?? MSG.generic}</span>
@@ -622,7 +643,21 @@ export function CommentItem({ row, replies = [], showTarget, origin }: { row: Co
           ) : null}
         </div>
       ) : null}
-      <Collapse open={mode === 'reply'}>{mode === 'reply' ? <Composer parent={row} onDone={() => setMode('view')} onCancel={() => setMode('view')} /> : null}</Collapse>
+      <Collapse open={mode === 'reply'}>
+        {mode === 'reply' ? (
+          <Composer
+            parent={row}
+            onDone={() => {
+              setMode('view');
+              setDisputed(false);
+            }}
+            onCancel={() => {
+              setMode('view');
+              setDisputed(false);
+            }}
+          />
+        ) : null}
+      </Collapse>
       {replies.length ? (
         <ol className="plain cm-replies">
           {replies.map((r) => (
@@ -631,6 +666,45 @@ export function CommentItem({ row, replies = [], showTarget, origin }: { row: Co
         </ol>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * 回应和作者的确认：
+ * - 作者点过的，所有人都看得到「作者已确认」或「作者认为还有问题」；
+ * - 管理员发布后记下了回应的，给一个看改动的链接；
+ * - 作者本人、状态是「已采纳」或「已解决」时，可以点「确认，没问题」或「还有问题」（只能作者本人，数据库里也这么查）。
+ */
+export function AckLine({ row, mine, onAck }: { row: CommentRow; mine: boolean; onAck(v: 'confirmed' | 'disputed'): void }) {
+  const can = mine && ACKABLE.includes(row.status);
+  const ack = row.authorAck ?? '';
+  if (!can && !ack && !row.resolvedCommit) return null;
+  return (
+    <div className={`cm-ack${ack ? ` is-${ack}` : ''}`}>
+      {ack ? (
+        <span className="cm-ack-tag">
+          <Icon name={ack === 'confirmed' ? 'check' : 'info'} size={12} />
+          {ACK_TEXT[ack]}
+        </span>
+      ) : null}
+      {row.resolvedCommit ? (
+        <a className="small" href={href(`version/${row.resolvedCommit}`, row.resolvedFocus?.length ? { focus: row.resolvedFocus.join(',') } : undefined)}>
+          看这次改动
+        </a>
+      ) : null}
+      {can ? (
+        <span className="cm-ack-actions" role="group" aria-label="确认回应">
+          {ack !== 'confirmed' ? (
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => onAck('confirmed')}>
+              确认，没问题
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-sm" onClick={() => onAck('disputed')}>
+            还有问题
+          </button>
+        </span>
+      ) : null}
+    </div>
   );
 }
 

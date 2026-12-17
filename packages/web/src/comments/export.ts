@@ -12,12 +12,20 @@ import { KIND_LABEL, parseKey, rowTarget, targetDirections, targetLabel, targetS
 import { referenceState } from './reference.ts';
 import { displayName, isAgentSource, type CommentRow, type ReactionDetail, type Stats, type Target } from './types.ts';
 
-export const EXPORT_HEADER = ['评论编号', '对象类型', '对象编号', '对象名称', '对象现状', '评论后对象是否改过', '对象主方向', '类型', '内容', '回复给', '称呼', '管理员写的', '评论者方向', '状态', '隐藏', '已删除', '时间', '数据版本', '段成员（当时）', '原因', '点出的节点', '来源', '文献种类', '文献标题', '文献作者', '文献年份', '文献出处', '文献网址', '文献 DOI', '文献支持的说法', '文献补充说明', '文献状态'] as const;
+export const EXPORT_HEADER = ['评论编号', '对象类型', '对象编号', '对象名称', '对象现状', '评论后对象是否改过', '对象主方向', '类型', '内容', '回复给', '称呼', '管理员写的', '评论者方向', '状态', '作者确认', '作者确认时间', '隐藏', '已删除', '时间', '数据版本', '段成员（当时）', '原因', '点出的节点', '来源', '文献种类', '文献标题', '文献作者', '文献年份', '文献出处', '文献网址', '文献 DOI', '文献支持的说法', '文献补充说明', '文献状态'] as const;
 export const SUMMARY_HEADER = ['对象类型', '对象编号', '对象名称', '对象现状', '对象主方向', '合理', '存疑', '评论数'] as const;
 export const DETAIL_HEADER = ['对象类型', '对象编号', '对象名称', '对象现状', '表态', '投票人', '第一次投', '最后改', '数据版本', '投票后对象是否改过', '段成员（当时）', '来源'] as const;
 
 /** 导出时「来源」一栏的写法：经 MCP 接入工具来的写「AI 助手」，别的（网页、老数据）写「网页」。 */
 export const sourceText = (s: string) => (isAgentSource(s) ? 'AI 助手' : '网页');
+
+/** 作者对回应的确认：已确认、有异议；管理员回应过、作者还没点的写「没回应」；别的（回复、没回应过的）为空。 */
+export function ackText(r: Pick<CommentRow, 'parentId' | 'authorAck' | 'resolvedCommit'>): string {
+  if (r.parentId) return '';
+  if (r.authorAck === 'confirmed') return '已确认';
+  if (r.authorAck === 'disputed') return '有异议';
+  return r.resolvedCommit ? '没回应' : '';
+}
 
 /** 时间写成本地的「2026-12-13 14:05」。 */
 export function localTime(iso: string): string {
@@ -73,6 +81,8 @@ export function exportRows(m: GraphModel, rows: readonly CommentRow[], h?: Histo
         r.byAdmin ? '是' : '',
         r.authorDirections.map(dirTitle).join('、'),
         r.status,
+        ackText(r),
+        r.authorAckAt ? localTime(r.authorAckAt) : '',
         r.hidden ? '是' : '',
         r.deleted ? '是' : '',
         localTime(r.createdAt),

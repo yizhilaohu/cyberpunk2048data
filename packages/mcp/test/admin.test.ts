@@ -151,7 +151,7 @@ describe('管理员钥匙', () => {
     const visitor = makeKey((b) => crypto.getRandomValues(b));
     for (const k of [visitor, null]) {
       const list = await names(k);
-      expect(list).toHaveLength(19);
+      expect(list).toHaveLength(22);
       expect(list.some((n) => n.startsWith('draft_') || n === 'get_draft')).toBe(false);
     }
     const tools = async (key: string | null) => (await send('/tools', key ? { headers: { authorization: `Bearer ${key}` } } : {})).json.tools.map((t: { name: string }) => t.name);
@@ -163,7 +163,11 @@ describe('管理员钥匙', () => {
     expect(r.json.error).toContain('管理员钥匙');
     // 说明页：管理员钥匙多一段
     const g = await send('', { headers: { authorization: `Bearer ${adminKey}` } });
-    expect(g.text).toContain('管理员钥匙');
+    expect(g.text).toContain('你用的是管理员钥匙');
+    expect(g.text).toContain('以管理员本人的身份写评论');
+    // 按钥匙种类写：不再说「以游客身份」「只提议，不改图」
+    expect(g.text).not.toContain('以游客身份');
+    expect(g.text).not.toContain('只提议，不改图');
     expect(g.text).not.toContain(adminKey);
     // 最后使用时间记上了
     expect(sb.adminKeys[0]!.last_used_at).not.toBeNull();
@@ -180,6 +184,8 @@ describe('管理员钥匙', () => {
     expect(sb.counts().signups).toBe(signups);
     const who = await call('whoami', adminKey);
     expect(who.json.access ?? JSON.stringify(who.json)).toContain('管理员钥匙');
+    expect(who.json.identity).toEqual({ display: '管理员', kind: '管理员' });
+    expect(who.json.quota.limits).toContain('管理员不受限频');
   });
 });
 
@@ -433,7 +439,7 @@ describe('钥匙失效', () => {
   it('作废钥匙：立刻没有改图的工具；钥匙列表里标着作废', async () => {
     await web.revokeKey(1);
     const names = (await (await mcp(adminKey)).listTools()).tools.map((x) => x.name);
-    expect(names).toHaveLength(19);
+    expect(names).toHaveLength(22);
     expect((await call('draft_undo', adminKey)).status).toBe(403);
     expect((await web.keys())[0]!.revoked_at).not.toBeNull();
   });
