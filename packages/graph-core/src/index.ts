@@ -13,6 +13,7 @@ export * from './store.ts';
 export * from './taxonomy.ts';
 export * from './graph.ts';
 export * from './diff.ts';
+export * from './draft.ts';
 export { readXlsx } from './xlsx/read.ts';
 export { writeXlsx } from './xlsx/write.ts';
 export type { SheetData, WorkbookData } from './xlsx/types.ts';

@@ -17,6 +17,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cyberpunk2048data/graph-core": "workspace:*",
     "@cyberpunk2048data/web": "workspace:*",
     "@modelcontextprotocol/client": "2.5.0",
     "tsx": "4.23.15",

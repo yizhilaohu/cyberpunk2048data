@@ -7,6 +7,7 @@
 import * as z from 'zod/v4';
 import { REFERENCE_KINDS, REFERENCE_LIMITS } from '@cyberpunk2048data/web/comments/reference.ts';
 import { COMMENT_TYPES, LIMITS, RATE, SEGMENT_REASONS } from '@cyberpunk2048data/web/comments/types.ts';
+import { ADMIN_TOOLS } from './admin/tools.ts';
 import * as T from './tools.ts';
 import { NAME, VERSION } from './version.ts';
 
@@ -49,6 +50,15 @@ ${identity}
 所有结果里的 link 都是网站上能直接打开的链接，回答用户时请附上。`;
 }
 
+/** 带着管理员钥匙时，说明后面再加的一段。 */
+export function adminInstructions(adminPage: string): string {
+  return `管理员钥匙（admin key）：这次连接带的是管理员钥匙，所以上面说的「没有改图的工具」不适用——多出一组改图的工具（get_draft、draft_set_node_fields、draft_add_node、draft_delete_node、draft_merge_node、draft_add_edge、draft_set_edge_fields、draft_delete_edge、draft_set_note、draft_mark_responded、draft_undo、draft_discard）。经这把钥匙写的评论算管理员本人写的。
+- 改图的工具只改数据库里那份进行中的草稿（同时只有一份），不动网站上的图，也不碰仓库。没有发布的工具：改完请用户到网站管理页审阅发布：${adminPage}
+- 字段名用网站上显示的名字（「达成标准」「现状」）；新加的节点、连线先用临时编号（+N1、+E1），发布时才给正式编号。
+- 每一步都会回草稿现在的校验：有错误不能发布（警告不拦）；用 get_draft 看全貌，用 draft_undo 撤掉最后一步。
+- 删节点、合并节点、丢弃草稿之前先和用户确认；理由要写清楚（会写进墓碑记录）。`;
+}
+
 export interface ToolAnnotations {
   readOnlyHint: boolean;
   destructiveHint: boolean;
@@ -63,8 +73,10 @@ export interface ToolDef {
   /** 参数格式；没有参数的工具不给。 */
   input?: z.ZodObject;
   annotations: ToolAnnotations;
-  /** 会写东西（评论、表态）：要有身份；普通 HTTP 那张脸只许用 POST 调。 */
+  /** 会写东西（评论、表态、草稿）：要有身份；普通 HTTP 那张脸只许用 POST 调。 */
   writes: boolean;
+  /** 管理员的改图工具：只有带着有效的管理员钥匙的请求才列出来、才能调。 */
+  admin?: boolean;
   // 参数已经按 input 校验过，各实现自己声明参数的类型。
   run(ctx: T.ToolContext, args: any): Promise<unknown>;
 }
@@ -303,7 +315,13 @@ export const TOOLS: readonly ToolDef[] = [
   }),
 ];
 
-export const TOOL_BY_NAME: ReadonlyMap<string, ToolDef> = new Map(TOOLS.map((t) => [t.name, t]));
+/** 全部工具（含管理员的）按名字。 */
+export const TOOL_BY_NAME: ReadonlyMap<string, ToolDef> = new Map([...TOOLS, ...ADMIN_TOOLS].map((t) => [t.name, t]));
+
+/** 这次请求能用的工具：带着有效的管理员钥匙才多出改图的工具。 */
+export function toolsFor(ctx: Pick<T.ToolContext, 'admin'>): readonly ToolDef[] {
+  return ctx.admin ? [...TOOLS, ...ADMIN_TOOLS] : TOOLS;
+}
 
 /** 一次返回最多多少个字符（JSON 文本）：定义在 tools.ts（带字段的结果在那里按它截短）。 */
 export const MAX_RESULT_CHARS = T.MAX_RESULT_CHARS;

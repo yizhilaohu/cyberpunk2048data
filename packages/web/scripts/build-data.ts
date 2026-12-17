@@ -8,17 +8,25 @@
  * 另写网站的公开配置 data/site.json（格式见 src/lib/site.ts）：评论后端的地址和公开密钥（和网页代码里的是同一对，
  * 按 Vite 的规矩从环境变量或本目录的 .env.local 读，--mode 选哪一套）、数据版本、MCP 接入工具的版本。
  * packages/mcp/dist/qidian-mcp.tgz 在的话（先运行 pnpm mcp:build），复制到网站的 mcp/ 目录下。这些都在被 git 忽略的目录里。
+ *
+ * 改图要用的两样（格式见 src/lib/graph-edit.ts）：
+ * - 原始数据快照 data/raw/：仓库里的数据文件原样一份（路径和仓库里一样），加一份清单记下构建时的完整提交号（git rev-parse HEAD，
+ *   或环境变量 DATA_HEAD）。接入点开草稿、审阅都用它。
+ * - 版本 data/versions/：由 git 历史算出的版本列表和每个版本的 diff（发布流程的检出是完整历史）。不是 git 仓库时为空。
  */
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { loadEnv } from 'vite';
 import { shardFileName } from '../src/lib/shard.ts';
 import { agentEndpoint, MCP_FILE, SITE_FORMAT, type SiteFile } from '../src/lib/site.ts';
+import { loadSchema } from '@cyberpunk2048data/graph-core';
+import { isRawDataPath, RAW_FIXED, RAW_FORMAT, type RawManifest } from '../src/lib/graph-edit.ts';
 import { buildBundle, versionFrom } from './bundle.ts';
-import { findRepoRoot, readInputs } from './repo.ts';
+import { findRepoRoot, readInputs, readJson } from './repo.ts';
+import { buildVersions, gitReader } from './versions.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -85,6 +93,46 @@ function main(): void {
   const site: SiteFile = { format: SITE_FORMAT, comments: url && key ? { url, key } : null, data: { commit: v.commit, date: v.date, label: v.label, hash }, mcp, agent: agentUrl ? { url: agentUrl } : null };
   write('site.json', site);
 
+  // 原始数据快照：仓库里的数据文件原样复制（不压、不改），清单里记下完整提交号。
+  const git = gitReader(root);
+  const head = (process.env.DATA_HEAD ?? '').trim() || git.head();
+  const rawFiles: string[] = [];
+  const walk = (dir: string) => {
+    if (!existsSync(dir)) return;
+    for (const name of readdirSync(dir).sort()) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else {
+        const rel = relative(root, p).split(sep).join('/');
+        if (isRawDataPath(rel)) rawFiles.push(rel);
+      }
+    }
+  };
+  walk(join(root, 'data', 'graph'));
+  walk(join(root, 'data', 'refs'));
+  let rawBytes = 0;
+  for (const rel of [...rawFiles, ...RAW_FIXED.filter((f) => existsSync(join(root, f)))]) {
+    const to = join(outDir, 'raw', rel);
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(join(root, rel), to);
+    rawBytes += statSync(to).size;
+  }
+  const manifest: RawManifest = { format: RAW_FORMAT, commit: /^[0-9a-f]{40}$/.test(head) ? head : '', files: rawFiles.sort() };
+  writeFileSync(join(outDir, 'raw', 'manifest.json'), JSON.stringify(manifest));
+
+  // 版本：git 历史里改过 data/graph/、data/refs/ 的提交。
+  const schema = loadSchema(readJson(join(root, 'schema/fields.json')), readJson(join(root, 'schema/vocab.json')));
+  let versions;
+  try {
+    versions = buildVersions(git, schema);
+  } catch (e) {
+    console.warn(`  版本没算出来（${(e as Error).message}），更新记录先空着。`);
+    versions = { index: { format: 1, versions: [] }, diffs: [] };
+  }
+  mkdirSync(join(outDir, 'versions'), { recursive: true });
+  writeFileSync(join(outDir, 'versions', 'index.json'), JSON.stringify(versions.index));
+  for (const d of versions.diffs) writeFileSync(join(outDir, 'versions', `${d.commit}.json`), JSON.stringify(d));
+
   const sum = (list: typeof sizes) => list.reduce((a, b) => ({ raw: a.raw + b.raw, gz: a.gz + b.gz }), { raw: 0, gz: 0 });
   const first = sizes.filter((x) => x.name === 'index.json');
   const firstWithSearch = sizes.filter((x) => x.name === 'index.json' || x.name === 'search.json');
@@ -105,6 +153,8 @@ function main(): void {
   console.log(`  评论用的指纹和墓碑 history.json：${kb(hist.raw)}，gzip 后 ${kb(hist.gz)}（墓碑 ${out.history.tombstones.length} 条）`);
   console.log(`  公开配置 site.json：评论服务${site.comments ? '已配置' : '没配置'}；MCP 接入工具${mcp ? ` ${mcp.version}，放在 ${MCP_FILE}` : '没打包（要放进网站先运行 pnpm mcp:build）'}；远程接入点${site.agent ? ` ${site.agent.url}` : '没配置（没设 SUPABASE_PROJECT_REF）'}`);
   console.log(`  全部数据：${kb(all.raw)}，gzip 后 ${kb(all.gz)}`);
+  console.log(`  原始数据快照 raw/：${rawFiles.length} 个数据文件，共 ${kb(rawBytes)}；提交 ${manifest.commit ? manifest.commit.slice(0, 7) : '（取不到，本机）'}`);
+  console.log(`  版本 versions/：${versions.index.versions.length} 个（其中有 diff 的 ${versions.diffs.length} 个）`);
   if (out.warnings.length) {
     console.log(`  提示 ${out.warnings.length} 条：`);
     for (const w of out.warnings.slice(0, 20)) console.log(`    ${w}`);

@@ -68,7 +68,7 @@ function writeStore(k: string, v: string | null): void {
   }
 }
 
-function CopyBlock({ label, text, hint, className }: { label: string; text: string; hint?: string; className?: string }) {
+export function CopyBlock({ label, text, hint, className }: { label: string; text: string; hint?: string; className?: string }) {
   const toast = useToast();
   const [done, setDone] = useState(false);
   const copy = async () => {

@@ -168,6 +168,9 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     async signOut() {
       setSession(null);
     },
+    async accessToken() {
+      return null;
+    },
     async getSettings() {
       return { ...state.settings };
     },

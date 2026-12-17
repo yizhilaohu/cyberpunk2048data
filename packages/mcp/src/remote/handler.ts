@@ -13,8 +13,12 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import { createSupabaseApi } from '@cyberpunk2048data/web/comments/supabase.ts';
 import { LIMITS, type CommentsApi } from '@cyberpunk2048data/web/comments/types.ts';
-import { agentGuide, isKey, KEY_HEADER, KEY_PARAM, NICKNAME_PARAM } from '@cyberpunk2048data/web/lib/agent-remote.ts';
-import { argsProblem, execute, TOOL_BY_NAME, TOOLS, type ToolDef } from '../catalog.ts';
+import { agentGuide, isAdminKey, isAnyKey, KEY_HEADER, KEY_PARAM, NICKNAME_PARAM } from '@cyberpunk2048data/web/lib/agent-remote.ts';
+import { robustFetch } from '@cyberpunk2048data/web/comments/supabase.ts';
+import { BaseLoader, SnapshotLoader } from '../admin/base.ts';
+import { adminKeys as adminKeysOf, DbError, keyDrafts, serviceRpc, type AdminKeys } from '../admin/db.ts';
+import { DEFAULT_REPO, GITHUB_API, githubApi } from '../admin/publish.ts';
+import { argsProblem, execute, TOOL_BY_NAME, toolsFor, type ToolDef } from '../catalog.ts';
 import { GraphData } from '../data.ts';
 import { log, scrub } from '../log.ts';
 import { dataFetch, Net } from '../net.ts';
@@ -23,13 +27,16 @@ import { ToolError, type ToolContext } from '../tools.ts';
 import { NAME, VERSION } from '../version.ts';
 import { needKey, remoteContext, type Caller, type RemoteDeps } from './context.ts';
 import type { AgentEnv } from './env.ts';
+import { adminRoute } from './admin-routes.ts';
 import { supabaseLedger, type Ledger } from './ledger.ts';
+import { sha256Hex } from './secure.ts';
 import { MAX_BODY_BYTES, MAX_QUERY_CHARS } from './limits.ts';
 
 const CORS: Record<string, string> = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': '*',
+  // 通配符不含 Authorization（网站管理页带登录令牌来），要单独写上。
+  'access-control-allow-headers': 'authorization, content-type, x-qidian-key, *',
   'access-control-max-age': '86400',
 };
 const COMMON: Record<string, string> = { ...CORS, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
@@ -51,9 +58,9 @@ function ipOf(req: Request): string {
 
 function callerOf(req: Request, url: URL): Caller | Response {
   const auth = req.headers.get('authorization') ?? '';
-  const bearer = /^Bearer\s+(qk_\S+)$/i.exec(auth)?.[1];
+  const bearer = /^Bearer\s+(q[ka]_\S+)$/i.exec(auth)?.[1];
   const key = (url.searchParams.get(KEY_PARAM) ?? req.headers.get(KEY_HEADER) ?? bearer ?? '').trim();
-  if (key && !isKey(key)) return fail('钥匙的格式不对。请从网站的接入页重新复制专属网址。', 400);
+  if (key && !isAnyKey(key)) return fail('钥匙的格式不对。请从网站的接入页重新复制专属网址。', 400);
   const nickname = (url.searchParams.get(NICKNAME_PARAM) ?? '').trim();
   if (nickname.length > LIMITS.nickname) return fail(`称呼最多 ${LIMITS.nickname} 个字。`, 400);
   return { key: key || null, nickname, ip: ipOf(req) };
@@ -116,17 +123,41 @@ export function argsFromQuery(tool: ToolDef, q: URLSearchParams): Record<string,
 
 // ---------------------------------------------------------------- 入口
 
-export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger } = {}): (req: Request) => Promise<Response> {
+export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger; adminKeys?: AdminKeys } = {}): (req: Request) => Promise<Response> {
   const now = env.now ?? (() => Date.now());
-  // 只连两处：网站（取图谱数据）和本项目的评论服务。别的地址一律不连。
+  // 只连两处：网站（取图谱数据）和本项目的评论服务；配了发布用的令牌时再加 GitHub 的接口。别的地址一律不连。
   const net = new Net(env.fetch);
   net.allow(env.site);
   net.allow(env.supabaseUrl);
+  if (env.githubToken) net.allow(GITHUB_API);
   const data = new GraphData(env.site, dataFetch(net), now, false);
   const frozen = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
   const readApi: CommentsApi = createSupabaseApi(env.supabaseUrl, env.publishableKey, { fetch: net.fetch, storage: frozen, noRealtime: true });
   const ledger = overrides.ledger ?? supabaseLedger(env.supabaseUrl, env.secretKey, net.fetch);
-  const deps: RemoteDeps = { site: env.site, supabaseUrl: env.supabaseUrl, publishableKey: env.publishableKey, ledger, fetch: net.fetch, data, now };
+  const service = serviceRpc(env.supabaseUrl, env.secretKey, net.fetch);
+  const adminKeys = overrides.adminKeys ?? adminKeysOf(service);
+  const deps: RemoteDeps = { site: env.site, supabaseUrl: env.supabaseUrl, publishableKey: env.publishableKey, ledger, adminKeys, fetch: net.fetch, data, now };
+  // 草稿的底图（网站的原始数据快照）：按提交号缓存，不走 ETag 的内存缓存（文件大，解码好的留着就够了）。
+  const snapshot = new SnapshotLoader(env.site, robustFetch(net.fetch, 30_000));
+  const adminPage = `${env.site}#/admin`;
+  const github = env.githubToken ? githubApi(env.githubToken, env.githubRepo ?? DEFAULT_REPO, robustFetch(net.fetch, 30_000), `${NAME}/${VERSION}`) : null;
+  const bases = new BaseLoader(snapshot, github);
+
+  /** 带的是管理员钥匙：现查一遍（没作废、主人还在 admins 里）；查不过就当没带钥匙。 */
+  async function resolveAdmin(caller: Caller): Promise<Caller> {
+    if (!caller.key || !isAdminKey(caller.key)) return caller;
+    const keyHash = await sha256Hex(caller.key);
+    let owner: { userId: string; box: string } | null;
+    try {
+      owner = await adminKeys.check(keyHash);
+    } catch (e) {
+      // 数据库还没执行第五份迁移：管理员钥匙当作没带。连不上：如实报。
+      if (e instanceof DbError && e.code === 'not_ready') owner = null;
+      else throw e;
+    }
+    if (!owner) return { ...caller, key: null };
+    return { ...caller, admin: { userId: owner.userId, box: owner.box, keyHash, session: { drafts: keyDrafts(service, keyHash), base: () => bases.load(), adminPage } } };
+  }
   const endpoint = env.endpoint.replace(/\/+$/, '');
   const sdkLogger = Object.fromEntries((['debug', 'info', 'warn', 'error'] as const).map((k) => [k, (...a: unknown[]) => log(`SDK ${k}:`, ...a.map((x) => (x instanceof Error ? x.message : x)))])) as unknown as Console;
   // MCP 的处理器整个实例只建一个；每次请求的工具上下文（带不带钥匙、称呼、来访 IP）经 authInfo.extra 传给它（SDK 原样转交，不看内容）。
@@ -166,6 +197,7 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger }
   async function call(req: Request, url: URL, caller: Caller, name: string): Promise<Response> {
     const tool = TOOL_BY_NAME.get(name);
     if (!tool) return fail(`没有这个工具：${name}。全部工具见 ${endpoint}/tools`, 404);
+    if (tool.admin && !caller.admin) return fail(`${name} 要管理员钥匙（钥匙作废了、或主人已不是管理员，都当作没带）。全部工具见 ${endpoint}/tools`, 403);
     let args: unknown;
     if (req.method === 'GET') {
       if (tool.writes) return fail(`${name} 会写东西，要用 POST（参数放 JSON 正文）。`, 405);
@@ -192,8 +224,8 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger }
     return fail(r.error instanceof ToolError || r.error === null ? r.message : scrub(r.message), status);
   }
 
-  function tools(): Response {
-    const list = TOOLS.map((t) => ({
+  function tools(caller: Caller): Response {
+    const list = toolsFor(caller.admin ? { admin: caller.admin.session } : {}).map((t) => ({
       name: t.name,
       title: t.title,
       description: t.description,
@@ -210,17 +242,23 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger }
       const url = new URL(req.url);
       if (url.search.length > MAX_QUERY_CHARS) return fail('网址太长。', 414);
       const route = routeOf(url.pathname);
-      const caller = callerOf(req, url);
-      if (caller instanceof Response) return caller;
+      if (route.startsWith('/admin/')) {
+        const r = await adminRoute({ site: env.site, supabaseUrl: env.supabaseUrl, publishableKey: env.publishableKey, fetch: net.fetch, bases, github }, req, route);
+        return jsonText(JSON.stringify(r.body), r.status);
+      }
+      const parsed = callerOf(req, url);
+      if (parsed instanceof Response) return parsed;
+      const caller = await resolveAdmin(parsed);
       if (route === '/mcp') return await mcp(req, caller);
       const m = /^\/call\/([A-Za-z0-9_]{1,40})$/.exec(route);
       if (m) return await call(req, url, caller, m[1]!);
       if (req.method !== 'GET') return fail('只支持 GET 和 POST。', 405);
-      if (route === '/tools') return tools();
+      if (route === '/tools') return tools(caller);
       if (route === '/') {
-        // 说明里从不带钥匙（就算请求带了）：带钥匙的那一版由网站的接入页在用户自己的浏览器里生成。
-        const head = caller.key ? '（你这次带了钥匙：下面的网址后面加上你的 key 参数，或用请求头带钥匙，就能写。）\n\n' : '';
-        return new Response(head + agentGuide({ endpoint, site: env.site }), { headers: { ...COMMON, 'content-type': 'text/plain; charset=utf-8' } });
+        // 按这次请求带没带钥匙、有没有称呼生成说明；说明里从不写钥匙本身（只说带了），钥匙由助手从用户给的网址里取。
+        const guide = agentGuide({ endpoint, site: env.site, keyed: !!caller.key, nickname: caller.nickname || undefined });
+        const head = caller.admin ? `这次带的是管理员钥匙（qa_ 开头）：除了下面说的读写，还多出一组改图的工具（只改草稿，见 ${endpoint}/tools；没有发布的工具，改完请用户到网站管理页审阅发布：${adminPage}）。经这把钥匙写的评论算管理员本人写的。\n\n` : '';
+        return new Response(head + guide, { headers: { ...COMMON, 'content-type': 'text/plain; charset=utf-8' } });
       }
       return fail(`没有这个地址。说明见 ${endpoint}`, 404);
     } catch (e) {

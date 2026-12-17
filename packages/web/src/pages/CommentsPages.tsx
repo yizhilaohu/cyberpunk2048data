@@ -4,7 +4,8 @@
  * - 评论篮（#/basket）：放进篮子的节点，2 个以上时对这一组写评论；带 ids 参数时看别人评论过的那一组。
  * - 管理（#/admin）：管理员登录；处理列表（筛选、改状态、隐藏、看隐藏的、导出 xlsx）；全站暂停开关。
  */
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { AdminKeysPanel, DraftPanel, useAdminClient } from '../admin/AdminGraph.tsx';
 import { PageHead } from '../components/Common.tsx';
 import { BasketToggle, CommentItem, CommentSection, CommentsOff, ListSkeleton, ReadFailed, TargetLink, useCommentList } from '../components/Comments.tsx';
 import { GoneLine, GoneVotes } from '../components/Gone.tsx';
@@ -232,7 +233,56 @@ export function AdminPage() {
       </div>
     );
   }
-  return session?.isAdmin ? <AdminConsole /> : <AdminLogin />;
+  return session?.isAdmin ? <AdminTabs /> : <AdminLogin />;
+}
+
+type AdminTab = 'comments' | 'draft' | 'keys';
+const ADMIN_TABS: readonly [AdminTab, string][] = [
+  ['comments', '评论'],
+  ['draft', '改图草稿'],
+  ['keys', '管理员钥匙'],
+];
+
+/** 管理页的三块：评论管理、改图草稿（审阅发布）、管理员钥匙。地址里的 tab 参数记着在哪一块。 */
+function AdminTabs() {
+  const route = useRoute();
+  const t = route.params.get('tab');
+  const tab: AdminTab = t === 'draft' || t === 'keys' ? t : 'comments';
+  const { api, session } = useComments();
+  const admin = useAdminClient();
+  const head = (title: string, lead?: string) => (
+    <PageHead
+      crumbs={[['概览', href('')], ['管理', undefined]]}
+      icon="shield"
+      title={title}
+      lead={lead}
+      actions={
+        <>
+          <span className="muted small">{session?.email}</span>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => void api!.signOut()}>
+            退出登录
+          </button>
+        </>
+      }
+    />
+  );
+  const nav = (
+    <nav className="admin-tabs" aria-label="管理">
+      {ADMIN_TABS.map(([k, label]) => (
+        <a key={k} href={href('admin', k === 'comments' ? undefined : { tab: k })} className={k === tab ? 'is-on' : undefined} aria-current={k === tab ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+  if (tab === 'comments') return <AdminConsole nav={nav} />;
+  return (
+    <div className="page page-admin">
+      {head(tab === 'draft' ? '改图草稿' : '管理员钥匙', tab === 'draft' ? '你的 AI 助手经管理员钥匙改的草稿：在这里审阅，没问题就发布到 main。' : '给你自己的 AI 助手用的钥匙：带着它，助手能在草稿里改图，写的评论算你本人写的。')}
+      {nav}
+      {admin.loading ? <p className="muted">正在读取网站的配置……</p> : tab === 'draft' ? <DraftPanel client={admin.client} /> : <AdminKeysPanel client={admin.client} endpoint={admin.endpoint} />}
+    </div>
+  );
 }
 
 function AdminLogin() {
@@ -328,7 +378,7 @@ export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: A
   });
 }
 
-function AdminConsole() {
+function AdminConsole({ nav }: { nav?: ReactNode }) {
   const { model } = useData();
   const { api, session, settings, applySettings, stats, statsState } = useComments();
   const history = useHistory();
@@ -388,6 +438,7 @@ function AdminConsole() {
           </>
         }
       />
+      {nav}
       <div className="card admin-switch">
         <label className="toggle-row">
           <input type="checkbox" checked={settings.paused} onChange={() => void togglePause()} />

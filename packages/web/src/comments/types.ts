@@ -223,7 +223,15 @@ export interface CommentsApi {
   /** 没有身份时用匿名登录拿一个。 */
   ensureGuest(): Promise<Session>;
   signInAdmin(email: string, password: string): Promise<Session>;
+  /** 只退出这个浏览器里的登录（不连带作废别处的登录，例如管理员钥匙里存的那份会话）。 */
   signOut(): Promise<void>;
+  /** 当前登录的令牌（网站管理页带着它去调接入点的管理地址）；没有登录、或演示模式时为 null。 */
+  accessToken(): Promise<string | null>;
+  /**
+   * 用管理员的邮箱和密码另登录一次，拿一份独立的会话（和这个浏览器里的登录互不影响），回它的存放内容（加密后交给接入点）。
+   * 生成管理员钥匙时用；演示模式没有。
+   */
+  separateSession?(email: string, password: string): Promise<string>;
   getSettings(): Promise<Settings>;
   setPaused(paused: boolean): Promise<void>;
   stats(): Promise<Map<string, Stats>>;

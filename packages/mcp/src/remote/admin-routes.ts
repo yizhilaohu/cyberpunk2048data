@@ -1,0 +1,158 @@
+/**
+ * 网站管理页调的几个地址（都在 …/agent/admin/ 下）：凭管理员在网站上登录的令牌（Authorization: Bearer <令牌>），
+ * 接入点拿这个令牌以管理员本人的身份调数据库函数——函数里先查 is_admin()，草稿表另有行级权限；不是管理员一律 403。
+ *
+ *   GET  admin/draft            审阅进行中的草稿（按记录分组的改前改后、校验、局部图），外加发布配没配好
+ *   POST admin/draft/undo       撤掉最后一步          { rev }
+ *   POST admin/draft/discard    丢弃                  { rev }
+ *   POST admin/draft/publish    发布到 main           { rev }
+ *   POST admin/revert           撤销一个版本：生成反向的草稿 { commit }
+ *   GET  admin/drafts           最近的草稿（进行中的和留档的）
+ *   GET  admin/keys             自己的管理员钥匙       POST admin/keys { key_hash, session_box, label }
+ *   POST admin/keys/revoke      作废一把               { id }
+ *
+ * 发布用服务器端的 GitHub 令牌（QIDIAN_GITHUB_TOKEN）；没配就回「发布还没配置」，别的照常。令牌不进日志、不进任何返回。
+ */
+import { reverseOps, type GraphDiff } from '@cyberpunk2048data/graph-core';
+import { versionFile, type VersionDiffFile } from '@cyberpunk2048data/web/lib/graph-edit.ts';
+import type { BaseLoader } from '../admin/base.ts';
+import { DbError, userDrafts, userRpc } from '../admin/db.ts';
+import { GitHubError, publishDraft, type GitHub } from '../admin/publish.ts';
+import { buildReview } from '../admin/review.ts';
+import { log } from '../log.ts';
+import { ToolError } from '../tools.ts';
+
+export interface AdminRouteDeps {
+  site: string;
+  supabaseUrl: string;
+  publishableKey: string;
+  fetch: typeof fetch;
+  /** 草稿的底图（配了令牌是 main 现在的样子，否则是网站的快照）。 */
+  bases: BaseLoader;
+  /** 配了 GitHub 令牌才有。 */
+  github: GitHub | null;
+}
+
+export const NOT_CONFIGURED = '发布还没配置：接入点没有 GitHub 令牌（Supabase 函数密钥 QIDIAN_GITHUB_TOKEN）。草稿照常能改、能审阅，配好令牌后再发布。';
+const JWT = /^Bearer\s+(eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/;
+
+type Reply = { status: number; body: unknown };
+const ok = (body: unknown): Reply => ({ status: 200, body });
+const bad = (status: number, error: string, extra: Record<string, unknown> = {}): Reply => ({ status, body: { error, ...extra } });
+
+async function readJson(req: Request, max = 20_000): Promise<Record<string, unknown>> {
+  const text = await req.text();
+  if (text.length > max) throw new ToolError('请求体太大。', 413);
+  if (!text.trim()) return {};
+  try {
+    const v = JSON.parse(text) as unknown;
+    if (v && typeof v === 'object' && !Array.isArray(v)) return v as Record<string, unknown>;
+  } catch {
+    // 下面统一报
+  }
+  throw new ToolError('请求体要是一个 JSON 对象。', 400);
+}
+
+const intOf = (v: unknown, what: string): number => {
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0) return v;
+  throw new ToolError(`缺 ${what}（整数）。`, 400);
+};
+
+export async function adminRoute(d: AdminRouteDeps, req: Request, route: string): Promise<Reply> {
+  const m = JWT.exec(req.headers.get('authorization') ?? '');
+  if (!m) return bad(401, '要用网站管理员登录的令牌（Authorization: Bearer <令牌>）。请在网站的管理页登录。');
+  const rpc = userRpc(d.supabaseUrl, d.publishableKey, m[1]!, d.fetch);
+  const drafts = userDrafts(rpc);
+  try {
+    if (route === '/admin/draft' && req.method === 'GET') {
+      const [base, draft] = await Promise.all([d.bases.load(), drafts.current()]);
+      const { applied: _applied, ...review } = buildReview(base, draft);
+      void _applied;
+      return ok({ ...review, publish: { configured: !!d.github, message: d.github ? '' : NOT_CONFIGURED } });
+    }
+    if (route === '/admin/drafts' && req.method === 'GET') return ok({ drafts: await rpc('graph_draft_list', { p_limit: 20 }) });
+    if (route === '/admin/keys' && req.method === 'GET') return ok({ keys: await rpc('admin_key_list', {}) });
+    if (req.method !== 'POST') return bad(405, '这个地址只收 POST。');
+    const body = await readJson(req);
+    switch (route) {
+      case '/admin/keys': {
+        const hash = String(body.key_hash ?? '');
+        const box = String(body.session_box ?? '');
+        if (!/^[0-9a-f]{64}$/.test(hash) || !box) return bad(400, '缺钥匙的散列或加密的会话。');
+        const id = await rpc('admin_key_create', { p_key_hash: hash, p_session_box: box, p_label: String(body.label ?? '').slice(0, 40) });
+        return ok({ id });
+      }
+      case '/admin/keys/revoke':
+        return ok({ revoked: await rpc('admin_key_revoke', { p_id: intOf(body.id, 'id') }) });
+      case '/admin/draft/undo': {
+        const cur = await drafts.current();
+        const rev = intOf(body.rev, 'rev');
+        if (!cur || !cur.ops.length) return bad(404, '草稿里没有可以撤的步骤。');
+        const saved = await drafts.save({ base_commit: cur.base_commit, ops: cur.ops.slice(0, -1), note: cur.note, responds_to: cur.responds_to }, rev);
+        return ok({ rev: saved.rev, steps: saved.ops.length });
+      }
+      case '/admin/draft/discard': {
+        const saved = await drafts.discard(intOf(body.rev, 'rev'));
+        return ok({ status: saved.status });
+      }
+      case '/admin/draft/publish': {
+        const rev = intOf(body.rev, 'rev');
+        // 先以管理员身份读草稿（顺带核对是不是管理员），再看配没配令牌。
+        const cur = await drafts.current();
+        if (!cur) return bad(404, '没有进行中的草稿。');
+        if (cur.rev !== rev) return bad(409, '草稿刚被改过（可能是管理员的 AI 助手又改了一步），请刷新后再看一遍再发布。');
+        if (!d.github) return bad(503, NOT_CONFIGURED, { code: 'not_configured' });
+        let r;
+        try {
+          r = await publishDraft(d.github, cur, d.bases);
+        } catch (e) {
+          if (e instanceof GitHubError) {
+            const why = e.status === 401 ? 'GitHub 令牌无效或过期了' : e.status === 403 || e.status === 404 ? 'GitHub 令牌没有这个仓库的读写权限' : `GitHub 出错（${e.status || '连不上'}）`;
+            return bad(502, `没能发布：${why}。草稿还在，没有任何改动推到 main。`, { code: 'github' });
+          }
+          throw e;
+        }
+        if (r.status === 'conflict') return bad(409, '没有发布：草稿开始以后 main 上同一个字段也改了。先在草稿里撤掉或改掉这几步，再发布。', { code: 'conflict', messages: r.messages });
+        if (r.status === 'invalid') return bad(422, '没有发布：放到 main 现在的版本上校验有错误。', { code: 'invalid', messages: r.messages });
+        if (r.status === 'empty') return bad(422, '没有发布：放到 main 现在的版本上没有任何改动（可能别人已经改成一样的了）。可以丢弃这份草稿。', { code: 'empty' });
+        if (r.status === 'moved') return bad(409, 'main 刚刚又变了（别处同时推了提交），这次没有发布。请再点一次发布。', { code: 'moved' });
+        let marked = true;
+        try {
+          await drafts.markPublished(rev, r.commit);
+        } catch (e) {
+          marked = false;
+          log('发布成功但没能把草稿标成已发布：', (e as Error).message);
+        }
+        return ok({
+          published: true,
+          commit: r.commit,
+          title: r.title,
+          files: r.files,
+          ids: r.ids,
+          marked,
+          message: marked ? '已发布到 main。网站会在几分钟后自动重新发布。' : `已发布到 main（提交 ${r.commit.slice(0, 7)}），但草稿没能标成已发布：请手动丢弃这份草稿，免得再发一次。`,
+        });
+      }
+      case '/admin/revert': {
+        const commit = String(body.commit ?? '');
+        if (!/^[0-9a-f]{40}$/.test(commit)) return bad(400, '要给版本的完整提交号。');
+        if (await drafts.current()) return bad(409, '已经有一份进行中的草稿：先发布或丢弃它，再撤销版本。');
+        const res = await d.fetch(`${d.site}${versionFile(commit)}`);
+        if (!res.ok) return bad(404, '网站上找不到这个版本的改动记录（可能是第一次导入，或网站还没重新发布）。');
+        const v = (await res.json()) as VersionDiffFile;
+        const empty = { duplicates: { before: [], after: [] } };
+        const diff: GraphDiff = { nodes: { ...v.nodes, ...empty }, edges: { ...v.edges, ...empty }, endings: { ...v.endings, ...empty }, tombstones: { added: v.tombstones.added, removed: [] } };
+        const ops = reverseOps(diff, `撤销版本 ${commit.slice(0, 7)}`);
+        if (!ops.length) return bad(422, '这个版本没有可以撤销的改动。');
+        const base = await d.bases.load();
+        const saved = await drafts.save({ base_commit: base.commit, ops, note: `撤销版本 ${commit.slice(0, 7)}`, responds_to: [] }, null);
+        return ok({ rev: saved.rev, steps: saved.ops.length });
+      }
+      default:
+        return bad(404, '没有这个地址。');
+    }
+  } catch (e) {
+    if (e instanceof DbError || e instanceof ToolError) return bad(e.status ?? 400, e.message, e instanceof DbError ? { code: e.code } : {});
+    throw e;
+  }
+}

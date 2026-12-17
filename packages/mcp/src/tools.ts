@@ -5,6 +5,7 @@
  * 读图、算段、追路径、对象的名字和链接、评论的规则和报错，全用网页的同一份实现（@cyberpunk2048data/web 的 lib、comments）。
  * 只提议，不改图：没有改图、管理员、隐藏、改状态的工具。写的东西都以游客身份、带「经由 AI 助手」的来源标记。
  */
+import type { AdminSession } from './admin/tools.ts';
 import { checkReference, cleanReference, referenceBody, referenceState, type Reference } from '@cyberpunk2048data/web/comments/reference.ts';
 import { goneText, KIND_LABEL, rowTarget, targetDirections, targetHref, targetLabel } from '@cyberpunk2048data/web/comments/target.ts';
 import { threads } from '@cyberpunk2048data/web/comments/threads.ts';
@@ -67,6 +68,8 @@ export interface ToolContext {
   /** whoami 里和「身份放在哪儿」有关的说法：本机是身份文件，远程是专属网址。 */
   identityNotes(l: Loaded): IdentityNotes;
   now(): number;
+  /** 带着有效的管理员钥匙时才有：改图草稿的读写和底图（见 admin/tools.ts）。 */
+  admin?: AdminSession;
 }
 
 export interface IdentityNotes {
@@ -666,8 +669,9 @@ export async function listComments(ctx: ToolContext, a: { target_kind?: Writable
     return { 合理: s?.agree ?? 0, 存疑: s?.doubt ?? 0, comments: s?.comments ?? 0 };
   };
   if (!target) {
-    const rows = await call(() => api.list({ limit }));
-    return { scope: '全站最近的评论（含回复，从新到旧）', returned: rows.length, comments: rows.map((r) => ({ ...commentOut(ctx, l, r), target_reactions: r.parentId ? undefined : votes(r.targetKey) })), note: DATA_NOTE };
+    // 和网站的「最近的评论」一样：已删除的不列（多取一些，滤掉删除的再截到 limit 条）。
+    const rows = (await call(() => api.list({ limit: Math.min(limit * 3, 300) }))).filter((r) => !r.deleted).slice(0, limit);
+    return { scope: '全站最近的评论（含回复，从新到旧；已删除的不列）', returned: rows.length, comments: rows.map((r) => ({ ...commentOut(ctx, l, r), target_reactions: r.parentId ? undefined : votes(r.targetKey) })), note: DATA_NOTE };
   }
   const key = targetKey(target);
   // 节点的评论区连同并入它的节点的评论一起看（和网页一样）。

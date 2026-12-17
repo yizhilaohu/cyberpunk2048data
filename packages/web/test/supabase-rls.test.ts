@@ -140,8 +140,8 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
   });
 
-  it('有四份迁移：前两份是线上已经执行过的，第三、第四份是追加的', () => {
-    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql']);
+  it('有五份迁移：前四份是线上已经执行过的，第五份是追加的', () => {
+    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql']);
   });
 
   it('线上的情况：只跑过第一份、库里已经有评论和表态时，再跑第二份能跑通，老数据一点不变；第二份重复执行也不报错', () => {
@@ -808,5 +808,118 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     expect(over.err).toContain('每 10 分钟最多 10 次');
     // 服务端密钥能调的那四个函数里没有写评论、表态的路
     expect(psql(`select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'agent\\_%' and (p.prosrc ~* 'comments|reactions|write_log');`).out).toBe('0');
+  });
+
+  // ---------------------------------------------------------------- 第五份：管理员钥匙和改图的草稿
+  const AK = 'a1'.repeat(32);
+  const AK2 = 'b2'.repeat(32);
+  const draftOps = `'[{"op":"set_fields","kind":"node","id":"N001","changes":{"name":{"before":"旧","after":"新"}}}]'::jsonb`;
+
+  it('第五份：跑过前四份、库里已经有评论、表态和接入点的账本时能跑通，老数据一点不变；重复执行也不报错', () => {
+    asService(`select * from public.agent_identity_put('${'c'.repeat(64)}', '${REMOTE_A}', 'box-keep');`);
+    const snap = () =>
+      psql(`select id, author_id, target_key, body, by_admin, source, created_at, updated_at from public.comments order by created_at, id;
+            select user_id, target_key, value from public.reactions order by target_key, user_id;
+            select key_hash, user_id, session_box from app_private.agent_identities order by key_hash;
+            select ip_salt, per_ip_hour, global_day from app_private.agent_config;`).out;
+    const before = snap();
+    const fifth = runFile(FILES[4]!);
+    expect(fifth.err).toBe('');
+    expect(fifth.ok).toBe(true);
+    expect(runFile(FILES[4]!).err).toBe(''); // 重复执行
+    expect(snap()).toBe(before);
+  });
+
+  it('第五份的表和函数：没登录的、游客碰不到；管理员钥匙的表谁都不能直接碰（包括服务端密钥）；草稿表只有管理员读写得了', () => {
+    for (const who of [null, GUEST, ADMIN]) {
+      expect(as(who, `select count(*) from app_private.admin_keys;`).err, `${who} 读钥匙表`).toMatch(/permission denied/);
+      expect(as(who, `insert into app_private.admin_keys (key_hash, user_id, session_box) values ('${AK}', '${ADMIN}', 'x');`).err).toMatch(/permission denied/);
+      for (const f of [`public.admin_key_check('${AK}')`, `public.admin_key_put_session('${AK}', 'x')`, `public.admin_draft_get('${AK}')`, `public.admin_draft_save('${AK}', '', '[]'::jsonb, '', '{}', null)`, `public.admin_draft_discard('${AK}', 0)`]) {
+        expect(as(who, `select * from ${f};`).err, `${who} 调 ${f}`).toMatch(/permission denied/);
+      }
+    }
+    expect(asService(`select count(*) from app_private.admin_keys;`).err).toMatch(/permission denied/);
+    expect(asService(`select count(*) from public.graph_drafts;`).err).toMatch(/permission denied/);
+    // 没登录的读不到草稿表；游客（登录了但不是管理员）读不到、写不进，调网页用的函数被拒
+    expect(as(null, `select count(*) from public.graph_drafts;`).err).toMatch(/permission denied/);
+    expect(as(GUEST, `select count(*) from public.graph_drafts;`).out).toBe('0');
+    expect(as(GUEST, `insert into public.graph_drafts (note) values ('游客的草稿');`).err).toMatch(/row-level security/);
+    for (const f of [`public.admin_key_create('${AK}', 'box', '')`, `public.admin_key_list()`, `public.admin_key_revoke(1)`, `public.graph_draft_current()`, `public.graph_draft_save('', '[]'::jsonb, '', '{}', null)`, `public.graph_draft_close('discarded', 0)`, `public.graph_draft_list()`]) {
+      expect(as(GUEST, `select * from ${f};`).err, `游客调 ${f}`).toMatch(/not_admin|permission denied/);
+      expect(as(null, `select * from ${f};`).err, `没登录调 ${f}`).toMatch(/permission denied/);
+    }
+  });
+
+  it('管理员钥匙：管理员生成（只收散列和加密过的会话）、列出（不回散列）、作废；接入点凭散列查到主人和会话、记最后使用时间；作废的、主人被移出 admins 的立刻无效', () => {
+    expect(as(ADMIN, `select public.admin_key_create('${AK}', 'box-admin', '我的笔记本');`).err).toBe('');
+    expect(as(ADMIN, `select public.admin_key_create('不是散列', 'box', '');`).ok).toBe(false);
+    expect(as(ADMIN, `select public.admin_key_create('${AK2}', '', '');`).ok).toBe(false); // 会话缓存不能为空
+    const list = as(ADMIN, `select label || '|' || (last_used_at is null)::text || '|' || (revoked_at is null)::text from public.admin_key_list();`);
+    expect(list.out).toBe('我的笔记本|true|true');
+    expect(as(ADMIN, `select * from public.admin_key_list();`).out).not.toContain(AK);
+    expect(asService(`select user_id || '|' || session_box from public.admin_key_check('${AK}');`).out).toBe(`${ADMIN}|box-admin`);
+    expect(psql(`select (last_used_at > now() - interval '1 minute')::text from app_private.admin_keys where key_hash = '${AK}';`).out).toBe('true');
+    expect(asService(`select public.admin_key_put_session('${AK}', 'box-renewed');`).out).toBe('t');
+    expect(asService(`select session_box from public.admin_key_check('${AK}');`).out).toBe('box-renewed');
+    expect(asService(`select count(*) from public.admin_key_check('${AK2}');`).out).toBe('0'); // 没有的钥匙
+    // 主人被移出 admins：钥匙立刻无效；加回来又有效
+    psql(`delete from public.admins where user_id = '${ADMIN}';`);
+    expect(asService(`select count(*) from public.admin_key_check('${AK}');`).out).toBe('0');
+    expect(asService(`select public.admin_key_put_session('${AK}', 'x');`).out).toBe('f');
+    expect(asService(`select public.admin_draft_get('${AK}');`).err).toContain('admin_key_invalid');
+    psql(`insert into public.admins (user_id, note) values ('${ADMIN}', '测试管理员');`);
+    expect(asService(`select count(*) from public.admin_key_check('${AK}');`).out).toBe('1');
+    // 作废：只能作废自己的；作废后立刻无效，会话缓存清掉，再作废一次回 false
+    expect(as(ADMIN, `select public.admin_key_create('${AK2}', 'box-2', '第二把');`).err).toBe('');
+    const id2 = as(ADMIN, `select id from public.admin_key_list() where label = '第二把';`).out;
+    expect(as(ADMIN, `select public.admin_key_revoke(${id2});`).out).toBe('t');
+    expect(as(ADMIN, `select public.admin_key_revoke(${id2});`).out).toBe('f');
+    expect(asService(`select count(*) from public.admin_key_check('${AK2}');`).out).toBe('0');
+    expect(psql(`select session_box from app_private.admin_keys where key_hash = '${AK2}';`).out).toBe('revoked');
+    expect(as(ADMIN, `select (revoked_at is not null)::text from public.admin_key_list() where label = '第二把';`).out).toBe('true');
+  });
+
+  it('草稿：同时只有一份进行中的；按版本号存（对不上报 draft_conflict）；接入点凭钥匙读写、只能丢弃不能标记发布；管理员在网页上读写、发布后标记、留档；钥匙无效时一律拒绝', () => {
+    expect(asService(`select public.admin_draft_get('${AK}') is null;`).out).toBe('t');
+    const created = asService(`select (public.admin_draft_save('${AK}', 'abc1234', ${draftOps}, '改一个名字', '{}', null)) ->> 'rev';`);
+    expect(created.err).toBe('');
+    expect(created.out).toBe('0');
+    // 再新建一份：已经有进行中的了，要带版本号
+    expect(asService(`select public.admin_draft_save('${AK}', '', '[]'::jsonb, '', '{}', null);`).err).toContain('draft_conflict');
+    expect(asService(`select (public.admin_draft_save('${AK}', null, null, '改名字，补说明', null, 0)) ->> 'rev';`).out).toBe('1');
+    expect(asService(`select public.admin_draft_save('${AK}', null, null, '旧版本号', null, 0);`).err).toContain('draft_conflict');
+    // 管理员在网页上看到同一份，带说明和操作
+    const cur = as(ADMIN, `select (d ->> 'note') || '|' || jsonb_array_length(d -> 'ops') || '|' || (d ->> 'base_commit') from (select public.graph_draft_current() as d) x;`);
+    expect(cur.err).toBe('');
+    expect(cur.out).toBe('改名字，补说明|1|abc1234');
+    expect(as(ADMIN, `select count(*) from public.graph_drafts where status = 'open';`).out).toBe('1');
+    // 回应了哪些评论：存评论编号
+    expect(as(ADMIN, `select (public.graph_draft_save(null, null, null, '{${guestComment}}', 1)) -> 'responds_to' ->> 0;`).out).toBe(guestComment);
+    // 唯一的进行中草稿：直接插一份新的也不行
+    expect(as(ADMIN, `insert into public.graph_drafts (note) values ('第二份');`).err).toMatch(/graph_drafts_one_open|duplicate key/);
+    // 格式不对的被拒
+    expect(as(ADMIN, `select public.graph_draft_save('不是提交号', null, null, null, 2);`).ok).toBe(false);
+    expect(as(ADMIN, `select public.graph_draft_save(null, '{"op":1}'::jsonb, null, null, 2);`).ok).toBe(false);
+    // 接入点不能标记发布（没有这样的函数）；只能丢弃
+    expect(psql(`select count(*) from pg_proc where proname like 'admin\\_draft\\_%' and pg_get_functiondef(oid) ~ 'published';`).out).toBe('0');
+    // 管理员在网页上发布成功后标记：留档，带提交号
+    const pub = as(ADMIN, `select (public.graph_draft_close('published', 2, 'deadbeef1234567')) ->> 'status';`);
+    expect(pub.out).toBe('published');
+    expect(as(ADMIN, `select public.graph_draft_current() is null;`).out).toBe('t');
+    expect(as(ADMIN, `select string_agg((x ->> 'status') || ':' || (x ->> 'op_count') || ':' || coalesce(x ->> 'published_commit', ''), ',') from public.graph_draft_list() x;`).out).toBe('published:1:deadbeef1234567');
+    // 新开一份，接入点丢弃：留档为 discarded
+    expect(asService(`select (public.admin_draft_save('${AK}', '', '[]'::jsonb, '', '{}', null)) ->> 'status';`).out).toBe('open');
+    expect(asService(`select (public.admin_draft_discard('${AK}', 0)) ->> 'status';`).out).toBe('discarded');
+    expect(as(ADMIN, `select count(*) from public.graph_drafts;`).out).toBe('2');
+    // 作废的钥匙读写草稿一律拒绝
+    expect(asService(`select public.admin_draft_get('${AK2}');`).err).toContain('admin_key_invalid');
+    expect(asService(`select public.admin_draft_save('${AK2}', '', '[]'::jsonb, '', '{}', null);`).err).toContain('admin_key_invalid');
+  });
+
+  it('管理员钥匙写评论：拿的是管理员自己另登录的会话，数据库照旧标 by_admin；服务端能调的函数碰不到评论', () => {
+    const c = as(ADMIN, insertComment('经管理员钥匙写的评论', `source='agent'`));
+    expect(c.err).toBe('');
+    expect(psql(`select by_admin || '|' || source from public.comments where id = '${c.out.split('\n')[0]}';`).out).toBe('true|agent');
+    expect(psql(`select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'admin\\_%' or p.proname like 'graph\\_draft\\_%') and p.prosrc ~* 'comments|reactions|write_log';`).out).toBe('0');
   });
 });

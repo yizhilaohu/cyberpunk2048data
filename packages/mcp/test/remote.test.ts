@@ -110,12 +110,20 @@ describe('普通 HTTP 那张脸：不带钥匙', () => {
     // 「替用户配置成 MCP 连接器」一节；带钥匙来要说明（网址里或请求头里），回的说明里也没有钥匙
     for (const s of ['替用户把它配置成 MCP 连接器', `MCP 网址是 ${ENDPOINT}/mcp`, 'claude mcp add --transport http qidian', '~/.cursor/mcp.json', '他同意了再做', '不要覆盖', '重开会话']) expect(g.text).toContain(s);
     const k = `qk_${'A'.repeat(32)}`;
+    expect(g.text).toContain('这是只读的网址');
     for (const r of [await send(`?key=${k}`), await send('', { headers: { authorization: `Bearer ${k}` } }), await send('', { headers: { 'x-qidian-key': k } })]) {
       expect(r.status).toBe(200);
       expect(r.text).toContain('替用户把它配置成 MCP 连接器');
+      // 按这次请求生成：带了钥匙就是专属网址那一版，不再出现「只读的网址」
+      expect(r.text).toContain('你用的是专属网址：读写都能用');
+      expect(r.text).not.toContain('这是只读的网址');
       expect(r.text).not.toContain(k);
       expect(r.text).not.toMatch(/qk_[A-Za-z0-9_-]{22,}/);
     }
+    const named = await send(`?key=${k}&name=%E5%B0%8F%E7%8E%8B`);
+    expect(named.text).toContain('用户的称呼是「小王」');
+    expect(named.text).toContain('name=%E5%B0%8F%E7%8E%8B');
+    expect(named.text).not.toContain(k);
     const t = await send('/tools');
     expect(t.json.tools).toHaveLength(19);
     const sn = t.json.tools.find((x: any) => x.name === 'search_nodes');

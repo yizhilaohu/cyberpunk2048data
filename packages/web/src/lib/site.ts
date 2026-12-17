@@ -42,6 +42,7 @@ export function parseSiteFile(x: unknown): SiteFile {
     comments: url && key && /^https?:\/\//i.test(url) ? { url, key } : null,
     data: { commit: str(d.commit), date: str(d.date), label: str(d.label), hash: str(d.hash) },
     mcp: m && str(m.file) ? { file: str(m.file), version: str(m.version) } : null,
-    agent: /^https:\/\/[^\s/]+\/\S*$/i.test(agentUrl) ? { url: agentUrl } : null,
+    // 接入点只认 https；本机开发时的 http://localhost、http://127.0.0.1 也认（只可能是自己机器上的）。
+    agent: /^https:\/\/[^\s/]+\/\S*$/i.test(agentUrl) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S*$/i.test(agentUrl) ? { url: agentUrl } : null,
   };
 }

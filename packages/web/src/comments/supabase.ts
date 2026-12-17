@@ -197,12 +197,14 @@ export interface SupabaseApiOptions {
   storage?: { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
   /** 不建实时推送（没有 WebSocket 的地方用，例如 Node 20）。 */
   noRealtime?: boolean;
+  /** 要不要在后台自动续期（默认：没换 fetch 时续）。 */
+  autoRefresh?: boolean;
 }
 
 export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseApiOptions = {}): CommentsApi {
   const base: typeof fetch = opts.fetch ?? ((input, init) => fetch(input, init));
   const sb: SupabaseClient = createClient(url, anonKey, {
-    auth: { persistSession: true, autoRefreshToken: !opts.fetch, storageKey: 'qidian.auth', ...(opts.storage ? { storage: opts.storage } : {}) },
+    auth: { persistSession: true, autoRefreshToken: opts.autoRefresh ?? !opts.fetch, storageKey: 'qidian.auth', ...(opts.storage ? { storage: opts.storage } : {}) },
     global: { fetch: robustFetch(base, opts.timeoutMs) },
     // Supabase 自带的重试（网络失败时等 1、2、4 秒再试三次）关掉：重试由 robustFetch 管，只再试一次，免得读者干等。
     db: { retry: false },
@@ -286,13 +288,27 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
       adminOf.delete(data.user.id); // 登录时总是重新查一次
       const s = (await sessionOf(data.user))!;
       if (!s.isAdmin) {
-        await sb.auth.signOut();
+        await sb.auth.signOut({ scope: 'local' });
         throw new CommentsError('auth', '这个账号不是管理员。');
       }
       return s;
     },
     async signOut() {
-      await sb.auth.signOut();
+      // 只退出这里：默认的 global 会把这个账号在别处的登录（包括管理员钥匙里存的那份会话）一并作废。
+      await sb.auth.signOut({ scope: 'local' });
+    },
+    async accessToken() {
+      const { data } = await sb.auth.getSession();
+      return data.session?.access_token ?? null;
+    },
+    async separateSession(email, password) {
+      // 另建一个客户端，会话只存在内存里：拿到的是一份独立的登录（续期互不影响），交出去以后这里就不再用它。
+      const items = new Map<string, string>();
+      const store = { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => void items.set(k, v), removeItem: (k: string) => void items.delete(k) };
+      // 不在后台续期：这份会话交给接入点以后由它续，这里再续一次会让它手上的那份作废。
+      const other = createSupabaseApi(url, anonKey, { ...opts, storage: store, noRealtime: true, autoRefresh: false });
+      await other.signInAdmin(email, password);
+      return JSON.stringify(Object.fromEntries(items));
     },
     async getSettings() {
       const { data, error } = await sb.from('site_settings').select('comments_paused, invite_only').eq('id', 1).maybeSingle();

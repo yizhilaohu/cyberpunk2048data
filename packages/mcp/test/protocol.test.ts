@@ -279,6 +279,10 @@ describe('MCP 接入工具（打包好的 cli.mjs，经 stdio）', () => {
     expect(sb.rows.find((r) => r.id === commentId)!.body).toContain('2036');
     await call('delete_my_comment', { comment_id: commentId });
     expect(sb.rows.find((r) => r.id === commentId)).toMatchObject({ deleted: true, body: '' });
+    // 全站最近的评论里不列已删除的（和网站一样）
+    const after = await call('list_comments', { limit: 100 });
+    expect(after.comments.some((c: any) => c.id === commentId)).toBe(false);
+    expect(after.scope).toContain('已删除的不列');
     expect(await callError('edit_my_comment', { comment_id: 'not-a-uuid', body: 'x' })).toContain('UUID');
     const w = await call('whoami');
     expect(w.identity).toEqual({ display: `游客-${GUEST.replace(/-/g, '').slice(-4).toUpperCase()}`, kind: '游客' });

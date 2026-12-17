@@ -6,7 +6,8 @@
   "description": "只读网站：按专业方向找到相关节点，看清节点的来路和去路。静态发布到 GitHub Pages。",
   "exports": {
     "./lib/*": "./src/lib/*",
-    "./comments/*": "./src/comments/*"
+    "./comments/*": "./src/comments/*",
+    "./admin/*": "./src/admin/*"
   },
   "scripts": {
     "data": "tsx scripts/build-data.ts",

@@ -24,6 +24,7 @@ import { directionHref, endingHref, href, nodeHref, yearHref } from '../router.t
 import { exploreCrumbs } from '../components/Explore.tsx';
 import { DeckBackBar } from '../components/DeckBack.tsx';
 import { BasketToggle, CommentSection, nodeTarget } from '../components/Comments.tsx';
+import { NodeVersionLine } from './VersionsPage.tsx';
 import { SegmentLine } from '../components/Segment.tsx';
 import { thresholdSegment } from '../lib/segments.ts';
 
@@ -435,6 +436,7 @@ function NodeView({ node }: { node: number }) {
       <LocalGraph node={node} />
       <PathTracer node={node} />
       <Related node={node} />
+      <NodeVersionLine id={id} />
       <div className="comments-slot" data-slot="comments">
         <CommentSection target={nodeTarget(id)} groupsFor={id} />
       </div>

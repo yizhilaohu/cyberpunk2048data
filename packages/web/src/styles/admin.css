@@ -1,0 +1,371 @@
+/* 管理页：分块的导航、管理员钥匙、改图草稿的审阅、更新记录和版本差异。只有浅色。 */
+
+.admin-tabs {
+  display: flex;
+  gap: var(--sp-1);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-4);
+}
+.admin-tabs a {
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: var(--fs-15);
+}
+.admin-tabs a.is-on {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+
+.admin-keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.admin-keys h2,
+.draft-panel h2,
+.draft-panel h3 {
+  margin: 0 0 var(--sp-2);
+}
+.admin-keys-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+.admin-keys-form .cm-field {
+  flex: 1 1 220px;
+}
+.admin-keys-fresh {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-table tr.is-revoked td {
+  color: var(--ink-3);
+}
+
+.draft-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.draft-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+.draft-counts,
+.draft-note {
+  margin: var(--sp-2) 0;
+}
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+.draft-blockers,
+.draft-errors,
+.draft-problems {
+  color: var(--crit-ink);
+}
+.draft-problems {
+  background: var(--crit-wash);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.draft-warnings {
+  color: var(--warn-ink);
+}
+.draft-ok {
+  color: var(--good-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.draft-recs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.draft-group > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  border-left: 3px solid var(--line);
+  padding-left: var(--sp-3);
+}
+.draft-rec {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+}
+.draft-rec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.draft-tag {
+  font-size: var(--fs-12);
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+  background: var(--neutral-wash);
+}
+.draft-tag.is-added {
+  background: var(--good-wash);
+  color: var(--good-ink);
+}
+.draft-tag.is-removed,
+.draft-tag.is-merged {
+  background: var(--crit-wash);
+  color: var(--crit-ink);
+}
+.draft-tag.is-modified {
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+}
+.draft-reason {
+  margin: 4px 0 0;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+.draft-fields {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-13);
+  table-layout: fixed;
+}
+.draft-fields th,
+.draft-fields td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 6px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.draft-fields thead th {
+  color: var(--ink-3);
+  font-weight: var(--fw-medium);
+}
+.draft-fields th[scope='row'] {
+  width: 8em;
+  color: var(--ink-2);
+}
+.draft-before {
+  background: var(--crit-wash);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--crit) 50%, transparent);
+}
+.draft-after {
+  background: var(--good-wash);
+}
+.draft-all {
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  gap: 2px var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-13);
+}
+.draft-all > div {
+  display: contents;
+}
+.draft-all dt {
+  color: var(--ink-2);
+}
+.draft-all dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.draft-ops li {
+  margin: 2px 0;
+}
+
+/* 局部图 */
+.review-graph {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-2);
+  overflow-x: auto;
+}
+.review-graph svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+.rg-axis {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+.draft-note {
+  white-space: pre-wrap;
+}
+.rg-node text {
+  font-size: 11px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.rg-id {
+  font-family: var(--mono);
+  fill: var(--ink-2);
+}
+.rg-node circle {
+  fill: var(--surface-2);
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+}
+.rg-node.is-added circle {
+  fill: var(--good);
+  stroke: var(--good-ink);
+}
+.rg-node.is-modified circle {
+  fill: var(--warn);
+  stroke: var(--warn-ink);
+}
+.rg-node.is-removed circle,
+.rg-node.is-merged circle {
+  fill: var(--crit-wash);
+  stroke: var(--crit);
+  stroke-dasharray: 2 2;
+}
+.rg-node.is-removed text,
+.rg-node.is-merged text {
+  text-decoration: line-through;
+  fill: var(--ink-3);
+}
+.rg-edge {
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+}
+.rg-edge.is-added {
+  stroke: var(--good);
+  stroke-width: 2;
+}
+.rg-edge.is-modified {
+  stroke: var(--warn);
+  stroke-width: 2;
+}
+.rg-edge.is-removed {
+  stroke: var(--crit);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.rg-arrowhead {
+  fill: var(--ink-3);
+}
+.review-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+  padding: var(--sp-1) var(--sp-2) 0;
+}
+.rg-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: -1px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--ink-3);
+}
+.rg-key.is-added i {
+  background: var(--good);
+  border-color: var(--good-ink);
+}
+.rg-key.is-modified i {
+  background: var(--warn);
+  border-color: var(--warn-ink);
+}
+.rg-key.is-removed i,
+.rg-key.is-merged i {
+  background: var(--crit-wash);
+  border: 1.5px dashed var(--crit);
+}
+
+/* 更新记录、版本差异、节点的版本线 */
+.version-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.version-item {
+  padding: var(--sp-3) var(--sp-4);
+}
+.version-item.is-initial {
+  background: var(--surface-2);
+}
+.version-head {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: baseline;
+}
+.version-title {
+  margin: var(--sp-1) 0;
+  font-weight: var(--fw-medium);
+}
+.version-body {
+  margin: var(--sp-1) 0;
+  white-space: pre-wrap;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+.version-page .version-body.card {
+  padding: var(--sp-3) var(--sp-4);
+}
+.version-compare select {
+  min-width: 16em;
+}
+.version-compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+.draft-rec.is-focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-wash);
+}
+.node-versions {
+  margin: var(--sp-6) 0;
+}
+.node-versions h2 {
+  font-size: var(--fs-18);
+  margin: 0 0 var(--sp-2);
+}
+.version-line li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
