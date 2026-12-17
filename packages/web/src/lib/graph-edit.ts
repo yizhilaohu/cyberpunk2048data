@@ -6,6 +6,7 @@
  * - 版本：main 上改过 data/graph/ 或 data/refs/ 的提交；网站构建时由 git 历史算出列表和每个版本的 diff（各自一个文件，用到才取）。
  */
 
+import type { GraphContext } from './change-graph.ts';
 import type { ResponseSetting } from './comment-loop.ts';
 
 // ---------------------------------------------------------------- 原始数据快照
@@ -117,7 +118,11 @@ export interface DraftReview {
   effects: { index: number; message: string }[];
   /** 只列这份草稿新带来的问题（底图本来就有的不列）。 */
   validation: { errors: ReviewIssue[]; warnings: ReviewIssue[]; infos: number };
-  graph: { nodes: ReviewGraphNode[]; edges: ReviewGraphEdge[]; truncated: boolean };
+  /**
+   * 局部图。nodes、edges 是老的简单形状（老网站用）；context 是和版本差异页同样的上下文（change-graph.ts），
+   * 新网站用它画同一个部件。老接入点没有 context，网站就用 nodes、edges 拼一份。
+   */
+  graph: { nodes: ReviewGraphNode[]; edges: ReviewGraphEdge[]; truncated: boolean; context?: GraphContext };
   /** 能不能发布：有进行中的草稿、有改动、没有冲突、没有新的错误。 */
   publishable: boolean;
   /** 不能发布时的原因。 */
@@ -187,6 +192,8 @@ export interface VersionDiffFile {
   names: Record<string, string>;
   /** 涉及的连线编号 → [起点, 关系, 终点]（改后的；删掉的取改前的）：页面上写「N1 促进 N3」、按节点标出用。 */
   ends?: Record<string, [string, string, string]>;
+  /** 画局部图要的上下文：改动的记录、改动的线的两端和它们的一跳邻居（change-graph.ts）。老文件没有。 */
+  graph?: GraphContext;
 }
 
 export const VERSIONS_FORMAT = 1;

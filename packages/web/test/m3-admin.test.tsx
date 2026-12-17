@@ -5,11 +5,12 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App.tsx';
-import { AdminKeysPanel, DraftPanel, GRAPH_SIDE_MAX, groupByNode, layoutReviewGraph } from '../src/admin/AdminGraph.tsx';
+import { AdminKeysPanel, DraftPanel, groupByNode } from '../src/admin/AdminGraph.tsx';
 import { AdminError, type AdminClient, type AdminKeyRow, type ReviewReply } from '../src/admin/client.ts';
 import { createMemoryApi } from '../src/comments/memory.ts';
 import type { CommentsApi } from '../src/comments/types.ts';
 import type { ReviewGraphNode } from '../src/lib/graph-edit.ts';
+import { CG_SIDE_MAX, layoutChangeGraph, pickChangeGraph, reviewChangeGraph } from '../src/lib/change-graph.ts';
 import { ToastProvider } from '../src/components/Toast.tsx';
 import { Providers, click, flush, getByText, queryByText, render, typeInto } from './dom.tsx';
 
@@ -170,8 +171,12 @@ describe('改图草稿', () => {
     expect(container.querySelector('.draft-rec.is-merged')!.textContent).toContain('并进 N2');
     expect(container.querySelector('.draft-before')!.textContent).toBe('（空）');
     expect(container.querySelector('.draft-after')!.textContent).toBe('加的');
-    expect(container.querySelectorAll('.rg-node.is-added')).toHaveLength(1);
-    expect(container.querySelectorAll('.rg-edge.is-added')).toHaveLength(1);
+    // 局部图是和版本差异页同一个部件（老接入点没有 context，用 nodes、edges 拼）
+    expect(container.querySelector('.change-graph')).toBeTruthy();
+    expect(container.querySelectorAll('.cg-wide .cg-node.is-added')).toHaveLength(1);
+    expect(container.querySelectorAll('.cg-wide .cg-node.is-merged')).toHaveLength(1);
+    expect(container.querySelectorAll('.cg-wide .cg-node.is-modified')).toHaveLength(1);
+    expect(container.querySelectorAll('.cg-wide .cg-edge.is-added')).toHaveLength(1);
   });
 
   it('撤掉一步、丢弃（要确认）、发布（要确认）都带着草稿的版本号', async () => {
@@ -216,21 +221,23 @@ describe('改图草稿', () => {
 });
 
 describe('局部图和分组', () => {
-  it('三栏：连进来的在左、改动的在中、连出去的在右；每边最多画几个，多的数一下', () => {
+  it('三栏：连进来的在左、改动的在中、连出去的在右；每边先画几个，多的数一下', () => {
     const nodes: ReviewGraphNode[] = [{ id: 'N1', name: '改的', year: 2030, state: 'modified' }];
     const edges = [];
-    for (let i = 0; i < GRAPH_SIDE_MAX + 3; i++) {
+    for (let i = 0; i < CG_SIDE_MAX + 3; i++) {
       nodes.push({ id: `N${100 + i}`, name: `进${i}`, year: 2020 + i, state: 'context' });
       edges.push({ id: `E${i}`, from: `N${100 + i}`, to: 'N1', relation: '促进', state: 'context' as const });
     }
     nodes.push({ id: 'N200', name: '出', year: 2040, state: 'context' });
     edges.push({ id: 'E200', from: 'N1', to: 'N200', relation: '促进', state: 'context' as const });
-    const l = layoutReviewGraph({ nodes, edges, truncated: false });
+    const g = reviewChangeGraph({ nodes: [{ id: 'N1', name: '改的', state: 'modified', fields: [] }], edges: [], endings: [], graph: { nodes, edges } });
+    const p = pickChangeGraph(g, { view: 'overlay' });
+    const l = layoutChangeGraph(p);
     expect(l.pos.get('N1')!.col).toBe('mid');
     expect(l.pos.get('N100')!.col).toBe('left');
     expect(l.pos.get('N200')!.col).toBe('right');
-    expect(l.hidden).toEqual({ left: 3, right: 0 });
-    expect(l.pos.has(`N${100 + GRAPH_SIDE_MAX}`)).toBe(false);
+    expect([p.hiddenLeft, p.hiddenRight]).toEqual([3, 0]);
+    expect(l.pos.has(`N${100 + CG_SIDE_MAX + 2}`)).toBe(false);
   });
 
   it('线按起点（起点没改动就按终点）分到节点下；两头都没改动的线自成一组', () => {

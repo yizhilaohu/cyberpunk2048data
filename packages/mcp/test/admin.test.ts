@@ -254,6 +254,10 @@ describe('草稿：改图的工具', () => {
     const states = Object.fromEntries(r.graph.nodes.map((n) => [n.id, n.state]));
     expect(states).toMatchObject({ N1: 'modified', N21: 'added', N4: 'merged' });
     expect(r.graph.edges.some((e) => e.state === 'added' && e.from === 'N3' && e.to === 'N21')).toBe(true);
+    // 和版本差异页同样的上下文（网站用同一个部件画）：新加的节点、新加的线只在改后，合并掉的节点在，邻居也在。
+    const ctx = r.graph.context!;
+    expect(Object.keys(ctx.nodes)).toEqual(expect.arrayContaining(['N1', 'N21', 'N4', 'N3']));
+    expect(ctx.edges.find((e) => e[1] === 'N3' && e[3] === 'N21')![4]).toBe(2);
   });
 });
 

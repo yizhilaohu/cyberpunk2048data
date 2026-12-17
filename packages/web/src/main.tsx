@@ -11,6 +11,7 @@ import './styles/m1c.css';
 import './styles/comments.css';
 import './styles/segments.css';
 import './styles/admin.css';
+import './styles/change-graph.css';
 
 const source = fetchSource(import.meta.env.BASE_URL);
 

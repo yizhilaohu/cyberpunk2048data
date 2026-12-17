@@ -19,6 +19,7 @@ import {
   type Issue,
   type Rec,
 } from '@cyberpunk2048data/graph-core';
+import { buildGraphContext } from '@cyberpunk2048data/web/lib/change-graph.ts';
 import type { ChangeState, DraftReview, ReviewGraphEdge, ReviewGraphNode, ReviewIssue, ReviewRecord } from '@cyberpunk2048data/web/lib/graph-edit.ts';
 import { validateOptions, type BaseGraph } from './base.ts';
 import type { DraftRecord } from './db.ts';
@@ -149,7 +150,8 @@ function localGraph(base: BaseGraph, applied: ApplyResult, nodes: ReviewRecord[]
       graphEdges.push({ id, from: a, to: b, relation: getStr(e, 'relation') ?? '', state: s });
     }
   }
-  return { nodes: graphNodes, edges: graphEdges, truncated };
+  const context = buildGraphContext(base.ds, applied.ds, nodes.map((n) => n.id), edges.map((e) => e.id));
+  return { nodes: graphNodes, edges: graphEdges, truncated, context };
 }
 
 const EMPTY_COUNTS = { added: 0, removed: 0, modified: 0 };

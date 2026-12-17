@@ -83,6 +83,10 @@ describe('由 git 历史算版本', () => {
     expect(last.ends).toEqual({ E1: ['N1', '促进', 'N2'] });
     expect(last.tombstones.added).toEqual([expect.objectContaining({ id: 'N2', action: '删除' })]);
     expect(last.names).toMatchObject({ N2: '节点N2', N1: '改过的名字' });
+    // 画局部图的上下文：删掉的 N2 和删掉的线 E1 的另一头 N1（只在改前）
+    expect(Object.keys(last.graph!.nodes).sort()).toEqual(['N1', 'N2']);
+    expect(last.graph!.nodes.N2![0]).toBe('节点N2');
+    expect(last.graph!.edges).toEqual([['E1', 'N1', '促进', 'N2', 1]]);
   });
 
   it('不是 git 仓库：没有提交号，也没有版本', () => {

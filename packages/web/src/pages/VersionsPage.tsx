@@ -1,7 +1,8 @@
 /**
  * 版本的三处页面（公开）：
  * - 更新记录（#/versions）：每个版本的时间、提交说明、增删改的个数；第一次导入只列不比。
- * - 版本差异（#/version/<提交号>）：按记录列改前改后；?focus=N5104 把这个节点放在最前并标出来；
+ * - 版本差异（#/version/<提交号>）：上面是改动的局部图（components/ChangeGraph.tsx，和管理页的草稿审阅同一个部件），
+ *   下面按记录列改前改后；?focus=N5104 只画这个节点和一跳邻居，列表里把它放在最前并标出来；
  *   ?from=<更早的提交号> 比较两个版本（合成中间每个版本的改动）。管理员在这里能「撤销这个版本」：生成一份反向的草稿，照常审阅发布。
  * - 节点的版本线（节点页里）：动过这个节点的版本。
  * 版本列表和每个版本的 diff 都是网站构建时由 git 历史算好的静态文件（src/lib/graph-edit.ts），用到才取。
@@ -9,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAdminClient } from '../admin/AdminGraph.tsx';
 import { AdminError } from '../admin/client.ts';
+import { ChangeGraph } from '../components/ChangeGraph.tsx';
 import { PageHead } from '../components/Common.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useToast } from '../components/Toast.tsx';
@@ -16,7 +18,8 @@ import { Empty } from '../components/ui.tsx';
 import { useComments } from '../comments/CommentsContext.tsx';
 import { useData } from '../data/DataContext.tsx';
 import { versionFile, VERSIONS_INDEX, type VersionDiffFile, type VersionEntry, type VersionsFile } from '../lib/graph-edit.ts';
-import { composeRecords, countsText, nodeVersions, versionsBetween, type VersionKind, type VersionRecord } from '../lib/versions.ts';
+import { changeRecs, contextFromRecords, mergeContexts, toChangeGraph } from '../lib/change-graph.ts';
+import { composeRecords, countsText, nodeVersions, versionRecords, versionsBetween, type VersionKind, type VersionRecord } from '../lib/versions.ts';
 import { href, navigate, nodeHref, useRoute } from '../router.ts';
 import { siteAddress } from './AgentPage.tsx';
 
@@ -203,6 +206,12 @@ export function VersionPage({ commit }: { commit: string }) {
     if (!focusIds.size) return all;
     return [...all.filter(touches), ...all.filter((r) => !touches(r))];
   }, [files, labels, focusIds, touches]);
+  // 局部图：每个版本的 diff 文件里带着画图要的上下文（老文件没有就用改动的记录拼一份）。
+  const graph = useMemo(() => {
+    if (!files || files === 'failed') return null;
+    const ctx = mergeContexts(files.map((f) => f.graph ?? contextFromRecords(changeRecs(versionRecords(f)), f.names, f.ends ?? {})));
+    return toChangeGraph(changeRecs(records), ctx);
+  }, [files, records]);
   useEffect(() => {
     if (focus && records.length) document.getElementById('focus')?.scrollIntoView?.({ block: 'center' });
   }, [focus, records]);
@@ -292,11 +301,14 @@ export function VersionPage({ commit }: { commit: string }) {
       ) : !records.length ? (
         <Empty icon="info" title="没有图的改动" />
       ) : (
-        <ul className="plain draft-recs">
+        <>
+          {graph ? <ChangeGraph graph={graph} focus={focusIds} /> : null}
+          <ul className="plain draft-recs">
           {records.map((r, i) => (
             <VersionRecordCard key={`${r.kind}:${r.id}`} r={r} focus={touches(r)} first={i === 0} />
           ))}
-        </ul>
+          </ul>
+        </>
       )}
     </div>
   );

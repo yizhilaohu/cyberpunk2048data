@@ -1,0 +1,475 @@
+/* 改动的局部图（版本差异页、管理页的草稿审阅共用；components/ChangeGraph.tsx） */
+.change-graph {
+  margin: 0 0 var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.cg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.cg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.cg-filters select {
+  max-width: 220px;
+}
+.cg-caption,
+.cg-empty {
+  margin: 0;
+}
+
+/* 宽屏：内联 SVG，三栏卡片 */
+.cg-wide {
+  overflow-x: auto;
+}
+.cg-wide svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+.cg-axis {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+.cg-more {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+.cg-node {
+  cursor: pointer;
+}
+.cg-node:focus {
+  outline: none;
+}
+.cg-card {
+  fill: var(--surface-2);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.cg-name {
+  font-size: 12.5px;
+  fill: var(--ink-2);
+}
+.cg-meta {
+  font-size: 10.5px;
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.cg-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.cg-node.is-added .cg-card {
+  fill: var(--good-wash);
+  stroke: var(--good);
+  stroke-width: 1.6;
+}
+.cg-node.is-added .cg-badge {
+  fill: var(--good-ink);
+}
+.cg-node.is-modified .cg-card {
+  fill: var(--warn-wash);
+  stroke: var(--warn);
+  stroke-width: 1.6;
+}
+.cg-node.is-modified .cg-badge {
+  fill: var(--warn-ink);
+}
+.cg-node.is-removed .cg-card,
+.cg-node.is-merged .cg-card {
+  fill: var(--crit-wash);
+  stroke: var(--crit);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.cg-node.is-removed .cg-name,
+.cg-node.is-merged .cg-name {
+  text-decoration: line-through;
+}
+.cg-node.is-removed .cg-badge,
+.cg-node.is-merged .cg-badge {
+  fill: var(--crit-ink);
+}
+.cg-node.is-touched .cg-card {
+  fill: var(--surface);
+  stroke: var(--warn);
+  stroke-width: 1.6;
+}
+.cg-node:not(.is-context) .cg-name,
+.cg-node.is-touched .cg-name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.cg-node.is-focus .cg-card {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--warn) 55%, transparent));
+}
+.cg-node:hover .cg-card,
+.cg-node:focus-visible .cg-card {
+  stroke: var(--ink-2);
+}
+
+/* 线：颜色跟改动走，线型跟关系走 */
+.cg-edge {
+  cursor: pointer;
+}
+.cg-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+}
+.cg-line {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.cg-edge.rel-pre .cg-line {
+  stroke-width: 2;
+}
+.cg-edge.rel-inh .cg-line {
+  stroke-dasharray: 5 4;
+}
+.cg-edge.rel-mut .cg-line {
+  stroke-dasharray: 1.5 3;
+  stroke-linecap: round;
+}
+.cg-edge.is-added .cg-line {
+  stroke: var(--good);
+  stroke-width: 2.2;
+  opacity: 1;
+}
+.cg-edge.is-modified .cg-line {
+  stroke: var(--warn);
+  stroke-width: 2.6;
+  opacity: 1;
+}
+.cg-edge.is-removed .cg-line {
+  stroke: var(--crit);
+  stroke-width: 2;
+  opacity: 0.9;
+}
+.cg-edge.is-focus .cg-line,
+.cg-edge.is-selected .cg-line {
+  stroke-width: 3.6;
+}
+.cg-edge:hover .cg-line {
+  opacity: 1;
+  stroke-width: 3;
+}
+.cg-head {
+  fill: var(--line-2);
+}
+.cg-head.is-added {
+  fill: var(--good);
+}
+.cg-head.is-modified {
+  fill: var(--warn);
+}
+.cg-head.is-removed {
+  fill: var(--crit);
+}
+.cg-edge-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  fill: var(--ink-2);
+}
+.cg-edge.is-added .cg-edge-label {
+  fill: var(--good-ink);
+}
+.cg-edge.is-modified .cg-edge-label {
+  fill: var(--warn-ink);
+}
+.cg-edge.is-removed .cg-edge-label {
+  fill: var(--crit-ink);
+}
+
+/* 改动说明、点开的详情 */
+.cg-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+.cg-notes li {
+  padding-left: 10px;
+  border-left: 3px solid var(--line-2);
+}
+.cg-notes li.is-added {
+  border-color: var(--good);
+}
+.cg-notes li.is-modified {
+  border-color: var(--warn);
+}
+.cg-notes li.is-removed {
+  border-color: var(--crit);
+}
+.cg-notes button {
+  text-align: left;
+}
+.cg-detail {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-2);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+}
+.cg-detail.is-added {
+  border-left-color: var(--good);
+}
+.cg-detail.is-modified {
+  border-left-color: var(--warn);
+}
+.cg-detail.is-removed,
+.cg-detail.is-merged {
+  border-left-color: var(--crit);
+}
+.cg-detail p {
+  margin: 4px 0 0;
+}
+.cg-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.cg-detail-close {
+  margin-left: auto;
+}
+
+/* 图例 */
+.cg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.cg-key i {
+  display: inline-block;
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+}
+.cg-key.is-added i {
+  background: var(--good-wash);
+  border: 1.5px solid var(--good);
+}
+.cg-key.is-modified i {
+  background: var(--warn-wash);
+  border: 1.5px solid var(--warn);
+}
+.cg-key.is-removed i,
+.cg-key.is-merged i {
+  background: var(--crit-wash);
+  border: 1.5px dashed var(--crit);
+}
+.cg-key.is-touched i {
+  background: var(--surface);
+  border: 1.5px solid var(--warn);
+}
+.cg-key-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--line);
+}
+
+/* 窄屏：改动的记录 + 它连着谁，上下排列（宽屏不显示） */
+.cg-narrow {
+  display: none;
+}
+.cg-pill {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: var(--fs-11);
+  border-radius: var(--r-pill);
+  padding: 0 6px;
+  background: var(--neutral-wash);
+  font-weight: 600;
+}
+.cg-pill.is-added {
+  background: var(--good-wash);
+  color: var(--good-ink);
+}
+.cg-pill.is-modified,
+.cg-pill.is-touched {
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+}
+.cg-pill.is-removed,
+.cg-pill.is-merged {
+  background: var(--crit-wash);
+  color: var(--crit-ink);
+}
+
+@media (max-width: 640px) {
+  .change-graph {
+    padding: var(--sp-2);
+  }
+  /* 手机上先说改了什么，再列记录和它连着谁。 */
+  .cg-bar {
+    order: -2;
+  }
+  .cg-notes {
+    order: -1;
+  }
+  .cg-wide {
+    display: none;
+  }
+  .cg-narrow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin: 0;
+  }
+  .cg-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cg-block-card,
+  .cg-row-node {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    padding: 8px 10px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .cg-block-card.is-added,
+  .cg-row-node.is-added {
+    background: var(--good-wash);
+    border: 1.5px solid var(--good);
+  }
+  .cg-block-card.is-modified,
+  .cg-row-node.is-modified {
+    background: var(--warn-wash);
+    border: 1.5px solid var(--warn);
+  }
+  .cg-block-card.is-removed,
+  .cg-block-card.is-merged,
+  .cg-row-node.is-removed,
+  .cg-row-node.is-merged {
+    background: var(--crit-wash);
+    border: 1.5px dashed var(--crit);
+  }
+  .cg-block-card.is-touched,
+  .cg-row-node.is-touched {
+    background: var(--surface);
+    border: 1.5px solid var(--warn);
+  }
+  .cg-block-card.is-focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 35%, transparent);
+  }
+  .cg-row-name {
+    font-size: var(--fs-13);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .cg-row-node.is-context .cg-row-name {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .cg-row-meta {
+    font-size: var(--fs-11);
+    color: var(--ink-3);
+  }
+  .cg-sub {
+    margin: 4px 0 0;
+    font-size: var(--fs-12);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .cg-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--line);
+  }
+  .cg-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding-left: 6px;
+    border-left: 3px solid var(--line-2);
+  }
+  .cg-row.is-added {
+    border-left-color: var(--good);
+  }
+  .cg-row.is-modified {
+    border-left-color: var(--warn);
+  }
+  .cg-row.is-removed {
+    border-left-color: var(--crit);
+  }
+  .cg-row-rel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    min-height: 40px;
+    justify-content: center;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cg-row-rel .cg-pill {
+    margin-left: 0;
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cg-row-node {
+    padding: 5px 8px;
+    min-height: 40px;
+  }
+  .cg-row-node .cg-row-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cg-legend .cg-rel {
+    flex-basis: 100%;
+  }
+}
+.cg-more.is-link {
+  fill: var(--accent, #1a5fb0);
+  cursor: pointer;
+  text-decoration: underline;
+}

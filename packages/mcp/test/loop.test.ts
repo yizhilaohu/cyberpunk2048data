@@ -251,6 +251,14 @@ describe('评论闭环', () => {
     expect(r.isError, r.text).toBe(false);
     expect(r.json.written).toMatchObject({ what: '确认没问题', status: '已采纳', author_ack: '已确认没问题' });
     expect(row(ids.M)).toMatchObject({ status: '已采纳', author_ack: 'confirmed' });
+    // 别人经 list_comments 读这条评论也看得到作者的确认、回应它的版本和差异链接（写法和 list_my_comments 一样）
+    const listed = await call('list_comments', null, { target_kind: 'node', target_id: 'N3' });
+    const top = (listed.json.comments as { id: string; author_ack?: string; author_ack_at?: string; resolved_commit?: string; diff_link?: string; status_at?: string }[]).find((x) => x.id === ids.M)!;
+    expect(top).toMatchObject({ author_ack: '已确认没问题', resolved_commit: commit1 });
+    expect(top.author_ack_at).toBeTruthy();
+    expect(top.status_at).toBeTruthy();
+    expect(top.diff_link).toBe((await mcpCall(c, 'list_my_comments', {})).json.comments.find((x: { id: string }) => x.id === ids.M).diff_link);
+    expect(top.diff_link).toContain(`#/version/${commit1}?focus=`);
     const seen = await mcpCall(c, 'my_updates', { mark_seen: true });
     expect(seen.json.count).toBe(1);
     expect(seen.json.marked_seen).toContain('已记下');

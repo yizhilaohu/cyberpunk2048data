@@ -223,6 +223,16 @@ function commentOut(ctx: ToolContext, l: Loaded, r: CommentRow) {
     edited_at: r.editedAt ?? undefined,
   };
   if (r.reference) o.reference = { state: referenceState(r.status), ...r.reference };
+  // 评论闭环（第六份迁移）：顶层评论的回应和作者的确认，写法和 list_my_comments、my_updates 一样。老后端没有这几栏就不给。
+  if (!r.parentId && r.authorAck !== undefined) {
+    o.status_at = r.statusAt ?? undefined;
+    o.author_ack = ACK_OUT[r.authorAck] ?? r.authorAck;
+    o.author_ack_at = r.authorAckAt ?? undefined;
+    if (r.resolvedCommit) {
+      o.resolved_commit = r.resolvedCommit;
+      o.diff_link = diffLink(ctx.site, r.resolvedCommit, r.resolvedFocus ?? []);
+    }
+  }
   if (r.targetKind === 'segment' && !r.parentId && (r.tags.length || r.flaggedIds.length)) {
     o.segment_reasons = r.tags;
     o.flagged_nodes = r.flaggedIds;

@@ -1,7 +1,8 @@
 /**
  * 版本：main 上改过 data/graph/ 或 data/refs/ 的提交。网站构建时由 git 历史算出（只在 Node 里用）：
  *   - 版本列表（新的在前）：提交号、时间、提交说明、各类增删改的个数、动过的节点；
- *   - 每个版本一个 diff 文件（和上一个提交比，graph-core 的 diffGraphs），用到才取。
+ *   - 每个版本一个 diff 文件（和上一个提交比，graph-core 的 diffGraphs），用到才取；
+ *     文件里另带画局部图要的一点上下文（改动的记录、改动的线的两端和它们的一跳邻居，change-graph.ts）。
  * 第一次导入的提交（eeb7343）是整张图从无到有，只列在表里，不算 diff。
  * 另给原始数据快照用：构建时 main 的完整提交号。
  *
@@ -9,6 +10,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { diffGraphs, getId, getStr, readDataset, type Dataset, type FileMap, type GraphDiff, type Schema } from '@cyberpunk2048data/graph-core';
+import { buildGraphContext } from '../src/lib/change-graph.ts';
 import { INITIAL_IMPORT, VERSIONS_FORMAT, type EntityDiffJson, type VersionDiffFile, type VersionEntry, type VersionsFile } from '../src/lib/graph-edit.ts';
 
 export const VERSION_PATHS = ['data/graph', 'data/refs'] as const;
@@ -148,7 +150,9 @@ export function buildVersions(git: GitReader, schema: Schema): VersionsOutput {
       counts: { nodes: counts(d.nodes), edges: counts(d.edges), endings: counts(d.endings), tombstones: d.tombstones.added.length },
       nodes: [...touched],
     });
-    diffs.push({ format: VERSIONS_FORMAT, commit: c.commit, parent, nodes: entityJson(d.nodes), edges: entityJson(d.edges), endings: entityJson(d.endings), tombstones: { added: d.tombstones.added }, names, ends });
+    const changedEdges = [...d.edges.added.map(getId), ...d.edges.removed.map(getId), ...d.edges.modified.map((m) => m.id)];
+    const graph = buildGraphContext(before, after, touched, changedEdges);
+    diffs.push({ format: VERSIONS_FORMAT, commit: c.commit, parent, nodes: entityJson(d.nodes), edges: entityJson(d.edges), endings: entityJson(d.endings), tombstones: { added: d.tombstones.added }, names, ends, graph });
   }
   return { index: { format: VERSIONS_FORMAT, versions }, diffs };
 }

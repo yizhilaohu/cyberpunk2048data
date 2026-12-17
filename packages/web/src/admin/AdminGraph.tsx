@@ -12,7 +12,9 @@ import { useToast } from '../components/Toast.tsx';
 import { Empty } from '../components/ui.tsx';
 import { useComments } from '../comments/CommentsContext.tsx';
 import { agentPrompt } from '../lib/agent-remote.ts';
-import type { ChangeState, DraftReview, ReviewGraphEdge, ReviewGraphNode, ReviewRecord } from '../lib/graph-edit.ts';
+import type { ChangeState, DraftReview, ReviewRecord } from '../lib/graph-edit.ts';
+import { reviewChangeGraph } from '../lib/change-graph.ts';
+import { ChangeGraph } from '../components/ChangeGraph.tsx';
 import { parseSiteFile, SITE_FILE } from '../lib/site.ts';
 import { CopyBlock, siteAddress } from '../pages/AgentPage.tsx';
 import { nodeHref } from '../router.ts';
@@ -247,110 +249,10 @@ function RecordCard({ r, kind }: { r: ReviewRecord; kind: 'node' | 'edge' | 'end
   );
 }
 
-/** 每边最多画几个相邻的节点。 */
-export const GRAPH_SIDE_MAX = 12;
-
-/**
- * 局部图的摆放：三栏——中间是改动的节点，左边是有线连进它们的相邻节点，右边是它们连出去的相邻节点；
- * 每栏按年份从上往下排，相邻的每边最多 GRAPH_SIDE_MAX 个（多的数一下）。
- */
-export function layoutReviewGraph(graph: DraftReview['graph'], width = 760, rowH = 26) {
-  const changed = new Set(graph.nodes.filter((n) => n.state !== 'context').map((n) => n.id));
-  const side = new Map<string, 'left' | 'right'>();
-  for (const e of graph.edges) {
-    if (changed.has(e.to) && !changed.has(e.from) && !side.has(e.from)) side.set(e.from, 'left');
-    if (changed.has(e.from) && !changed.has(e.to) && !side.has(e.to)) side.set(e.to, 'right');
-  }
-  const byYear = (a: ReviewGraphNode, b: ReviewGraphNode) => (a.year ?? 9999) - (b.year ?? 9999) || (a.id < b.id ? -1 : 1);
-  const mid = graph.nodes.filter((n) => changed.has(n.id)).sort(byYear);
-  const all = (s: 'left' | 'right') => graph.nodes.filter((n) => !changed.has(n.id) && (side.get(n.id) ?? 'right') === s).sort(byYear);
-  const left = all('left');
-  const right = all('right');
-  const shown = { left: left.slice(0, GRAPH_SIDE_MAX), right: right.slice(0, GRAPH_SIDE_MAX) };
-  const hidden = { left: left.length - shown.left.length, right: right.length - shown.right.length };
-  const x = { left: Math.round(width * 0.29), mid: Math.round(width * 0.5), right: Math.round(width * 0.71) };
-  const pos = new Map<string, { x: number; y: number; col: 'left' | 'mid' | 'right' }>();
-  const top = 34;
-  const rows = Math.max(mid.length, shown.left.length + (hidden.left ? 1 : 0), shown.right.length + (hidden.right ? 1 : 0), 1);
-  const place = (list: ReviewGraphNode[], col: 'left' | 'mid' | 'right') => {
-    const offset = ((rows - list.length) * rowH) / 2;
-    list.forEach((n, i) => pos.set(n.id, { x: x[col], y: top + offset + i * rowH, col }));
-  };
-  place(shown.left, 'left');
-  place(mid, 'mid');
-  place(shown.right, 'right');
-  return { pos, height: top + rows * rowH + 10, width, x, hidden };
-}
-
-export function ReviewGraph({ graph }: { graph: DraftReview['graph'] }) {
-  const { pos, height, width, x, hidden } = useMemo(() => layoutReviewGraph(graph), [graph]);
-  if (!graph.nodes.length) return null;
-  const edgeClass = (e: ReviewGraphEdge) => `rg-edge is-${e.state}`;
-  const label = (name: string, col: string) => {
-    const max = col === 'mid' ? 9 : 11;
-    return name.length > max ? `${name.slice(0, max)}…` : name;
-  };
-  return (
-    <figure className="review-graph">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`局部图：改动的 ${graph.nodes.filter((n) => n.state !== 'context').length} 个节点和相邻的节点`}>
-        <defs>
-          <marker id="rg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0,0 L8,4 L0,8 z" className="rg-arrowhead" />
-          </marker>
-        </defs>
-        <text x={x.left} y={16} className="rg-axis" textAnchor="middle">
-          连进来的
-        </text>
-        <text x={x.mid} y={16} className="rg-axis" textAnchor="middle">
-          改动的节点
-        </text>
-        <text x={x.right} y={16} className="rg-axis" textAnchor="middle">
-          连出去的
-        </text>
-        {graph.edges.map((e) => {
-          const a = pos.get(e.from);
-          const b = pos.get(e.to);
-          if (!a || !b) return null;
-          const bend = a.col === b.col ? 40 : 0;
-          const d = `M${a.x},${a.y} C${a.x + bend + (b.x - a.x) / 2},${a.y} ${b.x + bend - (b.x - a.x) / 2},${b.y} ${b.x},${b.y}`;
-          return <path key={e.id} d={d} className={edgeClass(e)} fill="none" markerEnd={e.relation === '互斥' ? undefined : 'url(#rg-arrow)'} />;
-        })}
-        {graph.nodes.map((n) => {
-          const p = pos.get(n.id);
-          if (!p) return null;
-          const anchor = p.col === 'left' ? 'end' : 'start';
-          const dx = p.col === 'left' ? -10 : 10;
-          return (
-            <g key={n.id} className={`rg-node is-${n.state}`} transform={`translate(${p.x},${p.y})`}>
-              <circle r={n.state === 'context' ? 5 : 7} />
-              <text x={dx} y={4} textAnchor={anchor}>
-                <tspan className="rg-id">{n.id}</tspan> {label(n.name, p.col)}
-              </text>
-              <title>{`${STATE_TEXT[n.state]} ${n.id} ${n.name}${n.year ? `（${n.year}）` : ''}`}</title>
-            </g>
-          );
-        })}
-        {hidden.left ? (
-          <text x={x.left} y={height - 14} className="rg-axis" textAnchor="middle">
-            还有 {hidden.left} 个
-          </text>
-        ) : null}
-        {hidden.right ? (
-          <text x={x.right} y={height - 14} className="rg-axis" textAnchor="middle">
-            还有 {hidden.right} 个
-          </text>
-        ) : null}
-      </svg>
-      <figcaption className="review-legend">
-        {(['added', 'modified', 'removed', 'merged', 'context'] as const).map((s) => (
-          <span key={s} className={`rg-key is-${s}`}>
-            <i /> {STATE_TEXT[s]}
-          </span>
-        ))}
-        {graph.truncated ? <span className="muted small">（相邻的节点太多，只取了一部分）</span> : null}
-      </figcaption>
-    </figure>
-  );
+/** 草稿的局部图：和版本差异页同一个部件（components/ChangeGraph.tsx）。 */
+function DraftGraph({ review }: { review: DraftReview }) {
+  const graph = useMemo(() => reviewChangeGraph(review), [review]);
+  return <ChangeGraph graph={graph} />;
 }
 
 /** 按节点分组：改动的节点，和起点（起点没改动就终点）是它的线；两头都没改动的线各自一组。 */
@@ -535,7 +437,7 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
             </p>
           )}
 
-          <ReviewGraph graph={r.graph} />
+          <DraftGraph review={r} />
 
           <section className="draft-groups">
             <h3>按节点看</h3>
