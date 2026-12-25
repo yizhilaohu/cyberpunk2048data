@@ -6,10 +6,10 @@
 
 文献：年表里的每个事件一条，类型“时间线事件”，题名 = 事件标题，作者或机构 = 主体，年份，链接 = 第一条原始出处
 （是 doi.org 链接的同时填 DOI），年表事件 = 事件编号，备注写日期、类别和原始出处的条数。首次导入时按事件日期编号（S0001 起），
-以后新增的事件接着往后编。TITLE_FIXES 里是对年表原文的更正（只改文献库里的记录，不改 sources/timeline/）。
+以后新增的事件接着往后编。TITLE_FIXES 里是对年表原文的更正（只改文献库里的记录，不改 sources/timeline/；上游改正后自动不再起作用）。
 引用（用途都是“现状证据”，核实状态都是“待核实”）：
   1. 节点的“现状的依据”里写了年表编号（EV 开头）的，每个编号一条，定位写“现状的依据里写明的年表编号”；
-  2. links.jsonl 里代理为“已达成”“已起步”节点挑出、另一个代理复核为相符的年表事件，定位写代理给的一句话。
+  2. links.jsonl 里代理为“已达成”“已起步”节点挑出、另一个代理逐条核对为相符的年表事件，定位写代理给的一句话。
 不收的：links_low.jsonl 里的（代理自己把握低的，和复核判为不相符的），reject.jsonl 里人工登记不收的（每行 {"node", "event", "why"}）。
 要删一条引用，在 reject.jsonl 登记或把代理挑选移到 links_low.jsonl，再重跑：重跑会删去由本脚本加的、现在不收的引用，
 只在 citations.jsonl 里删行的话重跑会加回来。已有的、本来就要收的引用不动，所以可以重跑。
@@ -51,7 +51,7 @@ def write_jsonl(path, rows):
 
 
 def by_agent(conf):
-    return f'Claude 代理（按名称、达成标准和现状的依据挑选，把握{conf}；另一个代理逐条复核为相符；{MARK}）'
+    return f'Claude 代理（按名称、达成标准和现状的依据挑选，把握{conf}；另一个代理逐条核对为相符；{MARK}）'
 
 
 def source_record(e, sid):
@@ -70,10 +70,8 @@ def source_record(e, sid):
     first = f"；原始出处 {len(src)} 条，第一条：{src[0].get('title')}" if src else ''
     rec['note'] = f"历史年表 {e['date']}｜{TRACK.get(e.get('track'), e.get('track') or '')}{first}"
     fix = TITLE_FIXES.get(e['id'])
-    if fix:
+    if fix and fix[0] in rec['title']:      # 年表上游改正以后，这条更正自动不再起作用
         old, new, why = fix
-        if old not in rec['title']:
-            sys.exit(f'{e["id"]} 的更正对不上题名：{rec["title"]}')
         rec['title'] = rec['title'].replace(old, new)
         rec['note'] = rec['note'].replace(old, new) + f'；题名和出处题名的金额已更正（{why}）'
     return rec

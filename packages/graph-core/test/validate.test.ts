@@ -304,6 +304,13 @@ describe('只沿前提线和促进线的结构', () => {
       ds.sources.push({ id: 'S003', type: '报告', title: '某报告' });
       ds.citations.push({ id: 'CIT0002', source: 'S003', target: 'N2', use: '因果依据', status: '待核实' });
     }), '年表事件文献：被节点引用的 / 总数')).toBeUndefined();
+    // 有年表文献、还没有节点引用：0 / n
+    const r0 = run((ds) => {
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+    });
+    expect(metric(r0, '年表事件文献：被节点引用的 / 总数')).toBe('0 / 1');
+    expect(metric(r0, '引用了年表事件的已达成节点（有引用 / 总数）')).toBe('0 / 1（0%）');
+    expect(metric(r0, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('0%（D1）/ 0% / 0%（D1）');
     const r = run((ds) => {
       ds.nodes[1]!.status = '已起步';
       ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
