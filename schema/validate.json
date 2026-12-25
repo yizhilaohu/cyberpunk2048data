@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "description": "体检的项目设置：按规则编号调整级别（error 必须改、warning 应当看一看、info 只标出）。pnpm cli validate、发布、草稿审阅和 CI 都按它体检仓库里的数据文件；体检外来的工作簿和复现团队原表“检查总览”的测试不用它。默认就是 error 的规则不能降级。规则编号和默认级别见 packages/graph-core/src/validate/rules.ts。",
+  "rule_levels": {
+    "edge.reversed": "warning",
+    "graph.push_cycle": "warning",
+    "ending.same_upstream": "warning",
+    "ending.early_terminal": "warning",
+    "node.achieved_after_now": "warning"
+  }
+}

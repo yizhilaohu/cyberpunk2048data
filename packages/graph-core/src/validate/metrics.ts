@@ -6,41 +6,10 @@ import { getId, getInt, getStr, type ArchivedSheet } from '../model.ts';
 import { isExclusion } from '../graph.ts';
 import { INHIBIT, PUSH_RELATIONS, REVERSED_MARK, STARTED, UNSTARTED, type Ctx } from './context.ts';
 import type { Metric, MetricComparison, TimelineEvent } from './types.ts';
+import { structureMetrics } from './structure.ts';
+import { fixed, median, num, pct } from './format.ts';
 
-function median(xs: number[]): number {
-  if (xs.length === 0) return 0;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return s.length % 2 === 1 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
-}
-
-/**
- * 保留 d 位小数，恰好落在两数正中时取偶数（与团队检查脚本所用的 Python 一致：186.25 → 186.2）。
- * 是否“恰在正中”要看这个浮点数精确的十进制展开：186.35 实际是 186.3499…，不算正中，得 186.3；
- * 不能先乘 10 再判断，因为 186.35 × 10 会被舍入成恰好的 1863.5。toFixed 给出的是精确展开，用它多取 30 位来判断。
- */
-export function fixed(x: number, d: number): string {
-  if (!Number.isFinite(x)) return String(x);
-  const neg = x < 0;
-  const exact = Math.abs(x).toFixed(Math.min(100, d + 30));
-  const [intPart, frac = ''] = exact.split('.');
-  const kept = intPart! + frac.slice(0, d);
-  const rest = frac.slice(d);
-  const last = Number(kept[kept.length - 1]);
-  const up = /^50*$/.test(rest) ? last % 2 === 1 : rest[0]! >= '5';
-  let digits = (BigInt(kept) + (up ? 1n : 0n)).toString().padStart(d + 1, '0');
-  if (d > 0) digits = `${digits.slice(0, -d)}.${digits.slice(-d)}`;
-  return neg && /[1-9]/.test(digits) ? `-${digits}` : digits;
-}
-
-/** 整数照写，否则保留一位小数（148.5）。 */
-function num(x: number): string {
-  return Number.isInteger(x) ? String(x) : fixed(x, 1);
-}
-
-function pct(part: number, whole: number): string {
-  return whole === 0 ? '0%' : `${fixed((100 * part) / whole, 0)}%`;
-}
+export { fixed } from './format.ts';
 
 export function computeMetrics(ctx: Ctx, opts: { inputLabel?: string | undefined; timeline?: TimelineEvent[] | undefined; duplicatePairs: number }): Metric[] {
   const { ds, index, opts: o } = ctx;
@@ -209,6 +178,7 @@ export function computeMetrics(ctx: Ctx, opts: { inputLabel?: string | undefined
   add(`全部节点从现在到达成年份、每 ${o.stepInterval} 年补一个阶段成就的上限`, allSlots, `每个节点 ⌊(粗略年份−${o.now}−1)/${o.stepInterval}⌋ 个；相近节点会共用，实际会少`);
 
   if (opts.timeline && opts.timeline.length > 0) addTimeline(add, opts.timeline, avg, used, ctx);
+  m.push(...structureMetrics(ctx));
   return m;
 }
 
