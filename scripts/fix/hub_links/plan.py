@@ -59,9 +59,11 @@ def main():
         if nodes[b]['year'] < nodes[a]['year'] and not (rel in ('促进', '抑制') and persistent(b)):
             sys.exit(f'{what}：{a}（{nodes[a]["year"]}）→ {b}（{nodes[b]["year"]}）会颠倒')
 
-    def new_edge(a, b, rel, reason, purpose, change_log, agent, refined_from=None):
+    def new_edge(a, b, rel, reason, purpose, change_log, agent, refined_from=None, allow_dup=False):
         if exists(a, rel, b):
-            return None
+            if allow_dup:
+                return None
+            sys.exit(f'{a} {rel} {b} 已经有了，不能重复加')
         eid = f'E{next_edge[0]}'
         next_edge[0] += 1
         ne = {'id': eid, 'from': a, 'relation': rel, 'to': b, 'reason': reason, 'basis': '待补', 'basis_type': '无依据',
@@ -110,7 +112,7 @@ def main():
                 purpose = '阶梯' if fa and fa == nodes[b].get('threshold') else ('跨接' if old_purpose == '阶梯' else old_purpose)
                 retargets.append(b)
                 ne = new_edge(e['from'], b, rel, d['new_reason'], purpose,
-                              f'{TAG}新增（{TODAY}，细化自 {eid}；{UNREVIEWED}）', f'代理（{TAG}）：{rat}', eid)
+                              f'{TAG}新增（{TODAY}，细化自 {eid}；{UNREVIEWED}）', f'代理（{TAG}）：{rat}', eid, allow_dup=True)
                 del edges[eid]
                 if ne is None:
                     tomb(e, f"改接到 {b} 时发现已有同样的线，只删旧线；代理判断：{rat}；{UNREVIEWED}")
@@ -133,6 +135,14 @@ def main():
         elif d['kind'] in ('dead_end', 'add_edge'):
             # dead_end：原来没有任何出线的节点；add_edge：别的改动之后要补的线（rationale 写为什么）
             a = d['node']
+            if d['kind'] == 'dead_end':
+                if a in seen:
+                    sys.exit(f'{a} 有两个决定')
+                seen.add(a)
+            if d['decision'] not in ('add', 'none', 'delete_node') or (d['kind'] == 'add_edge' and d['decision'] != 'add'):
+                sys.exit(f'{a}：不认识的决定 {d["decision"]}（add_edge 只能是 add）')
+            if d['decision'] == 'add' and not d.get('edges'):
+                sys.exit(f'{a}：add 却没有给线')
             if d['kind'] == 'dead_end' and any(x['from'] == a and x['relation'] != '互斥' for x in edges.values()):
                 sys.exit(f'{a} 已经有出线，不是死路了（是不是已经落过补丁？）')
             if d['decision'] == 'none':
@@ -183,19 +193,19 @@ def main():
                     sn.add(e['to'])
                     st.append(e['to'])
         return False
-    # 原来能走到终局、改完走不到的起点；brake_only 标明有意留作只有抑制出线的阻力节点
+    # 原来能走到终局、改完走不到的起点；brake_only 标明有意留作阻力节点
     starts = {base.edges[x['edge']]['from'] for x in log if x.get('action', '').startswith(('删除', '改接', '改关系'))}
     starts |= {x['from'] for d in log if d.get('action') == '删节点' for x in base.edges.values() if x['to'] == d['node']}
     lost = sorted({k for k in starts if k in nodes and k not in brake_only and reaches(k, base_out) and not reaches(k)}, key=natural_key)
     if lost:
         sys.exit(f'删线、改接、改关系或删节点以后，这些起点沿前提促进线走不到终局了：{lost}')
     for k in sorted(brake_only, key=natural_key):
-        pushes = [x for x in edges.values() if x['from'] == k and x['relation'] in PUSH]
-        if pushes:
-            sys.exit(f'{k} 标为只有抑制出线（brake_only），却还有前提促进出线：{[x["id"] for x in pushes]}')
+        # 阻力节点：沿前提促进线走不到终局（出线是抑制线，或者推动的也是阻力节点）
+        if reaches(k):
+            sys.exit(f'{k} 标为阻力节点（brake_only），却能沿前提促进线走到终局')
     for k, es in added.items():
         if k not in brake_only and not reaches(k):
-            sys.exit(f'死路 {k} 补的线（{[x["id"] for x in es]}）没有给它一条走到终局的前提促进路；只补抑制线的要标 brake_only')
+            sys.exit(f'死路 {k} 补的线（{[x["id"] for x in es]}）没有给它一条走到终局的前提促进路；有意留作阻力节点的要标 brake_only')
     bad_targets = sorted({b for b in retargets if not reaches(b)}, key=natural_key)
     if bad_targets:
         sys.exit(f'改接的目标沿前提促进线走不到终局：{bad_targets}')
