@@ -654,6 +654,7 @@ export async function traceToEnding(ctx: ToolContext, a: { from: string; ending?
       nodes: p.nodes.map((i) => nodeBrief(m, i)),
       relations: p.edges.map((k) => m.bundle.edges.relation[k]!),
       year_inverted_steps: sum.inverted.length ? sum.inverted : undefined,
+      maintenance_steps: sum.maintenance.length ? sum.maintenance : undefined,
       directions: sum.directions.map((d) => dirTitle(m, d)),
     };
   };

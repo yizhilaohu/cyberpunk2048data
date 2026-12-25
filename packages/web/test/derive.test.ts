@@ -99,6 +99,20 @@ describe('阻力节点和连线标记', () => {
     expect(f[3]).toBe(0);
   });
 
+  it('维持线：终点是持续型节点、起点更晚的促进线和抑制线；前提线、没给持续型时仍是年份颠倒', () => {
+    const input = {
+      from: [1, 1, 1, 2],
+      to: [0, 0, 0, 0],
+      relation: ['促进', '抑制', '前提', '促进'],
+      year: [2040, 2050, 2035],
+      type: ['门槛', '事件', '事件'],
+      purpose: ['', '', '', ''],
+    };
+    const f = edgeFlags({ ...input, persistent: [true, false, false] });
+    expect(f).toEqual([EDGE_FLAG.maintenance, EDGE_FLAG.maintenance, EDGE_FLAG.inverted, 0]);
+    expect(edgeFlags(input)).toEqual([EDGE_FLAG.inverted, EDGE_FLAG.inverted, EDGE_FLAG.inverted, 0]);
+  });
+
   it('节点标记合在一起', () => {
     const f = nodeFlags(3, [true, false, true], [1, 2], [{ node: 2, endings: [0, 1] }]);
     expect(f).toEqual([NODE_FLAG.draft, NODE_FLAG.resist, NODE_FLAG.draft | NODE_FLAG.resist | NODE_FLAG.background]);

@@ -57,7 +57,15 @@ export const PREREQUISITE = '前提';
 export const INHIBIT = '抑制';
 export const STARTED: ReadonlySet<string> = new Set(['已起步', '已达成']);
 export const UNSTARTED = '尚无迹象';
+export const PROMOTE = '促进';
 export const REVERSED_MARK = '年份颠倒';
+/** 持续型节点的标记：注意栏以它开头。持续型节点的年份是开始成立的年份，成立后要一直保持到 2055 年底（或达成标准写的期限）。 */
+export const PERSISTENT_MARK = '持续型';
+
+/** 注意栏以“持续型”开头的节点（“不标持续型”“连向持续型终点”这类写法不算）。 */
+export function isPersistent(n: Rec | undefined): boolean {
+  return n !== undefined && (getStr(n, 'note') ?? '').trimStart().startsWith(PERSISTENT_MARK);
+}
 export const BY_DEFINITION = '按定义';
 /** 原表规矩：没填节点类型的旧节点按“门槛”算。 */
 export const DEFAULT_NODE_TYPE = '门槛';
@@ -95,6 +103,18 @@ export class Ctx {
     const a = this.year(getStr(e, 'from') ?? '');
     const b = this.year(getStr(e, 'to') ?? '');
     return a === undefined || b === undefined ? undefined : b - a;
+  }
+
+  /**
+   * 维持线：终点是持续型节点、起点晚于终点开始成立的年份的促进线或抑制线。
+   * 它作用在终点能否一直保持上（促进是帮它保持，抑制是威胁或终结它），不算年份颠倒，也不算进前提促进环。
+   * 前提线不算：前提总要在终点成立以前。
+   */
+  isMaintenance(e: Rec): boolean {
+    const rel = getStr(e, 'relation');
+    if (rel !== PROMOTE && rel !== INHIBIT) return false;
+    const s = this.span(e);
+    return s !== undefined && s < 0 && isPersistent(this.index.nodeById.get(getStr(e, 'to') ?? ''));
   }
 
   /** 从 a 年到 b 年之间每隔 interval 年可补的阶段成就数：⌊(跨度 − 1) / 间隔⌋，跨度不足 1 年为 0。 */

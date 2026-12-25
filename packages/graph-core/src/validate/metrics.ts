@@ -100,9 +100,11 @@ export function computeMetrics(ctx: Ctx, opts: { inputLabel?: string | undefined
   let insertable = 0;
   let reversed = 0;
   let reversedUnmarked = 0;
+  let maintenance = 0;
   for (const e of directed) {
     const s = ctx.span(e);
     if (s === undefined) continue;
+    if (ctx.isMaintenance(e)) maintenance++;
     spans.push(s);
     const push = PUSH_RELATIONS.has(getStr(e, 'relation') ?? '');
     if (s >= o.longSpan) {
@@ -122,7 +124,9 @@ export function computeMetrics(ctx: Ctx, opts: { inputLabel?: string | undefined
   add(`长线（跨度 ≥ ${o.longSpan} 年）`, `${long}（${pct(long, directed.length)}）`, `其中前提线和促进线 ${longPush} 条${directed.length < edges.length ? `；占比按 ${directed.length} 条有方向的线算，不含 ${edges.length - directed.length} 条互斥线` : ''}`);
   add('长线中间可插的阶段成就（粗估）', insertable, `只算前提线和促进线，每 ${o.stepInterval} 年一个（⌊(跨度−1)/${o.stepInterval}⌋）；通向同一终点的几条线会共用，实际约为这个数的一半`);
   const ladderReversed = ctx.issues.filter((i) => i.rule === 'ladder.reversed_edge').length;
-  add('年份颠倒的线', reversed, `其中注意栏没标的 ${reversedUnmarked} 条；阶梯线颠倒 ${ladderReversed} 条`);
+  add('年份颠倒的线', reversed, `按原表口径（终点年份早于起点）；其中注意栏没标的 ${reversedUnmarked} 条；阶梯线颠倒 ${ladderReversed} 条；连向持续型节点的维持线 ${maintenance} 条`);
+  add('年份颠倒的线（不含维持线）', reversed - maintenance, '体检的“年份颠倒的线”（edge.reversed）报的就是这些');
+  add('连向持续型节点的维持线', maintenance, '终点是持续型节点（注意栏以“持续型”开头）、起点晚于终点开始成立年份的促进线和抑制线：作用在终点能否一直保持上，不算年份颠倒，也不算进前提促进环');
 
   let isolated = 0;
   let unstartedNoIn = 0;

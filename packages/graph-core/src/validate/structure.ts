@@ -52,9 +52,12 @@ function analyze(ctx: Ctx): StructureInfo {
   const ids = [...index.nodeById.keys()].sort(compareIds);
   const outSet = new Map<string, Set<string>>();
   const inSet = new Map<string, Set<string>>();
+  // 找环用的出线不含维持线：维持线作用在持续型节点成立以后能否一直保持上，不是它成立的原因，不构成循环论证。
+  const cycleOutSet = new Map<string, Set<string>>();
   for (const id of ids) {
     outSet.set(id, new Set());
     inSet.set(id, new Set());
+    cycleOutSet.set(id, new Set());
   }
   for (const e of index.edgeById.values()) {
     if (!PUSH_RELATIONS.has(getStr(e, 'relation') ?? '')) continue;
@@ -63,10 +66,12 @@ function analyze(ctx: Ctx): StructureInfo {
     if (a === b || !outSet.has(a) || !inSet.has(b)) continue;
     outSet.get(a)!.add(b);
     inSet.get(b)!.add(a);
+    if (!ctx.isMaintenance(e)) cycleOutSet.get(a)!.add(b);
   }
   const sorted = (m: Map<string, Set<string>>) => new Map([...m].map(([k, v]) => [k, [...v].sort(compareIds)]));
   const out = sorted(outSet);
   const inn = sorted(inSet);
+  const cycleOut = sorted(cycleOutSet);
 
   const endings = [...index.endingById.values()].sort((a, b) => compareIds(getId(a), getId(b)));
   const walk = (direct: boolean) => {
@@ -104,7 +109,7 @@ function analyze(ctx: Ctx): StructureInfo {
     beads.add(id);
   }
 
-  return { ids, out, in: inn, cycles: stronglyConnected(ids, out), upstream: full.upstream, reach: full.reach, upstreamDirect: direct.upstream, reachDirect: direct.reach, beads };
+  return { ids, out, in: inn, cycles: stronglyConnected(ids, cycleOut), upstream: full.upstream, reach: full.reach, upstreamDirect: direct.upstream, reachDirect: direct.reach, beads };
 }
 
 /** Tarjan 强连通分量（迭代写法，避免深递归），只返回含两个及以上节点的分量。 */
@@ -182,7 +187,7 @@ export function checkPushStructure(ctx: Ctx): void {
     for (const a of comp) {
       for (const e of index.outEdges(a)) {
         const b = getStr(e, 'to') ?? '';
-        if (!members.has(b) || !PUSH_RELATIONS.has(getStr(e, 'relation') ?? '')) continue;
+        if (!members.has(b) || !PUSH_RELATIONS.has(getStr(e, 'relation') ?? '') || ctx.isMaintenance(e)) continue;
         const span = ctx.span(e);
         if (span !== undefined && span <= 0) cut.push(`${getId(e)}（${a} → ${b}）`);
       }
