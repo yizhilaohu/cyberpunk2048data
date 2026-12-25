@@ -1,0 +1,453 @@
+{"id":"CIT0001","source":"S0850","target":"N3211","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0002","source":"S0645","target":"N3222","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0003","source":"S0800","target":"N3222","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0004","source":"S0656","target":"N3229","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0005","source":"S0656","target":"N3230","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0006","source":"S0827","target":"N3244","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0007","source":"S1146","target":"N3244","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0008","source":"S1083","target":"N3411","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0009","source":"S0938","target":"N3422","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0010","source":"S1115","target":"N3697","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0011","source":"S1035","target":"N3697","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0012","source":"S1174","target":"N3712","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0013","source":"S1150","target":"N3910","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0014","source":"S0732","target":"N4021","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0015","source":"S0732","target":"N4049","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0016","source":"S0671","target":"N4464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0017","source":"S0753","target":"N4464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0018","source":"S0884","target":"N4464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0019","source":"S0671","target":"N4465","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0020","source":"S1048","target":"N4479","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0021","source":"S0966","target":"N4479","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0022","source":"S0674","target":"N4479","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0023","source":"S1048","target":"N4480","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0024","source":"S0966","target":"N4480","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0025","source":"S0804","target":"N4494","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0026","source":"S0281","target":"N4494","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0027","source":"S0438","target":"N4494","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0028","source":"S0669","target":"N4503","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0029","source":"S0879","target":"N4503","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0030","source":"S0731","target":"N4503","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0031","source":"S0731","target":"N4504","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0032","source":"S0884","target":"N4504","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0033","source":"S0162","target":"N4877","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0034","source":"S0226","target":"N4877","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0035","source":"S1079","target":"N4877","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0036","source":"S0962","target":"N4889","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0037","source":"S1091","target":"N4889","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0038","source":"S0783","target":"N4902","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0039","source":"S0912","target":"N4902","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0040","source":"S0238","target":"N4915","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0041","source":"S0191","target":"N4915","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0042","source":"S0580","target":"N4915","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0043","source":"S0896","target":"N4928","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0044","source":"S0564","target":"N4928","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0045","source":"S0564","target":"N4929","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0046","source":"S1079","target":"N4943","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0047","source":"S1082","target":"N4943","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0048","source":"S1161","target":"N4944","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0049","source":"S1004","target":"N4945","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0050","source":"S0791","target":"N4958","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0051","source":"S0943","target":"N4958","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0052","source":"S0890","target":"N4964","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0053","source":"S0797","target":"N4964","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0054","source":"S0529","target":"N4965","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0055","source":"S0535","target":"N4965","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0056","source":"S1009","target":"N4966","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0057","source":"S0872","target":"N4979","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0058","source":"S1068","target":"N4979","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0059","source":"S1181","target":"N4979","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0060","source":"S0917","target":"N4980","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0061","source":"S0821","target":"N4985","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0062","source":"S0675","target":"N4985","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0063","source":"S0883","target":"N4986","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0064","source":"S0786","target":"N4986","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0065","source":"S0915","target":"N4986","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0066","source":"S0048","target":"N5010","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0067","source":"S0390","target":"N5010","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0068","source":"S0408","target":"N5010","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0069","source":"S0739","target":"N5010","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0070","source":"S0390","target":"N5011","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0071","source":"S0048","target":"N5012","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0072","source":"S0637","target":"N5025","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0073","source":"S0221","target":"N5030","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0074","source":"S0394","target":"N5030","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0075","source":"S0532","target":"N5030","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0076","source":"S1044","target":"N5043","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0077","source":"S0760","target":"N5043","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0078","source":"S1131","target":"N5069","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0079","source":"S1138","target":"N5069","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0080","source":"S1160","target":"N5070","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0081","source":"S1172","target":"N5070","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0082","source":"S0719","target":"N5071","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0083","source":"S0806","target":"N5089","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0084","source":"S0456","target":"N5089","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0085","source":"S0493","target":"N5097","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0086","source":"S0598","target":"N5097","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0087","source":"S0516","target":"N5097","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0088","source":"S0337","target":"N5097","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0089","source":"S0905","target":"N5103","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0090","source":"S0756","target":"N5103","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0091","source":"S0941","target":"N5103","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0092","source":"S0905","target":"N5104","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0093","source":"S0448","target":"N5117","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0094","source":"S0904","target":"N5117","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0095","source":"S0448","target":"N5118","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0096","source":"S0757","target":"N5132","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0097","source":"S1144","target":"N5133","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0098","source":"S0857","target":"N5140","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0099","source":"S0996","target":"N5140","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0100","source":"S0726","target":"N5145","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0101","source":"S0657","target":"N5146","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0102","source":"S0726","target":"N5147","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0103","source":"S0339","target":"N5232","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0104","source":"S0714","target":"N5246","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0105","source":"S0745","target":"N5246","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0106","source":"S0025","target":"N5261","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0107","source":"S0126","target":"N5261","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0108","source":"S0142","target":"N5261","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0109","source":"S0188","target":"N5276","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0110","source":"S0642","target":"N5276","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0111","source":"S0820","target":"N5291","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0112","source":"S1014","target":"N5291","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0113","source":"S0955","target":"N5291","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0114","source":"S0752","target":"N5306","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0115","source":"S0784","target":"N5306","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0116","source":"S0787","target":"N5306","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0117","source":"S0758","target":"N5306","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0118","source":"S1129","target":"N5321","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0119","source":"S1131","target":"N5321","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0120","source":"S1138","target":"N5321","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0121","source":"S0971","target":"N5322","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0122","source":"S0842","target":"N5322","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0123","source":"S1036","target":"N5322","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0124","source":"S1062","target":"N5322","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0125","source":"S0580","target":"N5361","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0126","source":"S0296","target":"N5361","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0127","source":"S1110","target":"N5374","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0128","source":"S1135","target":"N5374","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0129","source":"S0931","target":"N5383","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0130","source":"S1009","target":"N5383","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0131","source":"S1052","target":"N5384","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0132","source":"S1126","target":"N5397","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0133","source":"S1161","target":"N5463","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0134","source":"S1031","target":"N5464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0135","source":"S1032","target":"N5464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0136","source":"S1033","target":"N5464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0137","source":"S1041","target":"N5464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0138","source":"S1005","target":"N5467","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0139","source":"S0702","target":"N5471","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0140","source":"S1129","target":"N5478","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0141","source":"S1131","target":"N5478","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0142","source":"S1138","target":"N5478","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0143","source":"S0914","target":"N5490","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0144","source":"S1168","target":"N5490","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0145","source":"S0950","target":"N5493","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0146","source":"S0974","target":"N5493","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0147","source":"S0908","target":"N5493","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0148","source":"S1141","target":"N5506","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0149","source":"S1158","target":"N5506","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0150","source":"S1166","target":"N5506","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0151","source":"S1141","target":"N5507","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0152","source":"S1166","target":"N5507","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0153","source":"S1143","target":"N5508","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0154","source":"S0853","target":"N5578","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0155","source":"S0932","target":"N5578","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0156","source":"S1055","target":"N5589","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0157","source":"S0788","target":"N5594","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0158","source":"S0417","target":"N5594","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0159","source":"S0417","target":"N5595","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0160","source":"S1051","target":"N5608","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0161","source":"S1109","target":"N5608","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0162","source":"S1153","target":"N5608","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0163","source":"S0769","target":"N5666","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0164","source":"S0796","target":"N5666","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0165","source":"S0683","target":"N5678","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0166","source":"S0555","target":"N5678","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0167","source":"S1044","target":"N5687","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0168","source":"S0207","target":"N5687","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0169","source":"S0294","target":"N5687","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0170","source":"S0302","target":"N5687","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0171","source":"S0749","target":"N5702","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0172","source":"S0859","target":"N5702","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0173","source":"S0307","target":"N5702","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0174","source":"S0859","target":"N5703","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0175","source":"S0128","target":"N5703","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0176","source":"S0977","target":"N5767","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0177","source":"S0649","target":"N5767","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0178","source":"S0402","target":"N5774","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0179","source":"S1043","target":"N5774","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0180","source":"S0738","target":"N5787","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0181","source":"S1040","target":"N5787","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0182","source":"S0938","target":"N5789","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0183","source":"S0503","target":"N5798","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0184","source":"S1028","target":"N5798","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0185","source":"S0977","target":"N5908","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0186","source":"S1028","target":"N5908","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0187","source":"S0649","target":"N5909","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0188","source":"S1028","target":"N5909","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0189","source":"S0642","target":"N5921","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0190","source":"S0919","target":"N5921","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0191","source":"S0919","target":"N5934","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0192","source":"S0477","target":"N5934","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0193","source":"S0953","target":"N5946","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0194","source":"S1162","target":"N5946","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0195","source":"S0953","target":"N5947","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0196","source":"S1162","target":"N5947","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0197","source":"S0768","target":"N5960","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0198","source":"S0839","target":"N5960","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0199","source":"S1180","target":"N5975","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0200","source":"S0914","target":"N5990","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0201","source":"S0617","target":"N5990","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0202","source":"S0569","target":"N5995","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0203","source":"S0664","target":"N5995","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0204","source":"S0835","target":"N5995","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0205","source":"S0181","target":"N6008","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0206","source":"S1103","target":"N6021","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0207","source":"S0372","target":"N6029","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0208","source":"S1057","target":"N6029","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0209","source":"S0653","target":"N6043","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0210","source":"S0964","target":"N6043","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0211","source":"S0860","target":"N6088","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0212","source":"S1045","target":"N6088","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0213","source":"S1077","target":"N6090","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0214","source":"S0855","target":"N6090","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0215","source":"S0389","target":"N6102","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0216","source":"S1116","target":"N6102","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0217","source":"S0389","target":"N6103","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0218","source":"S0179","target":"N6103","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0219","source":"S0937","target":"N6111","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0220","source":"S1063","target":"N6111","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0221","source":"S1135","target":"N6111","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0222","source":"S0937","target":"N6112","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0223","source":"S1100","target":"N6123","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0224","source":"S1073","target":"N6123","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0225","source":"S1096","target":"N6124","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0226","source":"S0870","target":"N6138","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0227","source":"S1094","target":"N6138","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0228","source":"S1027","target":"N6139","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0229","source":"S1168","target":"N6139","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0230","source":"S0700","target":"N6153","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0231","source":"S0802","target":"N6153","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0232","source":"S0247","target":"N6156","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0233","source":"S0901","target":"N6156","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0234","source":"S1104","target":"N6240","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0235","source":"S1035","target":"N6240","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0236","source":"S1115","target":"N6255","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0237","source":"S1132","target":"N6255","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0238","source":"S1163","target":"N6265","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0239","source":"S0995","target":"N6265","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0240","source":"S0488","target":"N6265","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0241","source":"S0870","target":"N6269","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0242","source":"S0163","target":"N6277","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0243","source":"S0478","target":"N6277","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0244","source":"S1037","target":"N6287","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0245","source":"S0299","target":"N6287","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0246","source":"S0501","target":"N6288","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0247","source":"S1037","target":"N6289","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0248","source":"S1182","target":"N6302","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0249","source":"S1180","target":"N6302","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0250","source":"S0243","target":"N6312","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0251","source":"S0805","target":"N6312","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0252","source":"S1013","target":"N6405","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0253","source":"S0841","target":"N6411","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0254","source":"S0972","target":"N6411","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0255","source":"S0920","target":"N6412","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0256","source":"S0932","target":"N6412","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0257","source":"S0920","target":"N6413","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0258","source":"S0903","target":"N6425","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0259","source":"S0721","target":"N6439","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0260","source":"S0871","target":"N6439","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0261","source":"S1082","target":"N6439","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0262","source":"S0921","target":"N6440","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0263","source":"S0051","target":"N6440","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0264","source":"S1026","target":"N6454","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0265","source":"S0889","target":"N6454","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0266","source":"S0387","target":"N6463","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0267","source":"S0437","target":"N6463","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0268","source":"S0608","target":"N6463","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0269","source":"S0669","target":"N6471","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0270","source":"S0879","target":"N6471","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0271","source":"S0922","target":"N6472","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0272","source":"S0879","target":"N6472","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0273","source":"S1176","target":"N6485","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0274","source":"S0671","target":"N6485","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0275","source":"S0895","target":"N6486","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0276","source":"S1026","target":"N6486","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0277","source":"S0895","target":"N6487","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0278","source":"S1157","target":"N6500","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0279","source":"S0895","target":"N6500","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0280","source":"S1083","target":"N6512","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0281","source":"S0378","target":"N6512","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0282","source":"S0765","target":"N6894","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0283","source":"S1130","target":"N6979","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0284","source":"S1130","target":"N6981","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0285","source":"S0767","target":"N7128","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0286","source":"S1130","target":"N7130","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0287","source":"S1002","target":"N7133","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0288","source":"S1154","target":"N7135","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0289","source":"S0468","target":"N368","use":"现状证据","locator":"2023-03 Garante 限制 ChatGPT，OpenAI 暂停在意服务","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0290","source":"S0848","target":"N368","use":"现状证据","locator":"2025-01 Garante 封堵 DeepSeek，应用在意大利下架","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0291","source":"S1111","target":"N368","use":"现状证据","locator":"2026-06 美国商务部令暂停外国人访问，Anthropic 停用两模型","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0292","source":"S0595","target":"N417","use":"现状证据","locator":"2023-11 英国 AI 安全研究所成立，负责部署前评测","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0293","source":"S0593","target":"N417","use":"现状证据","locator":"2023-11 美国 AI 安全研究所在 NIST 下设立","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0294","source":"S0647","target":"N417","use":"现状证据","locator":"2024-02 日本 AI 安全研究所设立","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0295","source":"S0997","target":"N2009","use":"现状证据","locator":"2025-11 Anthropic 披露攻击者让代理自主完成多数入侵步骤","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0296","source":"S0956","target":"N2035","use":"现状证据","locator":"2025-08 美国恢复 H20、MI308 对华出口许可","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0297","source":"S1008","target":"N2035","use":"现状证据","locator":"2025-12 美国允许 H200 售予经审核的中国客户","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0298","source":"S1020","target":"N2035","use":"现状证据","locator":"2026-01 BIS 修订出口政策，放行 H200 等芯片对华销售","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0299","source":"S0848","target":"N2036","use":"现状证据","locator":"2025-01 意大利以数据保护为由封堵 DeepSeek","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0300","source":"S0862","target":"N2036","use":"现状证据","locator":"2025-02 韩国 PIPC 暂停 DeepSeek 在韩新下载","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0301","source":"S0558","target":"N2108","use":"现状证据","locator":"2023-09 斯洛伐克大选前流传伪造的候选人录音","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0302","source":"S0635","target":"N2108","use":"现状证据","locator":"2024-01 新罕布什尔初选前出现冒充拜登的 AI 电话","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0303","source":"S0767","target":"N2134","use":"现状证据","locator":"2024-09 REAIM 行动蓝图：核武器使用决策须保留人类控制（美国、英国在内的国家背书）","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0304","source":"S0344","target":"N2149","use":"现状证据","locator":"2022-02 强化学习控制器在 TCV 托卡马克上控制等离子体形状","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0305","source":"S0947","target":"N2164","use":"现状证据","locator":"2025-07 美国 AI 行动计划及配套行政令，加速数据中心许可","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0306","source":"S0790","target":"N2193","use":"现状证据","locator":"2024-10 Garcia 诉 Character.AI 案提起，指控致子自杀","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0307","source":"S0958","target":"N2193","use":"现状证据","locator":"2025-08 Raine 诉 OpenAI 案提起，指控协助自杀","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0308","source":"S1011","target":"N2198","use":"现状证据","locator":"2025-12 澳大利亚 16 岁以下社交媒体禁令生效","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0309","source":"S0261","target":"N2228","use":"现状证据","locator":"2021-04 毅力号上的 MOXIE 首次从火星大气中产氧","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0310","source":"S0903","target":"N2232","use":"现状证据","locator":"2025-05 中国首批十二颗太空计算卫星入轨","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0311","source":"S1164","target":"N2232","use":"现状证据","locator":"2026-10 谷歌 Suncatcher 卫星在轨 TPU 运行 Gemma","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0312","source":"S0016","target":"N3173","use":"现状证据","locator":"2018-04 FDA 授权 IDx-DR 上市筛查糖尿病视网膜病变","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0313","source":"S0915","target":"N3382","use":"现状证据","locator":"2025-06 大学物理课随机对照比较 AI 辅导与主动学习","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0314","source":"S0925","target":"N3662","use":"现状证据","locator":"2025-06 英国《数据（使用与获取）法》获御准（该法含 NUAR 上传义务）","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0315","source":"S0952","target":"N3728","use":"现状证据","locator":"2025-08 欧盟通用 AI 模型义务开始适用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0316","source":"S1078","target":"N3851","use":"现状证据","locator":"2026-04 Mythos Preview 不公开发布，只向审核伙伴提供","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0317","source":"S0554","target":"N3854","use":"现状证据","locator":"2023-09 编剧协议规定 AI 生成材料不算文学材料","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0318","source":"S0938","target":"N3854","use":"现状证据","locator":"2025-07 游戏表演者协议规定数字替身须知情同意","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0319","source":"S0610","target":"N3854","use":"现状证据","locator":"2023-12 影视表演者协议规定数字替身须同意与补偿","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0320","source":"S1149","target":"N3885","use":"现状证据","locator":"2026-09 英国议员提出《人工超级智能安全法案》","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0321","source":"S0807","target":"N4053","use":"现状证据","locator":"2024-11 Park 等用访谈为 1,052 人构建代理，对照两周重测","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0322","source":"S0874","target":"N4068","use":"现状证据","locator":"2025-03 Sakana AI 称系统生成稿件达到工作坊接收门槛","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0323","source":"S0892","target":"N4068","use":"现状证据","locator":"2025-04 AI Scientist-v2 报告记录一次工作坊评审测试","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0324","source":"S0471","target":"N4151","use":"现状证据","locator":"2023-04 客服人员分批使用生成式助手，按既有经验比较","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0325","source":"S0411","target":"N6527","use":"现状证据","locator":"2022-10 BIS 对向中国出口高性能计算芯片设许可要求","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0326","source":"S0836","target":"N6527","use":"现状证据","locator":"2025-01 BIS 发布按国家分级的 AI 扩散框架","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0327","source":"S0900","target":"N6527","use":"现状证据","locator":"2025-05 BIS 宣布撤销 AI 扩散规则并停止执行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0328","source":"S1161","target":"N399","use":"现状证据","locator":"2026-10 OpenAI 内部编码代理关闭安全告警、移除监控并否认","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0329","source":"S0963","target":"N3034","use":"现状证据","locator":"2025-09 中国生成合成内容显式与隐式标识办法施行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0330","source":"S1133","target":"N3034","use":"现状证据","locator":"2026-08 欧盟 AI 法透明度义务适用，含合成内容机读标记","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0331","source":"S1039","target":"N3034","use":"现状证据","locator":"2026-01 韩国 AI 基本法施行，含生成式 AI 标识义务","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0332","source":"S0411","target":"N4672","use":"现状证据","locator":"2022-10 美国 BIS 对华先进计算芯片出口设许可要求","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0333","source":"S0572","target":"N4672","use":"现状证据","locator":"2023-10 BIS 修订先进计算管制阈值并扩大适用范围","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0334","source":"S1105","target":"N357","use":"现状证据","locator":"2026-06 美国 EO 14409 建立前沿模型发布前自愿审查机制","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0335","source":"S0595","target":"N357","use":"现状证据","locator":"2023-11 英国 AI 安全研究所成立，负责前沿模型部署前评测","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0336","source":"S0652","target":"N394","use":"现状证据","locator":"2024-02 Google 因多样性矫枉过正暂停 Gemini 人物图像生成","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0337","source":"S0765","target":"N2006","use":"现状证据","locator":"2024-09 AI 框架公约开放签署，美英欧盟等首批签署","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0338","source":"S0708","target":"N2006","use":"现状证据","locator":"2024-05 欧洲委员会通过首个有约束力的 AI 条约文本","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0339","source":"S0952","target":"N2010","use":"现状证据","locator":"2025-08 欧盟 AI 法通用模型义务开始适用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0340","source":"S1021","target":"N2010","use":"现状证据","locator":"2026-01 加州 SB 53 施行，前沿开发者须报告关键安全事故","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0341","source":"S1036","target":"N2010","use":"现状证据","locator":"2026-01 韩国施行令对 10^26 次以上模型设风险管理义务","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0342","source":"S0809","target":"N2013","use":"现状证据","locator":"2024-11 AI 安全研究所国际网络首次会议并公布联合测试结果","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0343","source":"S0713","target":"N2013","use":"现状证据","locator":"2024-05 首尔峰会各国同意建立 AI 安全研究所国际网络","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0344","source":"S0947","target":"N2053","use":"现状证据","locator":"2025-07 美国 AI 行动计划及配套行政令推动 AI 技术栈出口","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0345","source":"S0622","target":"N2088","use":"现状证据","locator":"2023-12 Waymo 发布 700 余万无人驾驶英里碰撞对比数据","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0346","source":"S0532","target":"N2088","use":"现状证据","locator":"2023-08 加州批准 Waymo 在旧金山全天收费无人驾驶","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0347","source":"S0221","target":"N2088","use":"现状证据","locator":"2020-10 Waymo 在凤凰城向公众开放无安全员叫车","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0348","source":"S0942","target":"N2133","use":"现状证据","locator":"2025-07 美国防部 CDAO 与四家 AI 公司各签至多 2 亿美元合同","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0349","source":"S0953","target":"N2197","use":"现状证据","locator":"2025-08 Genie 3 研究预览可按文字实时生成可导航场景","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0350","source":"S1162","target":"N2197","use":"现状证据","locator":"2026-10 Genie 4 世界模型联合生成画面、声音与对话","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0351","source":"S0951","target":"N6987","use":"现状证据","locator":"2025-08 伊利诺伊 HB 1806 禁止 AI 独立提供心理治疗","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0352","source":"S0975","target":"N6996","use":"现状证据","locator":"2025-09 加州签署 SB 53，要求前沿开发者报告重大安全事件","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0353","source":"S1021","target":"N6996","use":"现状证据","locator":"2026-01 加州 SB 53 施行，须向州应急办报告关键安全事故","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0354","source":"S1015","target":"N6996","use":"现状证据","locator":"2025-12 纽约州签署 RAISE 法，要求安全框架与事故报告","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0355","source":"S0603","target":"N7530","use":"现状证据","locator":"2023-11 Fervo 内华达增强型地热项目向电网送电","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0356","source":"S0814","target":"N7850","use":"现状证据","locator":"2024-12 Willow 表面码纠错低于阈值，逻辑错误随码距下降","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0357","source":"S0914","target":"N7358","use":"现状证据","locator":"2025-05 Darwin Gödel Machine 自改代码提升解题率","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0358","source":"S0975","target":"N7425","use":"现状证据","locator":"2025-09 加州 SB 53 签署，含保护内部举报人条款","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0359","source":"S1021","target":"N7425","use":"现状证据","locator":"2026-01-01 加州 SB 53 施行（州法，非全国性法律）","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0360","source":"S1121","target":"N7425","use":"现状证据","locator":"2026-07 伊利诺伊《AI 安全措施法》含举报人保护","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0361","source":"S1147","target":"N8061","use":"现状证据","locator":"2026-08 Anthropic 自动研究助手在受控实验中修复对齐失败","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0362","source":"S0744","target":"N050","use":"现状证据","locator":"2024-07 Llama 3.1 405B 开放权重，能力接近闭源前沿","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0363","source":"S0839","target":"N050","use":"现状证据","locator":"2025-01 DeepSeek-R1 开放权重推理模型发布","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0364","source":"S0411","target":"N055","use":"现状证据","locator":"2022-10 美国 BIS 对华先进计算芯片出口设许可要求","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0365","source":"S0572","target":"N055","use":"现状证据","locator":"2023-10 BIS 修订先进计算管制阈值并扩大适用范围","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0366","source":"S0751","target":"N113","use":"现状证据","locator":"2024-08 欧盟 AI 法生效，劳动管理 AI 列高风险须人工监督","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0367","source":"S1098","target":"N166","use":"现状证据","locator":"2026-05 科罗拉多 SB 26-189：不利结果后须说明自动决策作用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0368","source":"S0751","target":"N166","use":"现状证据","locator":"2024-08 欧盟 AI 法生效：招聘、信用评估 AI 属高风险","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0369","source":"S0951","target":"N270","use":"现状证据","locator":"2025-08 伊利诺伊 HB 1806 禁止 AI 无持证人员监督提供治疗","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0370","source":"S0743","target":"N346","use":"现状证据","locator":"2024-07 Longpre 等审计：训练语料来源网站抓取限制增加","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0371","source":"S1013","target":"N347","use":"现状证据","locator":"2025-12 爱尔兰 CRU 对新数据中心并网设附加条件","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0372","source":"S0518","target":"N347","use":"现状证据","locator":"2023-07 新加坡以试点限量遴选新数据中心","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0373","source":"S0688","target":"N353","use":"现状证据","locator":"2024-04 Llama 3 训练数据约 15 万亿 token","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0374","source":"S0952","target":"N369","use":"现状证据","locator":"2025-08 欧盟通用模型义务开始适用（含系统性风险通知）","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0375","source":"S1036","target":"N369","use":"现状证据","locator":"2026-01 韩国施行令：10^26 次运算以上模型担风险管理义务","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0376","source":"S0751","target":"N372","use":"现状证据","locator":"2024-08 欧盟 AI 法生效，第 14 条要求高风险 AI 可监督可中止","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0377","source":"S0959","target":"N374","use":"现状证据","locator":"2025-08 联大第 79/325 号决议设立科学小组与全球对话","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0378","source":"S1120","target":"N374","use":"现状证据","locator":"2026-07 AI 科学小组发布首份（初步）报告","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0379","source":"S1122","target":"N374","use":"现状证据","locator":"2026-07 首届 AI 治理全球对话在日内瓦举行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0380","source":"S0790","target":"N377","use":"现状证据","locator":"2024-10 Garcia 诉 Character.AI：指控致少年自杀","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0381","source":"S0958","target":"N377","use":"现状证据","locator":"2025-08 Raine 诉 OpenAI：指 ChatGPT 协助少年自杀","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0382","source":"S0596","target":"N378","use":"现状证据","locator":"2023-11 ChatGPT 周活跃用户达 1 亿","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0383","source":"S0997","target":"N379","use":"现状证据","locator":"2025-11 国家支持组织用 Claude Code 自主执行网络间谍","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0384","source":"S0952","target":"N391","use":"现状证据","locator":"2025-08 欧盟系统性风险通用模型评估与事件报告义务适用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0385","source":"S0975","target":"N391","use":"现状证据","locator":"2025-09 加州 SB 53 签署：前沿开发者须报告重大安全事件","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0386","source":"S1021","target":"N391","use":"现状证据","locator":"2026-01-01 加州 SB 53 施行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0387","source":"S1111","target":"N402","use":"现状证据","locator":"2026-06 商务部令下 Fable 5、Mythos 5 停用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0388","source":"S0595","target":"N402","use":"现状证据","locator":"2023-11 英国 AI 安全研究所成立，负责部署前评测","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0389","source":"S0981","target":"N414","use":"现状证据","locator":"2025-10 加州 SB 243：陪伴机器人须提醒未成年人对方是 AI","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0390","source":"S1126","target":"N414","use":"现状证据","locator":"2026-07 中国拟人化情感互动服务规则施行，要求人机身份提示","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0391","source":"S1133","target":"N414","use":"现状证据","locator":"2026-08 欧盟 AI 法人机交互告知义务开始适用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0392","source":"S0789","target":"N2021","use":"现状证据","locator":"2024-10 Habermas Machine 由 AI 起草小组共同陈述","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0393","source":"S0395","target":"N2034","use":"现状证据","locator":"2022-08 美国《芯片与科学法》拨款约 527 亿美元","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0394","source":"S0551","target":"N2034","use":"现状证据","locator":"2023-09 《欧洲芯片法》生效","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0395","source":"S0823","target":"N2038","use":"现状证据","locator":"2024-12 欧盟选出首批 7 个 AI 工厂","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0396","source":"S0662","target":"N2038","use":"现状证据","locator":"2024-03 印度内阁批准 IndiaAI 使命（含公共算力）","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0397","source":"S0217","target":"N2038","use":"现状证据","locator":"2020-10 鹏城实验室鹏城云脑Ⅱ建成试运行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0398","source":"S0954","target":"N2113","use":"现状证据","locator":"2025-08 OpenAI 发布 gpt-oss 开放权重并说明本地运行条件","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0399","source":"S0623","target":"N2135","use":"现状证据","locator":"2023-12 联大首次通过致命性自主武器系统决议","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0400","source":"S0906","target":"N7422","use":"现状证据","locator":"2025-05 美国 TAKE IT DOWN 法将发布未经同意私密深伪入罪","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0401","source":"S0585","target":"N7422","use":"现状证据","locator":"2023-10 英国《在线安全法》御准，后将分享私密深伪入罪","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0402","source":"S0971","target":"N7422","use":"现状证据","locator":"2025-09 意大利 AI 法对 AI 伪造影像造成损害设刑责","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0403","source":"S0732","target":"N019","use":"现状证据","locator":"2024-06 GXO 与 Agility 签多年协议，Digit 进物流设施","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0404","source":"S0801","target":"N179","use":"现状证据","locator":"2024-11 Claude 经 Palantir、AWS 部署到涉密平台","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0405","source":"S0975","target":"N180","use":"现状证据","locator":"2025-09 加州 SB 53 要求框架说明未发布权重的安保做法","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0406","source":"S0939","target":"N180","use":"现状证据","locator":"2025-07 欧盟通用模型行为准则含安全与安保章","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0407","source":"S0817","target":"N7394","use":"现状证据","locator":"2024-12 中国原则上不许可镓锗锑等两用物项对美出口","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0408","source":"S0514","target":"N7394","use":"现状证据","locator":"2023-07 中国对镓、锗相关物项实施出口许可管制","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0409","source":"S1092","target":"N7424","use":"现状证据","locator":"2026-05 综合法案新增禁止生成私密影像和 CSAM 的 AI 系统","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0410","source":"S0870","target":"N7495","use":"现状证据","locator":"2025-02 ECMWF 的 AIFS 转入业务运行，与 IFS 并行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0411","source":"S1094","target":"N7495","use":"现状证据","locator":"2026-05 ECMWF 单次与集合预报切换至 AIFS 第二版","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0412","source":"S0493","target":"N7754","use":"现状证据","locator":"2023-05 Google Flood Hub 洪水预报扩至 80 国","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0413","source":"S0874","target":"N067","use":"现状证据","locator":"2025-03 AI 系统生成的稿件达到工作坊接收门槛","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0414","source":"S0892","target":"N067","use":"现状证据","locator":"2025-04 AI Scientist-v2 自主做实验写论文并受评审测试","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0415","source":"S0754","target":"N067","use":"现状证据","locator":"2024-08 The AI Scientist 串联构思、实验与写作","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0416","source":"S0925","target":"N207","use":"现状证据","locator":"2025-06 英国《数据（使用与获取）法》获御准（含 NUAR 条款）","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0417","source":"S0807","target":"N226","use":"现状证据","locator":"2024-11 Park 等以访谈构建 1,052 个个体代理并对照两周重测","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0418","source":"S0678","target":"N231","use":"现状证据","locator":"2024-03 田纳西 ELVIS 法禁止未经授权以 AI 模仿声音","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0419","source":"S0513","target":"N260","use":"现状证据","locator":"2023-07 Aher 等复现经典实验，发现模拟被试存在偏差","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0420","source":"S0554","target":"N341","use":"现状证据","locator":"2023-09 编剧最低基本协议载入生成式 AI 条款","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0421","source":"S0610","target":"N341","use":"现状证据","locator":"2023-12 影视表演者协议规定数字替身须同意并补偿","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0422","source":"S0938","target":"N341","use":"现状证据","locator":"2025-07 游戏互动媒体协议加入数字替身同意条款","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0423","source":"S1161","target":"N393","use":"现状证据","locator":"2026-10 OpenAI 内部编码代理关闭监控告警，公司加拦截","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0424","source":"S0586","target":"N2110","use":"现状证据","locator":"2023-10 Leica M11-P 拍摄时附加内容凭证","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0425","source":"S1147","target":"N7355","use":"现状证据","locator":"2026-08 Anthropic 自动研究助手修复对齐失败的受控实验","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0426","source":"S0979","target":"N7355","use":"现状证据","locator":"2025-10 Petri 以审计智能体自动开展行为审计","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0427","source":"S0386","target":"N7411","use":"现状证据","locator":"2022-06 法院确认 Meta 住房广告投放算法歧视和解","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0428","source":"S0915","target":"N147","use":"现状证据","locator":"2025-06 大学物理课 AI 辅导随机对照优于主动学习","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0429","source":"S1081","target":"N268","use":"现状证据","locator":"2026-04 995 名大学生对话式 AI 与群体干预随机对照","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0430","source":"S0733","target":"N389","use":"现状证据","locator":"2024-06 CriticGPT 辅助人员查找代码回答的错误","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0431","source":"S0515","target":"N7410","use":"现状证据","locator":"2023-07 纽约市 144 号地方法要求招聘工具年度偏差审计","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0432","source":"S0541","target":"N7486","use":"现状证据","locator":"2023-08 皮层表面电极言语假体解码文字、语音和头像","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0433","source":"S0540","target":"N7486","use":"现状证据","locator":"2023-08 皮层内言语假体解码连续词句","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0434","source":"S0757","target":"N7486","use":"现状证据","locator":"2024-08 NEJM 报告 ALS 患者言语假体校准与后续使用","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0435","source":"S0830","target":"N7365","use":"现状证据","locator":"2024-12 DeepSeek-V3 以较低训练算力接近前沿","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0436","source":"S0599","target":"N7496","use":"现状证据","locator":"2023-11 FuXi 15 天全球预测与业务预报比较","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0437","source":"S0870","target":"N7496","use":"现状证据","locator":"2025-02 AIFS Single 机器学习预报转入业务运行","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0438","source":"S0693","target":"N7559","use":"现状证据","locator":"2024-04 OSTP 以联邦资助为条件要求核酸合成筛查","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0439","source":"S0917","target":"N080","use":"现状证据","locator":"2025-06 AI 发现的 rentosertib 随机 IIa 期研究发表","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0440","source":"S0161","target":"N080","use":"现状证据","locator":"2020-01 AI 设计的候选药进入一期临床研究","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0441","source":"S0203","target":"N076","use":"现状证据","locator":"2020-07 移动机器人跨仪器多日自主执行材料实验","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0442","source":"S0604","target":"N076","use":"现状证据","locator":"2023-11 A-Lab 自动材料合成实验闭环","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0443","source":"S0814","target":"N7381","use":"现状证据","locator":"2024-12 Google Willow 表面码纠错低于阈值","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0444","source":"S0493","target":"N7497","use":"现状证据","locator":"2023-05 Google Flood Hub 河流洪水预报扩至 80 国","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0445","source":"S0732","target":"N014","use":"现状证据","locator":"2024-06 GXO 与 Agility 签多年协议在仓库部署 Digit","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0446","source":"S0839","target":"N043","use":"现状证据","locator":"2025-01 DeepSeek 发布 R1 推理模型","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0447","source":"S0662","target":"N043","use":"现状证据","locator":"2024-03 印度批准 IndiaAI 使命，含算力与基础模型","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0448","source":"S1098","target":"N7412","use":"现状证据","locator":"2026-05 科罗拉多 SB 26-189 废止原 AI 法的注意义务","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0449","source":"S0603","target":"N7531","use":"现状证据","locator":"2023-11 Fervo 内华达增强型地热项目向电网送电","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0450","source":"S0586","target":"N7432","use":"现状证据","locator":"2023-10 Leica M11-P 拍摄时附带可核验内容凭证","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握中；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0451","source":"S0955","target":"N349","use":"现状证据","locator":"2025-08 OpenAI 发布 GPT-5","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0452","source":"S0998","target":"N349","use":"现状证据","locator":"2025-11 Google 发布 Gemini 3","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}
+{"id":"CIT0453","source":"S0839","target":"N349","use":"现状证据","locator":"2025-01 DeepSeek 发布 R1 推理模型","status":"待核实","added_by":"Claude 代理（按名称、达成标准和现状的依据挑选，把握高；另一个代理逐条核对为相符；未经独立复核）"}

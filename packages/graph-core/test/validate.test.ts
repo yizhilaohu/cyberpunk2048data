@@ -297,6 +297,46 @@ describe('只沿前提线和促进线的结构', () => {
   it('已达成却晚于现在', () => {
     expect(hits((ds) => (ds.nodes[0]!.year = 2030), 'node.achieved_after_now').map((i) => i.id)).toEqual(['N1']);
   });
+  it('历史依据：节点引用了年表事件的比例、终局上游里有年表依据的节点', () => {
+    // 没有年表文献时不出这几项（有别的引用也不出）
+    expect(metric(run(), '年表事件文献：被节点引用的 / 总数')).toBeUndefined();
+    expect(metric(run((ds) => {
+      ds.sources.push({ id: 'S003', type: '报告', title: '某报告' });
+      ds.citations.push({ id: 'CIT0002', source: 'S003', target: 'N2', use: '因果依据', status: '待核实' });
+    }), '年表事件文献：被节点引用的 / 总数')).toBeUndefined();
+    // 有年表文献、还没有节点引用：0 / n
+    const r0 = run((ds) => {
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+    });
+    expect(metric(r0, '年表事件文献：被节点引用的 / 总数')).toBe('0 / 1');
+    expect(metric(r0, '引用了年表事件的已达成节点（有引用 / 总数）')).toBe('0 / 1（0%）');
+    expect(metric(r0, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('0%（D1）/ 0% / 0%（D1）');
+    const r = run((ds) => {
+      ds.nodes[1]!.status = '已起步';
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+      ds.sources.push({ id: 'S002', type: '时间线事件', title: '另一件事', event: 'EV0000000002' });
+      ds.sources.push({ id: 'S003', type: '报告', title: '某报告' });
+      ds.citations.push({ id: 'CIT0001', source: 'S001', target: 'N1', use: '现状证据', status: '待核实' });
+      ds.citations.push({ id: 'CIT0002', source: 'S003', target: 'N2', use: '因果依据', status: '待核实' });
+      // 反例、引到连线或终局上的都不算
+      ds.citations.push({ id: 'CIT0003', source: 'S002', target: 'N2', use: '反例', status: '待核实' });
+      ds.citations.push({ id: 'CIT0004', source: 'S002', target: 'E1', use: '现状证据', status: '待核实' });
+      ds.citations.push({ id: 'CIT0005', source: 'S002', target: 'D1', use: '现状证据', status: '待核实' });
+    });
+    expect(metric(r, '年表事件文献：被节点引用的 / 总数')).toBe('1 / 2');
+    expect(metric(r, '引用了年表事件的已达成节点（有引用 / 总数）')).toBe('1 / 1（100%）');
+    expect(metric(r, '引用了年表事件的已起步节点（有引用 / 总数）')).toBe('0 / 1（0%）');
+    expect(metric(r, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('50%（D1）/ 50% / 50%（D1）');
+    // 已起步节点也引用了，比例升到 100%
+    const r2 = run((ds) => {
+      ds.nodes[1]!.status = '已起步';
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+      ds.citations.push({ id: 'CIT0001', source: 'S001', target: 'N1', use: '现状证据', status: '待核实' });
+      ds.citations.push({ id: 'CIT0002', source: 'S001', target: 'N2', use: '现状证据', status: '待核实' });
+    });
+    expect(metric(r2, '引用了年表事件的已起步节点（有引用 / 总数）')).toBe('1 / 1（100%）');
+    expect(metric(r2, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('100%（D1）/ 100% / 100%（D1）');
+  });
   it('结构指标：有效节点、终局区分度、入线最多的节点', () => {
     const r = run();
     expect(metric(r, '有效节点数（收缩串联节点后）')).toBe('2（67%）');

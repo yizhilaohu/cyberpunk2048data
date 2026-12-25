@@ -3,10 +3,11 @@
  * 每一项怎么算写在旁边的注释里；口径是按原表“说明”栏反推、再用数据验证过的。
  */
 import { getId, getInt, getStr, type ArchivedSheet } from '../model.ts';
+import { compareIds } from '../ids.ts';
 import { isExclusion } from '../graph.ts';
 import { INHIBIT, PUSH_RELATIONS, REVERSED_MARK, STARTED, UNSTARTED, type Ctx } from './context.ts';
 import type { Metric, MetricComparison, TimelineEvent } from './types.ts';
-import { structureMetrics } from './structure.ts';
+import { structureMetrics, structureOf } from './structure.ts';
 import { fixed, median, num, pct } from './format.ts';
 
 export { fixed } from './format.ts';
@@ -182,8 +183,69 @@ export function computeMetrics(ctx: Ctx, opts: { inputLabel?: string | undefined
   add(`全部节点从现在到达成年份、每 ${o.stepInterval} 年补一个阶段成就的上限`, allSlots, `每个节点 ⌊(粗略年份−${o.now}−1)/${o.stepInterval}⌋ 个；相近节点会共用，实际会少`);
 
   if (opts.timeline && opts.timeline.length > 0) addTimeline(add, opts.timeline, avg, used, ctx);
+  addHistoryAnchors(add, ctx);
   m.push(...structureMetrics(ctx));
   return m;
+}
+
+/** 文献类型里表示历史年表事件的那一种。 */
+const TIMELINE_SOURCE = '时间线事件';
+/** 说明现状的引用用途；反例、设想出处等不算节点的历史依据。 */
+const STATUS_EVIDENCE = '现状证据';
+
+/**
+ * 历史依据：节点有没有引用历史年表事件（文献类型“时间线事件”、用途“现状证据”）。
+ * 已达成、已起步的节点该有现实依据；每个终局上游里的已达成、已起步节点有多少挂着年表事件，看终局的走向和 2018–2026 年的历史连得多紧。
+ */
+function addHistoryAnchors(add: (item: string, value: string | number, note?: string) => void, ctx: Ctx): void {
+  const { ds, index } = ctx;
+  const timelineSources = new Set(ds.sources.filter((s) => getStr(s, 'type') === TIMELINE_SOURCE).map((s) => getId(s)));
+  if (timelineSources.size === 0) return;
+  const anchored = new Set<string>();
+  const citedEvents = new Set<string>();
+  for (const c of ds.citations) {
+    const src = getStr(c, 'source') ?? '';
+    if (!timelineSources.has(src) || getStr(c, 'use') !== STATUS_EVIDENCE) continue;
+    const t = getStr(c, 'target') ?? '';
+    if (index.nodeById.has(t)) {
+      anchored.add(t);
+      citedEvents.add(src);
+    }
+  }
+  add('年表事件文献：被节点引用的 / 总数', `${citedEvents.size} / ${timelineSources.size}`, `文献库里类型为“${TIMELINE_SOURCE}”的文献，至少被一个节点以“${STATUS_EVIDENCE}”引用的`);
+  const byStatus = (status: string) => {
+    const all = ds.nodes.filter((n) => getStr(n, 'status') === status);
+    const have = all.filter((n) => anchored.has(getId(n))).length;
+    return `${have} / ${all.length}（${pct(have, all.length)}）`;
+  };
+  const how = `只算用途为“${STATUS_EVIDENCE}”的引用（refs/citations），不算“现状的依据”里的文字`;
+  add('引用了年表事件的已达成节点（有引用 / 总数）', byStatus('已达成'), how);
+  add('引用了年表事件的已起步节点（有引用 / 总数）', byStatus('已起步'), how);
+  const started = new Set(ds.nodes.filter((n) => STARTED.has(getStr(n, 'status') ?? '')).map((n) => getId(n)));
+  const s = structureOf(ctx);
+  const shares: { id: string; share: number }[] = [];
+  let skipped = 0;
+  for (const [eid, up] of s.upstream) {
+    let have = 0;
+    let all = 0;
+    for (const n of up) {
+      if (!started.has(n)) continue;
+      all++;
+      if (anchored.has(n)) have++;
+    }
+    if (all === 0) {
+      skipped++;
+      continue;
+    }
+    shares.push({ id: eid, share: have / all });
+  }
+  if (shares.length > 0) {
+    const sorted = [...shares].sort((a, b) => a.share - b.share || compareIds(a.id, b.id));
+    const lo = sorted[0]!;
+    const hi = sorted[sorted.length - 1]!;
+    const p = (x: number) => `${Math.round(x * 100)}%`;
+    add('终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多', `${p(lo.share)}（${lo.id}）/ ${p(median(sorted.map((x) => x.share)))} / ${p(hi.share)}（${hi.id}）`, `按全路径口径的上游${skipped > 0 ? `；上游里没有已达成、已起步节点的终局 ${skipped} 个不计` : ''}`);
+  }
 }
 
 function addTimeline(add: (item: string, value: string | number, note?: string) => void, events: TimelineEvent[], avg: number, used: Map<string, number>, ctx: Ctx): void {
