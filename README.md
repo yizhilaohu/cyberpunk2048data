@@ -69,4 +69,4 @@ pnpm cli export 图谱.xlsx   # 把数据导出成 Excel
 ## 数据来源与署名
 
 - `sources/excel/`：团队的情景图谱工作表。
-- `sources/timeline/`：2018 到 2026 年的历史年表及其分类，来自 [cyberpunk2048](https://github.com/ShuKK777/cyberpunk2048)，CC BY-NC 4.0，Copyright (c) 2026 Yike Wang。具体的提交和改动说明见 `sources/timeline/SOURCE.json`。
+- `sources/timeline/`：2018 到 2026 年的历史年表及其分类，来自 [cyberpunk2048](https://github.com/ShuKK777/cyberpunk2048)，CC BY-NC 4.0，Copyright (c) 2026 Yike Wang。具体的提交和改动说明见 `sources/timeline/SOURCE.json`。`data/refs/sources.jsonl` 里类型为“时间线事件”的文献（事件标题、主体、日期、第一条原始出处的题名和链接）抄自这份年表，许可和署名相同；其中对年表原文的更正写在 `scripts/fix/history_refs/plan.py` 的 TITLE_FIXES 里。

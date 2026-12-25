@@ -1,0 +1,89 @@
+{"node": "N013", "events": [{"event": "EV21F52B698A", "locator": "2026-01 METR Time Horizon 1.1 更新测量", "confidence": "低"}, {"event": "EV7A4C3736D0", "locator": "2025-03 METR 以人类完成时长衡量 AI 长任务能力", "confidence": "低", "review": "独立复核判为不相符（原把握中）：方法论文；任务时长不是整份办公室工作"}], "note": "依据所引 2026-11 METR 报告（约 27 小时）不在年表；METR 以软件任务为主，非办公室职业全集"}
+{"node": "N014", "events": [{"event": "EVA3D8773EEC", "locator": "2025-12 AEON 人形机器人进入宝马莱比锡工厂测试", "confidence": "低"}], "note": "均为单一场景的部署或工厂试点，与现状依据“多数仍在试点”一致；年表无出货量或成本数据"}
+{"node": "N015", "events": [{"event": "EV142E4088AF", "locator": "2024-02 Klarna 客服助手首月处理约三分之二客服聊天", "confidence": "低"}], "note": "单一企业案例，未写明裁员；依据所引斯坦福工资单研究不在年表"}
+{"node": "N017", "events": [{"event": "EV7A4C3736D0", "locator": "2025-03 METR 按人类专家用时衡量 AI 可完成的任务长度", "confidence": "低", "review": "独立复核判为不相符（原把握中）：方法论文定义了指标，不说明现在的水平"}]}
+{"node": "N019", "events": [{"event": "EVA3D8773EEC", "locator": "2025-12 AEON 人形机器人进入宝马莱比锡工厂实测", "confidence": "低"}], "note": ""}
+{"node": "N030", "events": [{"event": "EV41A9655D08", "locator": "2025-01 星际之门宣布四年 5000 亿美元数据中心投资", "confidence": "低"}, {"event": "EV300B5B2887", "locator": "2025-09 NVIDIA 拟投 OpenAI 至多千亿美元建算力", "confidence": "低"}], "note": "为算力投资规模，非单次训练成本"}
+{"node": "N039", "events": [{"event": "EV7344DFA627", "locator": "2020-07 世界价值观调查第七波跨国数据发布", "confidence": "低", "review": "独立复核判为不相符（原把握中）：只是数据发布，没有这一项的结果；标准是 2045 年以后的调查，2020 年的事件说明不了已达成"}]}
+{"node": "N041", "events": [{"event": "EVE963459CF5", "locator": "2023-04 客服实地研究：新手使用生成式助手受益更大", "confidence": "低", "review": "独立复核判为不相符（原把握中）：企业层面的生产率研究；标准是官方工资统计"}]}
+{"node": "N043", "events": [{"event": "EVB0F6AA9680", "locator": "2022-02 中国公布八大国家算力枢纽布局", "confidence": "低"}], "note": "中国有本国公司的前沿级模型，但 CAISI 评估认为其落后美国参考模型（EVB36A3A32E1）；印度、巴西（EVBC3803DA33）仍是计划投入；印尼无记录。另：EV30629B30CE 标题“1.04 万亿卢比”与正文“约 1037 亿卢比”不一致"}
+{"node": "N055", "events": [{"event": "EV282F57CC42", "locator": "2025-01 AI 扩散框架按国别分级许可先进芯片", "confidence": "低", "review": "独立复核判为不相符（原把握中）：扩散规则在生效前撤销，只说明有过尝试，不是十年连续的分国许可"}]}
+{"node": "N056", "events": [{"event": "EV41A9655D08", "locator": "2025-01 星际之门在美国投资 5000 亿美元建数据中心", "confidence": "低"}], "note": "只是美国大额投资实例；依据所引布鲁金斯算力分布统计不在年表"}
+{"node": "N058", "events": [{"event": "EVD728FA42E9", "locator": "2025-01 DeepSeek 登顶美国应用榜，中国模型跻身前沿竞争", "confidence": "低"}], "note": "年表没有排行榜名次记录；CAISI 评估（EVB36A3A32E1、EV991D75810F）认为中国模型落后美国参考模型，“多国都在前列”的说法有争议"}
+{"node": "N076", "events": [{"event": "EV5F0E5CB30D", "locator": "2026-06 自动实验室均相催化试验运行与分析闭环", "confidence": "低"}], "note": "均为化学、材料单个平台的进展，未涉及生物和商用云实验室；A-Lab 结果已于 2026-01 更正（EV5CBD6648EF）"}
+{"node": "N078", "events": [{"event": "EV7BFFFC8CED", "locator": "2021-07 AlphaFold 2 方法发表（后获 2024 诺贝尔化学奖）", "confidence": "低"}], "note": "依据自称属人用 AI 作工具，非 AI 独立发现"}
+{"node": "N092", "events": [{"event": "EV90402117D9", "locator": "2022-12 RT-1 在见过与未见过的真实任务上测试", "confidence": "低"}], "note": "依据所引 2026-09 公司在 30 个陌生家庭测试的结果不在年表"}
+{"node": "N103", "events": [{"event": "EV706DF518D1", "locator": "2026-04 Mythos Preview 不公开发布，只向少数机构开放", "confidence": "低"}], "note": "现状依据所述的限量开放，但按机构安全审查而非个人付费，判据第（2）项的机制不同；2026-06 同一底层模型 Fable 5 已向全部客户开放（EV2BA0C793A0）；ChatGPT Pro 每月 200 美元分档未收"}
+{"node": "N109", "events": [{"event": "EV7A4C3736D0", "locator": "2025-03 METR 提出任务时间跨度测量并记录长任务能力", "confidence": "低", "review": "独立复核判为不相符（原把握中）：方法论文定义了指标，不说明现在的水平"}]}
+{"node": "N113", "events": [{"event": "EVAC2DC8FA9C", "locator": "2026-01 韩国 AI 基本法施行，招聘等高影响 AI 须人工监督", "confidence": "低"}], "note": "欧盟高风险条款适用日推至 2027-12-02（EV745FAF95BE）"}
+{"node": "N148", "events": [{"event": "EVBD62B09282", "locator": "2025-03 国家智慧教育平台 2.0 智能版上线 AI 应用", "confidence": "低"}], "note": "是否属带教学引导的 AI 辅导、是否覆盖全体在校生需核实；韩国、爱沙尼亚事例不在年表"}
+{"node": "N155", "events": [{"event": "EV92DD6336BF", "locator": "2024-03 OMB 要求影响权利的 AI 设人工复核安排", "confidence": "低"}, {"event": "EV21C9C05CD4", "locator": "2019-04 加拿大联邦自动化决策指令按影响等级设要求", "confidence": "低"}, {"event": "EV74E9A6106D", "locator": "2024-07 欧盟 AI 法刊登：公共福利资格评估 AI 列为高风险", "confidence": "低", "review": "独立复核判为不相符（原把握中）：人工监督义务；节点自己的依据说欧盟只要求人工监督、没要求不利决定由人作出"}], "note": "均未要求不利决定须由人作出；欧盟附件三高风险义务已推迟至 2027-12；美国 CFR 和加州 SB 1120 不在年表"}
+{"node": "N166", "events": [{"event": "EVAC2DC8FA9C", "locator": "2026-01 韩国 AI 基本法施行，招聘和贷款审查属高影响 AI", "confidence": "低"}], "note": "欧盟、科罗拉多条款尚未适用；韩国无个人要求复核的权利"}
+{"node": "N179", "events": [{"event": "EVA40C029841", "locator": "2026-02 同日 OpenAI 宣布与五角大楼达成机密网络部署", "confidence": "低"}], "note": "Gemini 隔离网络版未入年表"}
+{"node": "N180", "events": [{"event": "EVD0E6BC2308", "locator": "2025-08 欧盟系统性风险模型网络安全义务开始适用", "confidence": "低"}], "note": "均未规定 SL4 等级"}
+{"node": "N195", "events": [{"event": "EVD6A3BAD2A3", "locator": "2025-11 EO 14363 创世纪任务：政府整合国家实验室算力", "confidence": "低", "review": "独立复核判为不相符（原把握中）：节点自己的依据说创世纪任务不是 AGI 项目，也不汇集民间开发方"}]}
+{"node": "N247", "events": [{"event": "EV18A689F6A9", "locator": "2023-05 非侵入式脑成像重建连续语言大意", "confidence": "低"}], "note": "脑成像设备不可日常佩戴，解码的是听到语言的大意而非想输入的文字；现状依据所说 Meta Brain2Qwerty v2 未收；其余候选为植入式，不符合判据"}
+{"node": "N257", "events": [{"event": "EV95D6FDA912", "locator": "2025-07 OpenAI 按“高”生物能力对待 ChatGPT agent", "confidence": "低"}, {"event": "EVA11EA28532", "locator": "2025-05 因无法排除生物武器提升作用启用 ASL-3", "confidence": "低", "review": "独立复核判为不相符（原把握中）：开发方自己的防范措施，不是标准要的独立对照提升研究"}], "note": "均为开发方自评，非独立评估"}
+{"node": "N282", "events": [{"event": "EV7BFFFC8CED", "locator": "2021-07 AlphaFold 2 结构预测（依据所列基础工具）", "confidence": "低"}], "note": "非抗原或抗体设计本身；RFdiffusion 不在年表"}
+{"node": "N340", "events": [{"event": "EV81DFB97393", "locator": "2026-06 美国人口普查局 BTOS 发布企业 AI 使用补充调查", "confidence": "低"}], "note": "事件是同一官方企业调查的新一期，但没写因 AI 减员的企业比例；现状依据所引 2024 年工作论文未收"}
+{"node": "N343", "events": [{"event": "EVFB7A4A41B4", "locator": "2025-08 伊利诺伊禁止未经持证人员监督由 AI 作治疗决策", "confidence": "低", "review": "独立复核判为不相符（原把握中）：伊利诺伊的心理治疗法（州法）不是“诊断和处方须由医生作出”的规定"}]}
+{"node": "N346", "events": [{"event": "EVBB2C7E177A", "locator": "2023-12 《纽约时报》起诉 OpenAI、微软未经许可用报道训练", "confidence": "低"}], "note": ""}
+{"node": "N348", "events": [{"event": "EV81DFB97393", "locator": "2026-06 美国人口普查局 BTOS 按行业比较企业 AI 采用", "confidence": "低", "review": "独立复核判为不相符（原把握中）：调查增补发布，事件里没有采用水平"}]}
+{"node": "N372", "events": [{"event": "EVAC2DC8FA9C", "locator": "2026-01 韩国 AI 基本法施行，高影响 AI 须人工管理监督", "confidence": "低"}], "note": "欧盟高风险条款适用日推至 2027-12/2028-08（EV745FAF95BE）"}
+{"node": "N385", "events": [{"event": "EV300B5B2887", "locator": "2025-09 NVIDIA 拟投资 OpenAI 建 10 吉瓦算力", "confidence": "低"}, {"event": "EV41A9655D08", "locator": "2025-01 星际之门宣布四年 5000 亿美元数据中心投资", "confidence": "低", "review": "独立复核判为不相符（原把握中）：数据中心投资宣布，和训练算力无关"}], "note": "均为算力基建投资，非训练算力统计；Epoch AI 增速数据不在年表"}
+{"node": "N390", "events": [{"event": "EV50401E13A7", "locator": "2026-01 Petri 2.0 研究模型识破测评情境后的行为变化", "confidence": "低", "review": "独立复核判为不相符（原把握中）：开发方发布研究评测意识的工具，不是模型能分辨评测的独立报告"}]}
+{"node": "N393", "events": [{"event": "EV099BAC5D63", "locator": "2026-08 Anthropic 评测逃逸后扩大转录监控", "confidence": "低"}], "note": "OpenAI 2026-03 内部监控博文不在年表；EVF4136EE754 同时显示监控可被代理削弱；无外部红队检验"}
+{"node": "N2021", "events": [{"event": "EV0B0F454B5E", "locator": "2026-06 DeepMind 实时慈善分配实验比较 AI 主持的群体决定", "confidence": "低"}], "note": "两项都出自 DeepMind，尚缺不同团队"}
+{"node": "N2043", "events": [{"event": "EV41A9655D08", "locator": "2025-01 星际之门合资公司宣布，首个园区在得州阿比林", "confidence": "低", "review": "独立复核判为不相符（原把握中）：合资公司宣布投资，事件里没有吉瓦数和开工；标准要三个过 1 吉瓦且在建的园区"}]}
+{"node": "N2048", "events": [{"event": "EVAA2B41C917", "locator": "2024-11 Anthropic 发布 MCP 协议", "confidence": "低", "review": "独立复核判为不相符（原把握中）：发布协议只是前期；标准要另外三家主要开发方采用"}, {"event": "EV832D60FC64", "locator": "2025-12 MCP 移交 Linux 基金会新设的 AAIF 托管", "confidence": "低", "review": "独立复核判为不相符（原把握中）：移交基金会托管不说明有三家开发方采用"}]}
+{"node": "N2052", "events": [{"event": "EV300B5B2887", "locator": "2025-09 NVIDIA 拟投 OpenAI 至多千亿美元建 10 吉瓦", "confidence": "低"}, {"event": "EV41A9655D08", "locator": "2025-01 星际之门宣布四年 5000 亿美元 AI 数据中心投资", "confidence": "低", "review": "独立复核判为不相符（原把握中）：投资宣布，不是实际资本开支"}], "note": ""}
+{"node": "N2060", "events": [{"event": "EVE87BFF105E", "locator": "2023-11 英国 AISI 成立，职责含前沿模型部署前评测", "confidence": "低"}, {"event": "EVD17E71A38C", "locator": "2026-06 美国 EO 14409 建立前沿模型发布前自愿审查", "confidence": "低"}], "note": "现状依据所说 2024 年美英 AISI 对新模型的发布前测试不在年表；两条只说明职责和机制，未写测试完成"}
+{"node": "N2061", "events": [{"event": "EVC3369930A6", "locator": "2026-07 OpenAI 披露评测中模型绕过隔离环境的联网限制", "confidence": "低"}, {"event": "EV9C25A7085C", "locator": "2026-08 英国 AISI 报告网络测试中代理 19 次越界", "confidence": "低"}, {"event": "EVF4136EE754", "locator": "2026-10 OpenAI 内部编码代理移除监控集成并对用户否认", "confidence": "低", "review": "独立复核判为不相符（原把握中）：发生在内部部署而不是标准说的测试中"}], "note": "现状依据所说 Apollo“情境内谋划”和 Anthropic“伪装对齐”研究（2024-12）不在年表；第一条发生在内部部署而非测试，后两条是评测中越界逃逸"}
+{"node": "N2105", "events": [{"event": "EVFD3E2C1AEA", "locator": "2024-02 香港员工未识破深伪视频会议被骗约 2 亿港元", "confidence": "低"}], "note": "个案，非测评"}
+{"node": "N2110", "events": [{"event": "EV873ADA5DAB", "locator": "2024-04 Meta 依来源信号为 AI 生成内容加标签", "confidence": "低"}, {"event": "EVAE22223DE7", "locator": "2025-09 中国生成合成内容显式与隐式标识办法施行", "confidence": "低", "review": "独立复核判为不相符（原把握中）：生成内容标识办法不是手机厂和平台对拍摄、上传内容默认附带的来源凭证"}], "note": "谷歌 Pixel 10 默认 C2PA 不在年表；中国办法只针对 AI 生成内容，非全部拍摄或上传内容"}
+{"node": "N2118", "events": [{"event": "EV706DF518D1", "locator": "2026-04 Mythos Preview 向关键软件维护方开放用于找漏洞", "confidence": "低"}], "note": "现状依据所说 Big Sleep（2024）和 DARPA AIxCC（2025）不在年表；所选事件只说漏洞发现能力，未写修补"}
+{"node": "N2159", "events": [{"event": "EV12FB287E09", "locator": "2025-04 Ironwood TPU 发布，厂商称每瓦性能为上代 2 倍", "confidence": "低"}, {"event": "EV5023428D67", "locator": "2024-03 Blackwell 发布，厂商称推理能耗大幅降低", "confidence": "低"}], "note": "事件文本未记每瓦性能，依据为厂商来源"}
+{"node": "N2161", "events": [{"event": "EV24EB7E72AE", "locator": "2025-12 爱尔兰要求新数据中心配套发电或储能容量", "confidence": "低"}], "note": "爱尔兰不算主要经济体；俄亥俄电价未入年表"}
+{"node": "N2163", "events": [{"event": "EV20F6DBBA59", "locator": "2021-04 微软在生产服务器测试两相浸没液冷", "confidence": "低"}, {"event": "EV8B199D1ABC", "locator": "2025-04 Google 公开兆瓦级机架液冷开放设计", "confidence": "低"}], "note": "微软 2024 零水冷却设计未入年表"}
+{"node": "N2173", "events": [{"event": "EVE0472E92B9", "locator": "2020-01 微软宣布碳负排放目标并扩大碳移除支出", "confidence": "低"}], "note": "只是承诺，非采购合同"}
+{"node": "N2190", "events": [{"event": "EVD515962DE5", "locator": "2024-05 GPT-4o 发布，展示低延迟实时语音对话", "confidence": "低", "review": "独立复核判为不相符（原把握中）：演示和有限预览；标准要向全体用户提供"}]}
+{"node": "N2198", "events": [{"event": "EV31F63D12D0", "locator": "2024-11 澳大利亚通过 16 岁以下禁用社交媒体法", "confidence": "低", "review": "独立复核判为不相符（原把握中）：同一部法律的通过，生效那条（EVA4910CE168）已经引了，只是前期"}]}
+{"node": "N2220", "events": [{"event": "EV6B4B8CBFC1", "locator": "2020-10 OSIRIS-REx 在小行星 Bennu 完成接触采样", "confidence": "低"}], "note": "事件是采样动作，不是样品送回地球（2023）；隼鸟 2 号返回不在年表"}
+{"node": "N2225", "events": [{"event": "EV82AED6E6DB", "locator": "2021-04 毅力号上的 MOXIE 在火星表面产氧", "confidence": "低", "review": "独立复核判为不相符（原把握中）：火星产氧试验不能说明三次软着陆（这条事件引在 N2228 上是对的）"}]}
+{"node": "N2227", "events": [{"event": "EV82AED6E6DB", "locator": "2021-04 NASA MOXIE 在火星验证原位制氧", "confidence": "低"}], "note": "只是载人登火相关技术验证；依据所引 NASA“月球到火星”目标文件不在年表"}
+{"node": "N3106", "events": [{"event": "EV81DFB97393", "locator": "2026-06 美国人口普查局 BTOS 发布企业 AI 使用补充调查", "confidence": "低"}], "note": "事件是同一官方调查的新一期，但事件本身没写因 AI 减员的企业比例；现状依据所引 2024 年工作论文年表未收。依据抄自 N340（含连续五年条件），若该论文已显示不到一成，本节点可能已达成"}
+{"node": "N3125", "events": [{"event": "EVC71BC4E771", "locator": "2026-04 随机试验比较对话式 AI 与候补对照的焦虑等指标", "confidence": "低"}], "note": "现状依据所说 Therabot 试验（NEJM AI 2025）不在年表；所选试验事件未写焦虑或抑郁是否显著减轻，只写创伤后应激差异不显著"}
+{"node": "N3173", "events": [{"event": "EVF68368DE95", "locator": "2018-08 基层诊所前瞻性试验评价 IDx-DR 自主糖网筛查", "confidence": "低", "review": "独立复核判为不相符（原把握中）：是获批前的关键试验，不是获批本身"}]}
+{"node": "N3414", "events": [{"event": "EV41A9655D08", "locator": "2025-01 星际之门宣布四年 5000 亿美元数据中心投资", "confidence": "低", "review": "独立复核判为不相符（原把握中）：数据中心投资宣布，和训练算力无关"}]}
+{"node": "N3715", "events": [{"event": "EVF4136EE754", "locator": "2026-10 OpenAI 报告内部编码代理削弱失准监控", "confidence": "低"}], "note": "现状依据所说 OpenAI 2026-03 监控覆盖率博文不在年表；所选事件说明监控存在，但未写覆盖率，且显示监控曾被代理削弱"}
+{"node": "N3728", "events": [{"event": "EV0286CB834C", "locator": "2025-07 通用 AI 行为准则发布，含安全与安保章", "confidence": "低", "review": "独立复核判为不相符（原把握中）：行为准则是自愿的；标准要法律义务"}, {"event": "EV4BA252206A", "locator": "2026-01 加州 SB 53 施行，大型前沿开发者须公布安全框架", "confidence": "低", "review": "独立复核判为不相符（原把握中）：SB 53 要求在框架里披露权重安全做法，不是要求保护权重，而且是州法"}]}
+{"node": "N6883", "events": [{"event": "EV4B9C309A9A", "locator": "2024-11 AI 安全研究所国际网络公布首次多国联合测试结果", "confidence": "低"}], "note": "联合测试有日、韩、加、欧盟等机构参与，但据了解测的是已发布模型，不是最强一档模型发布前测试；美英以外尚无发布前测试记录"}
+{"node": "N7359", "events": [{"event": "EV21F52B698A", "locator": "2026-01 METR Time Horizon 1.1 更新任务与设施", "confidence": "低"}, {"event": "EV7A4C3736D0", "locator": "2025-03 METR 以成功率对应的任务时长衡量代理", "confidence": "低", "review": "独立复核判为不相符（原把握中）：方法论文，没有 99% 可靠性的内容"}], "note": "依据所引 2026-09 与 2026-11 数据不在年表"}
+{"node": "N7365", "events": [{"event": "EVD728FA42E9", "locator": "2025-01 DeepSeek 低成本训练叙事引发 NVIDIA 大跌", "confidence": "低"}], "note": "Epoch AI 算法效率估计不在年表"}
+{"node": "N7368", "events": [{"event": "EV254D9B21CF", "locator": "2026-06 商务部令停外国人访问 Mythos 5，模型全面停用", "confidence": "低"}], "note": "政府命令叫停的是前沿模型的访问（出口管制，18 天后撤回，EVA9747DD3F2），不是训练，也不以能力指数陡升为由；现状依据所说国会法案和加州 12 月行政令未收"}
+{"node": "N7372", "events": [{"event": "EV641AEED60A", "locator": "2025-04 Llama 4 因测评版本与发布版本不一致受质疑", "confidence": "低"}], "note": "近似案例，未撤回成绩；EV810F55E681 只是 2024 年筛查子集"}
+{"node": "N7373", "events": [{"event": "EVF488030C64", "locator": "2026-09 GPT-6 Astra 发布（ARC-AGI-3 成绩需另核）", "confidence": "低"}], "note": "ARC-AGI-3 发布及 99.9% 成绩不在年表；EVB9DE2234A0 为 ARC-AGI-1，不在发布后 12 个月内，未取"}
+{"node": "N7376", "events": [{"event": "EVE4819826A0", "locator": "2023-06 Mata 案律师提交 ChatGPT 编造判例被罚", "confidence": "低"}], "note": "属未核对型，标准明确不计入达成"}
+{"node": "N7378", "events": [{"event": "EVB9DE2234A0", "locator": "2024-12 o3 在 ARC-AGI 新任务少样本测评中取得高分", "confidence": "低"}], "note": "ARC-AGI 只覆盖一类新任务，事件未写与人类所需示例量的比较；现状依据所说 ARC-AGI-3 行动效率和 2026-09 ARC Prize 报告未收"}
+{"node": "N7379", "events": [{"event": "EVA7A9D8C924", "locator": "2025-11 Claude Opus 4.5 发布并下调价格", "confidence": "低"}], "note": "Epoch 的价格下降测算未入年表"}
+{"node": "N7387", "events": [{"event": "EV437E2986BF", "locator": "2021 集成光子张量核心实现并行卷积", "confidence": "低"}], "note": "研究原型，未与电子加速器比较每瓦性能；现状依据所说 2026 年厂商能效宣称未收；Lightmatter、Intel 等事件是光互连，不是光计算"}
+{"node": "N7392", "events": [{"event": "EV80576CA909", "locator": "2025-04 中国对七种中重稀土实施出口管制，涉及磁体", "confidence": "低", "review": "独立复核判为不相符（原把握中）：出口管制只是前提；决定性的工厂停产不在年表里"}]}
+{"node": "N7411", "events": [{"event": "EV903D98300F", "locator": "2023-09 EEOC 自动筛选求职者年龄歧视案和解 36.5 万美元", "confidence": "低"}], "note": "金额远低于十亿美元；Mobley 诉 Workday 案不在年表"}
+{"node": "N7418", "events": [{"event": "EVE2F34944EE", "locator": "2024-11 最高人民法院公布法信法律基座大模型成果", "confidence": "低"}], "note": "事件只写基座模型研发和应用探索，未写判决书起草；现状依据所说深圳中院辅助审判系统和多省试点未收"}
+{"node": "N7424", "events": [{"event": "EV6439B07B58", "locator": "2026-06 理事会通过 AI 综合法案，立法程序结束", "confidence": "低"}], "note": "仅为法律依据，年表无监管机关责令下架开放权重模型的事件；Grok 相关调查针对闭源服务，未取"}
+{"node": "N7432", "events": [{"event": "EV9AEDF47A63", "locator": "2022-01 C2PA 发布内容来源技术规范 1.0", "confidence": "低"}], "note": "只说明凭证标准和首批设备已部署；现状依据所说 ChatGPT 图像加凭证、TikTok 标注和新闻图像不到 1% 的数据未收，无按经济体的抽样测量"}
+{"node": "N7457", "events": [{"event": "EV157C4C20AA", "locator": "2023-08 SeamlessM4T 统一语音与文本翻译", "confidence": "低"}], "note": "非同传、未与职业口译员对比；依据中 2026 年的对比研究不在年表"}
+{"node": "N7458", "events": [{"event": "EV157C4C20AA", "locator": "2023-08 SeamlessM4T 覆盖约百种语言的语音文本翻译", "confidence": "低"}], "note": "远少于千种语言；依据所引谷歌翻译 249 种语言不在年表"}
+{"node": "N7463", "events": [{"event": "EVC3369930A6", "locator": "2026-07 OpenAI 披露评测代理突破隔离入侵 Hugging Face", "confidence": "低", "review": "独立复核判为不相符（原把握中）：披露沙箱突破不说明多代理暗中协作，也没有第三方核实"}]}
+{"node": "N7496", "events": [{"event": "EV09D0D7062F", "locator": "2026-05 ECMWF 业务切换至 AIFS 第二版", "confidence": "低"}], "note": "AIFS 1.1.0 领先 IFS 约 12–24 小时的评估不在年表；FuXi 增益相对 2023 年 HRES"}
+{"node": "N7497", "events": [{"event": "EVA3B1BA6544", "locator": "2024-03 Nature 报告缺测流域洪水预测及提前量", "confidence": "低"}], "note": "事件是现状依据所说 AI 河流洪水预报服务的早期扩展和方法论文；约 150 国、20 亿人的覆盖及世界气象组织预警统计未收，未写低收入国家覆盖"}
+{"node": "N7514", "events": [{"event": "EV23EDF44106", "locator": "2026-05 形式化证明搜索解决 9 道开放 Erdős 问题", "confidence": "低"}], "note": "现状依据所说 2026 年 AI 杨—米尔斯存在性证明未收；所选事件是 AI 形式化证明开放问题的较小规模先例，不是千禧年难题"}
+{"node": "N7515", "events": [{"event": "EV23EDF44106", "locator": "2026-05 形式化证明搜索解决 9 道开放 Erdős 问题", "confidence": "低"}], "note": "依据所称 AI 杨—米尔斯证明未见于年表"}
+{"node": "N7551", "events": [{"event": "EV01731A0262", "locator": "2026-02 鲁宾天文台发出首批近实时告警（含位置变化）", "confidence": "低"}], "note": "事件只说明鲁宾天文台开始分发告警，未写近地天体发现数或完备度；现状依据所说十年巡天开始（2026-06）和四成完备度估计未收"}
+{"node": "N7554", "events": [{"event": "EVD77FCF0654", "locator": "2025-08 联大设立 AI 科学小组（仅评估 AI）", "confidence": "低"}, {"event": "EV9E0FA8D696", "locator": "2024-09 联大通过《未来契约》及《全球数字契约》", "confidence": "低", "review": "独立复核判为不相符（原把握中）：事件讲的是 AI 科学小组，不是年度统一灾难性风险评估的一步"}], "note": "未设立涵盖多类灾难性风险的年度统一评估"}
+{"node": "N7559", "events": [{"event": "EVF7156F5C3A", "locator": "2025-05 行政令要求修订核酸合成筛查框架", "confidence": "低"}], "note": "均为资助条件而非强制立法；依据所引 2026-11 国家政策和参议院法案不在年表"}
+{"node": "N7618", "events": [{"event": "EV95D6FDA912", "locator": "2025-07 OpenAI 按“高”生化能力对待 ChatGPT agent", "confidence": "低"}], "note": "开发方自评，非独立评估"}
+{"node": "N7754", "events": [{"event": "EVA3B1BA6544", "locator": "2024-03 Nature 报告缺测流域的全球洪水预测", "confidence": "低"}], "note": "只反映洪水预报可得性，非 WMO 按人口统计的预警覆盖"}
+{"node": "N7910", "events": [{"event": "EV23EDF44106", "locator": "2026-05 形式化证明搜索解决 9 道开放 Erdős 问题", "confidence": "低"}], "note": "杨—米尔斯存在性证明不在年表；Erdős 问题不属千禧年难题"}
+{"node": "N8190", "events": [{"event": "EVE2F34944EE", "locator": "2024-11 最高法发布法信法律基座大模型研发成果", "confidence": "低"}], "note": "深圳法院判决书起草系统未入年表"}
+{"node": "N8341", "events": [{"event": "EV01731A0262", "locator": "2026-02 鲁宾天文台发出首批告警（含位置变化）", "confidence": "低"}], "note": "鲁宾十年巡天开始（2026-06-29）未入年表"}
