@@ -37,8 +37,9 @@ const HELP = `用法：pnpm cli <命令> [参数]
   export <输出.xlsx> [--data <目录>]
       把数据文件导出成 xlsx。表和栏的先后与原表一致，派生栏重新计算。
 
-  validate [--data <目录> | --xlsx <工作簿.xlsx>] [--out <报告.md>] [--json <报告.json>] [--no-dup]
+  validate [--data <目录> | --xlsx <工作簿.xlsx>] [--out <报告.md>] [--json <报告.json>] [--no-dup] [--default-levels]
       体检。控制台打印摘要，完整报告写到 --out（默认 reports/体检报告.md）。有错误时退出码为 1。
+      数据目录按 schema/validate.json 的项目设置定级别；--default-levels 改按规则的默认级别（体检外来的数据目录时用）。
 
   diff <甲> <乙> [--json <文件>] [--exit-code]
       比较两个图状态，按编号、按字段列出新增、删除、修改。
@@ -71,7 +72,7 @@ function parseArgs(argv: string[]): Args {
     if (a.startsWith('--')) {
       const eq = a.indexOf('=');
       if (eq > 0) flags.set(a.slice(2, eq), a.slice(eq + 1));
-      else if (['no-dup', 'exit-code', 'help'].includes(a.slice(2))) flags.set(a.slice(2), true);
+      else if (['no-dup', 'exit-code', 'help', 'default-levels'].includes(a.slice(2))) flags.set(a.slice(2), true);
       else {
         const v = argv[i + 1];
         if (v === undefined || v.startsWith('--')) throw new Error(`${a} 后面要跟一个值`);
@@ -178,8 +179,8 @@ function cmdValidate(env: Env, args: Args): number {
     inputLabel: label,
     duplicates: !args.flags.has('no-dup'),
     fileProblems,
-    // 项目设置只管仓库里的数据文件；体检外来的工作簿按默认级别（和复现原表检查总览的口径一致）。
-    ruleLevels: xlsx === undefined ? env.ruleLevels : undefined,
+    // 项目设置只管仓库里的数据文件；体检外来的工作簿（或带 --default-levels 的数据目录）按默认级别（和复现原表检查总览的口径一致）。
+    ruleLevels: xlsx === undefined && !args.flags.has('default-levels') ? env.ruleLevels : undefined,
   });
   const ms = performance.now() - t0;
   const outMd = userPath(flag(args, 'out') ?? join(env.root, 'reports/体检报告.md'));

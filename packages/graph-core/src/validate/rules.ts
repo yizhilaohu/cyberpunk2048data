@@ -28,7 +28,7 @@ export const RULES: RuleInfo[] = [
   { id: 'edge.duplicate', level: 'warning', title: '重复连线', description: '起点和终点都相同的线出现不止一条（不含互斥线，互斥线另由 edge.exclusion_duplicate 报）' },
   { id: 'edge.by_definition', level: 'warning', title: '“按定义”用在了前提线和互斥线以外的线上', description: '依据种类“按定义”只用于前提线和互斥线（两个节点是同一件事的“成”与“不成”时，互斥就是定义上的）' },
   { id: 'edge.reversed_unmarked', level: 'warning', title: '年份颠倒却没标出', description: '终点年份早于起点年份的线，注意栏要写“年份颠倒”（原表的规矩是只标出、不拦；项目设置把 edge.reversed 提成错误后，颠倒的线本身就要改；互斥线不查）' },
-  { id: 'edge.reversed_marker_stale', level: 'info', title: '标了年份颠倒但并不颠倒', description: '注意栏写了“年份颠倒”，但现在终点年份不早于起点年份（多半是后来改过年份）' },
+  { id: 'edge.reversed_marker_stale', level: 'info', title: '标了年份颠倒但并不颠倒', description: '注意栏写了“年份颠倒”，但现在终点年份不早于起点年份（多半是后来改过年份），或者这是连向持续型节点的维持线' },
   { id: 'edge.exclusion_order', level: 'error', title: '互斥线的两端写反了', description: '互斥线没有方向，存一条，起点取编号小的一端（按编号里的数字比，N9 小于 N10）；写反了导入时不会自动交换' },
   { id: 'edge.exclusion_duplicate', level: 'error', title: '同一对节点有不止一条互斥线', description: '同一对节点只能有一条互斥线（不分两端的先后）' },
   { id: 'edge.exclusion_self_loop', level: 'error', title: '互斥线两端是同一个节点', description: '一个节点不能和自己互斥' },
@@ -46,7 +46,7 @@ export const RULES: RuleInfo[] = [
   { id: 'graph.isolated', level: 'warning', title: '孤立节点', description: '一条线都没有的节点（互斥线不算路：只有互斥线的节点也算孤立）' },
   { id: 'graph.dead_end', level: 'warning', title: '死路', description: '没有去路（没有任何以它为起点的线，互斥线不算）的非终点节点' },
   { id: 'graph.unreachable_terminal', level: 'warning', title: '走不到终点节点', description: '沿任何线（前提、促进、抑制都算，互斥线不算路）都走不到终点节点的节点' },
-  { id: 'graph.push_cycle', level: 'info', title: '前提线和促进线成环', description: '把前提线和促进线放在一起看，不能有环：每个节点只有一个粗略年份，环里必有一条线倒着走或同一年互相推动；真实的反馈要拆成分阶段的节点（甲1 → 乙 → 甲2）' },
+  { id: 'graph.push_cycle', level: 'info', title: '前提线和促进线成环', description: '把前提线和促进线放在一起看，不能有环：每个节点只有一个粗略年份，环里必有一条线倒着走或同一年互相推动；真实的反馈要拆成分阶段的节点（甲1 → 乙 → 甲2）；连向持续型节点的维持线不算进环（它作用在节点成立以后能否一直保持上）' },
   { id: 'graph.unreachable_push', level: 'info', title: '沿前提或促进线走不到终点节点', description: '只沿前提线和促进线走，到不了任何终点节点；只靠抑制线连上的“刹车”节点会列在这里，它们还应接到自己推动的那条路上' },
   { id: 'ladder.step_collision', level: 'error', title: '阶梯序号重复', description: '同一阶梯（同一所属门槛）里两个台阶的阶梯序号相同' },
   { id: 'ladder.year_order', level: 'warning', title: '台阶年份倒序', description: '同一阶梯里，阶梯序号大的台阶年份反而早' },
@@ -58,7 +58,7 @@ export const RULES: RuleInfo[] = [
   { id: 'node.started_late_no_incoming', level: 'warning', title: '没有来路的晚年份已起步节点', description: '已起步或已达成、年份晚于 2028，且没有任何线（不分关系）指向它；这是“停下条件”留下的空档' },
   { id: 'node.started_after_strict', level: 'warning', title: '2040 年以后却判为已起步', description: '粗略年份 ≥ 2040 而现状为“已起步”（规矩要求从严）' },
   { id: 'node.achieved_after_now', level: 'info', title: '已达成却晚于现在', description: '现状为“已达成”，粗略年份却晚于“现在”（默认 2026）；多半说的是“一直维持到某年”的条件，和“到某年达成”不是一回事' },
-  { id: 'edge.reversed', level: 'info', title: '年份颠倒的线', description: '终点粗略年份早于起点粗略年份（互斥线没有方向，不查）；项目设置可以把它提成错误，让前后顺序成为硬规矩' },
+  { id: 'edge.reversed', level: 'info', title: '年份颠倒的线', description: '终点粗略年份早于起点粗略年份（互斥线没有方向，不查）；连向持续型节点（注意栏以“持续型”开头）的促进线、抑制线作用在它能否一直保持上，是维持线，不算颠倒；项目设置可以把它提成错误，让前后顺序成为硬规矩' },
   { id: 'node.duplicate_candidate', level: 'info', title: '疑似重复的节点对', description: '名字两字片段的 Jaccard ≥ 0.6，或达成标准两字片段的 Jaccard ≥ 0.7；排除同一阶梯上的、已经有线直接相连的；只是候选，要人工判断' },
 ];
 

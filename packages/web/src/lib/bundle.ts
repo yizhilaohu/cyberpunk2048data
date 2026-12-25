@@ -181,7 +181,7 @@ export interface Derived {
   nodeFlags: number[];
   /** 挂接角色：0 不是挂接节点，1 后果，2 信号，3 反弹，4 未连。 */
   attachRole: number[];
-  /** 连线标记的位：1 年份颠倒，2 骨架线（两端都是门槛），4 用途为空的骨架旧线（按主干显示）。 */
+  /** 连线标记的位：1 年份颠倒，2 骨架线（两端都是门槛），4 用途为空的骨架旧线（按主干显示），8 维持线（连向持续型节点、起点更晚）。 */
   edgeFlags: number[];
   timelines: Timeline[];
   background: BackgroundCondition[];

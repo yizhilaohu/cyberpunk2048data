@@ -23,6 +23,7 @@ export { exportWorkbook, entityColumns, type ExportColumn } from './excel/export
 export { DERIVATIONS, endingLabel, type Derivation } from './excel/derive.ts';
 export * from './excel/compare.ts';
 export { validate, RULES, loadRuleLevels } from './validate/index.ts';
+export { isPersistent, PERSISTENT_MARK } from './validate/context.ts';
 export type * from './validate/types.ts';
 export { renderMarkdown, renderConsole, summaryLine, type RenderOptions } from './validate/report.ts';
 export { similarPairs, duplicateCandidates } from './validate/duplicates.ts';

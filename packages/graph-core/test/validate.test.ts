@@ -150,6 +150,28 @@ describe('连线', () => {
   it('标了年份颠倒但并不颠倒', () => {
     expect(hits((ds) => (ds.edges[0]!.note = '年份颠倒'), 'edge.reversed_marker_stale')).toHaveLength(1);
   });
+  it('连向持续型节点的维持线不算颠倒；前提线、非持续型节点照查', () => {
+    // N3（2040，终点节点）；N4（2045）的线指回 N3
+    const later = (note: string | undefined, relation = '促进', edgeNote?: string) => (ds: Dataset) => {
+      if (note !== undefined) ds.nodes[2]!.note = note;
+      ds.nodes.push(node('N4', { year: 2045 }));
+      ds.edges.push(edge('E3', 'N4', 'N3', { relation, ...(edgeNote ? { note: edgeNote } : {}) }));
+    };
+    expect(hits(later('持续型（须保持到 2055 年底）'), 'edge.reversed')).toHaveLength(0);
+    expect(hits(later('持续型（须保持到 2055 年底）', '抑制'), 'edge.reversed')).toHaveLength(0);
+    expect(hits(later('持续型（须保持到 2055 年底）', '前提'), 'edge.reversed')).toHaveLength(1);
+    expect(hits(later(undefined), 'edge.reversed')).toHaveLength(1);
+    // 只认注意栏开头的“持续型”
+    expect(hits(later('累计量只增不减，不标持续型'), 'edge.reversed')).toHaveLength(1);
+    // 维持线上留着“年份颠倒”：提示可以去掉
+    const stale = hits(later('持续型', '促进', '年份颠倒'), 'edge.reversed_marker_stale');
+    expect(stale).toHaveLength(1);
+    expect(stale[0]!.message).toContain('持续型节点');
+    const r = run(later('持续型'));
+    expect(metric(r, '年份颠倒的线')).toBe('1');
+    expect(metric(r, '年份颠倒的线（不含维持线）')).toBe('0');
+    expect(metric(r, '连向持续型节点的维持线')).toBe('1');
+  });
 });
 
 describe('终局与墓碑记录', () => {
@@ -227,6 +249,22 @@ describe('只沿前提线和促进线的结构', () => {
     expect(h[0]!.message).toContain('N1（2026）、N2（2035）、N3（2040）');
     // 抑制线不算路，不成环
     expect(hits((ds) => ds.edges.push(edge('E3', 'N3', 'N1', { relation: '抑制' })), 'graph.push_cycle')).toHaveLength(0);
+  });
+  it('维持线不算进前提促进环，但仍算走向终点的路', () => {
+    // N3（2040，终点节点）→ N4（2045）→ 回到 N3：N3 是持续型时，N4 → N3 是维持线
+    const loop = (persistent: boolean) => (ds: Dataset) => {
+      if (persistent) ds.nodes[2]!.note = '持续型（须保持到 2055 年底）';
+      ds.nodes.push(node('N4', { year: 2045 }));
+      ds.edges.push(edge('E3', 'N3', 'N4'), edge('E4', 'N4', 'N3'));
+    };
+    expect(hits(loop(true), 'graph.push_cycle')).toHaveLength(0);
+    expect(hits(loop(false), 'graph.push_cycle')).toHaveLength(1);
+    // N5（2050）只有一条维持线连向 N3，仍算走得到终点
+    expect(hits((ds) => {
+      ds.nodes[2]!.note = '持续型';
+      ds.nodes.push(node('N5', { year: 2050 }));
+      ds.edges.push(edge('E3', 'N5', 'N3'));
+    }, 'graph.unreachable_push')).toHaveLength(0);
   });
   it('沿前提或促进线走不到终点节点：只靠抑制线连上的也列出', () => {
     const h = hits((ds) => {

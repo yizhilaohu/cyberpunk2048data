@@ -43,7 +43,7 @@ export function DraftTag() {
 
 /* ---------------------------------------------------------------- 连线标记 */
 
-/** 连线上的标记：骨架线（两端都是门槛）、年份颠倒。 */
+/** 连线上的标记：骨架线（两端都是门槛）、维持线、年份颠倒。 */
 export function EdgeMarks({ edge, from, to }: { edge: number; from?: number; to?: number }) {
   const { model } = useData();
   const f = model.bundle.derived.edgeFlags[edge] ?? 0;
@@ -52,6 +52,13 @@ export function EdgeMarks({ edge, from, to }: { edge: number; from?: number; to?
     out.push(
       <Chip key="sk" tone="sim" className="mark-chip" title={f & EDGE_FLAG.trunkLike ? '两端都是门槛的骨架线（旧线没写用途，按主干显示）' : '两端都是门槛的骨架线'}>
         骨架
+      </Chip>,
+    );
+  }
+  if (f & EDGE_FLAG.maintenance) {
+    out.push(
+      <Chip key="mt" tone="sim" className="mark-chip" title="终点是持续型节点：开始成立以后要一直保持（多数到 2055 年底，个别到达成标准写的期限）。这条线作用在它能否一直保持上，不算年份颠倒">
+        维持
       </Chip>,
     );
   }
