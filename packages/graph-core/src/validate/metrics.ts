@@ -6,6 +6,7 @@ import { getId, getInt, getStr, type ArchivedSheet } from '../model.ts';
 import { isExclusion } from '../graph.ts';
 import { INHIBIT, PUSH_RELATIONS, REVERSED_MARK, STARTED, UNSTARTED, type Ctx } from './context.ts';
 import type { Metric, MetricComparison, TimelineEvent } from './types.ts';
+import { structureMetrics } from './structure.ts';
 
 function median(xs: number[]): number {
   if (xs.length === 0) return 0;
@@ -209,6 +210,7 @@ export function computeMetrics(ctx: Ctx, opts: { inputLabel?: string | undefined
   add(`全部节点从现在到达成年份、每 ${o.stepInterval} 年补一个阶段成就的上限`, allSlots, `每个节点 ⌊(粗略年份−${o.now}−1)/${o.stepInterval}⌋ 个；相近节点会共用，实际会少`);
 
   if (opts.timeline && opts.timeline.length > 0) addTimeline(add, opts.timeline, avg, used, ctx);
+  m.push(...structureMetrics(ctx));
   return m;
 }
 

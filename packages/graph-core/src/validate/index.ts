@@ -8,6 +8,7 @@ import { Ctx, resolveOptions } from './context.ts';
 import { duplicateCandidates } from './duplicates.ts';
 import { attachReference, computeMetrics } from './metrics.ts';
 import { RULES } from './rules.ts';
+import { checkPushStructure } from './structure.ts';
 import type { Level, ValidateOptions, ValidationReport } from './types.ts';
 
 export function validate(ds: Dataset, schema: Schema, options: ValidateOptions = {}): ValidationReport {
@@ -22,6 +23,7 @@ export function validate(ds: Dataset, schema: Schema, options: ValidateOptions =
   checkTombstones(ctx);
   checkLadders(ctx);
   checkStructure(ctx);
+  checkPushStructure(ctx);
 
   let duplicatePairs = -1;
   if (opts.duplicates) {
@@ -58,8 +60,13 @@ export function validate(ds: Dataset, schema: Schema, options: ValidateOptions =
   const metrics = attachReference(computeMetrics(ctx, { inputLabel: options.inputLabel, timeline: options.timeline, duplicatePairs }), ds.archive);
   const counts: Record<Level, number> = { error: 0, warning: 0, info: 0 };
   for (const i of ctx.issues) counts[i.level]++;
-  return { rules: RULES, issues: ctx.issues, metrics, counts, ok: counts.error === 0 };
+  const rules = RULES.map((r) => {
+    const level = opts.ruleLevels.get(r.id);
+    return level === undefined ? r : { ...r, level };
+  });
+  return { rules, issues: ctx.issues, metrics, counts, ok: counts.error === 0 };
 }
 
 export { RULES } from './rules.ts';
+export { loadRuleLevels } from './settings.ts';
 export type * from './types.ts';

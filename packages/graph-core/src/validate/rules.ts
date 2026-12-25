@@ -36,6 +36,8 @@ export const RULES: RuleInfo[] = [
   // ---- 终局 ----
   { id: 'ending.family', level: 'error', title: '家族字母与编号不一致', description: '终局的家族字母应等于编号开头的字母' },
   { id: 'ending.no_terminal', level: 'warning', title: '终局没有终点节点', description: '每个终局至少要有一个终点节点' },
+  { id: 'ending.early_terminal', level: 'info', title: '终点节点早于 2040 年', description: '终点节点的粗略年份早于设置的下限（默认 2040）；这样的节点更像上游门槛，留在终局里会让终局沿线通向别的终局' },
+  { id: 'ending.same_upstream', level: 'info', title: '两个终局的上游完全相同', description: '沿前提线或促进线能走到两个终局（任一终点节点）的节点集合完全一样：图里没有任何节点能把这两个终局区分开' },
   // ---- 墓碑记录 ----
   { id: 'tombstone.merge_target', level: 'error', title: '并入编号不对', description: '处理为“合并”的必须写并入哪个编号，且沿合并链能找到现存的记录；删除的不写并入编号' },
   { id: 'tombstone.reused', level: 'info', title: '旧编号被重新使用', description: '墓碑记录里的旧编号现在又是一条现存记录的编号；按编号解析时以现存记录为准' },
@@ -44,6 +46,8 @@ export const RULES: RuleInfo[] = [
   { id: 'graph.isolated', level: 'warning', title: '孤立节点', description: '一条线都没有的节点（互斥线不算路：只有互斥线的节点也算孤立）' },
   { id: 'graph.dead_end', level: 'warning', title: '死路', description: '没有去路（没有任何以它为起点的线，互斥线不算）的非终点节点' },
   { id: 'graph.unreachable_terminal', level: 'warning', title: '走不到终点节点', description: '沿任何线（前提、促进、抑制都算，互斥线不算路）都走不到终点节点的节点' },
+  { id: 'graph.push_cycle', level: 'info', title: '前提线和促进线成环', description: '把前提线和促进线放在一起看，不能有环：每个节点只有一个粗略年份，环里必有一条线倒着走或同一年互相推动；真实的反馈要拆成分阶段的节点（甲1 → 乙 → 甲2）' },
+  { id: 'graph.unreachable_push', level: 'info', title: '沿前提或促进线走不到终点节点', description: '只沿前提线和促进线走，到不了任何终点节点；只靠抑制线连上的“刹车”节点会列在这里，它们还应接到自己推动的那条路上' },
   { id: 'ladder.step_collision', level: 'error', title: '阶梯序号重复', description: '同一阶梯（同一所属门槛）里两个台阶的阶梯序号相同' },
   { id: 'ladder.year_order', level: 'warning', title: '台阶年份倒序', description: '同一阶梯里，阶梯序号大的台阶年份反而早' },
   { id: 'ladder.after_threshold', level: 'warning', title: '台阶晚于门槛', description: '台阶（有阶梯序号的节点）的年份晚于它所属的门槛节点' },
@@ -53,7 +57,8 @@ export const RULES: RuleInfo[] = [
   { id: 'node.started_late', level: 'info', title: '已起步或已达成、但年份晚于 2028', description: '现状为“已起步”或“已达成”，粗略年份晚于 2028' },
   { id: 'node.started_late_no_incoming', level: 'warning', title: '没有来路的晚年份已起步节点', description: '已起步或已达成、年份晚于 2028，且没有任何线（不分关系）指向它；这是“停下条件”留下的空档' },
   { id: 'node.started_after_strict', level: 'warning', title: '2040 年以后却判为已起步', description: '粗略年份 ≥ 2040 而现状为“已起步”（规矩要求从严）' },
-  { id: 'edge.reversed', level: 'info', title: '年份颠倒的线', description: '终点粗略年份早于起点粗略年份（互斥线没有方向，不查）' },
+  { id: 'node.achieved_after_now', level: 'info', title: '已达成却晚于现在', description: '现状为“已达成”，粗略年份却晚于“现在”（默认 2026）；多半说的是“一直维持到某年”的条件，和“到某年达成”不是一回事' },
+  { id: 'edge.reversed', level: 'info', title: '年份颠倒的线', description: '终点粗略年份早于起点粗略年份（互斥线没有方向，不查）；项目设置可以把它提成错误，让前后顺序成为硬规矩' },
   { id: 'node.duplicate_candidate', level: 'info', title: '疑似重复的节点对', description: '名字两字片段的 Jaccard ≥ 0.6，或达成标准两字片段的 Jaccard ≥ 0.7；排除同一阶梯上的、已经有线直接相连的；只是候选，要人工判断' },
 ];
 

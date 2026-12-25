@@ -6,12 +6,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
   importWorkbook,
+  loadRuleLevels,
   loadSchema,
   loadTaxonomy,
   readDataset,
   readXlsx,
   type Dataset,
   type FileMap,
+  type Level,
   type Schema,
   type TaxonomyIndex,
   type TimelineEvent,
@@ -37,6 +39,8 @@ export interface Env {
   schema: Schema;
   taxonomy: TaxonomyIndex;
   timeline: TimelineEvent[] | undefined;
+  /** 体检的项目设置（schema/validate.json）里按规则改的级别；没有这个文件时为空。 */
+  ruleLevels: Record<string, Level>;
 }
 
 function readJson(path: string): unknown {
@@ -48,7 +52,9 @@ export function loadEnv(root = findRepoRoot()): Env {
   const taxonomy = loadTaxonomy(readJson(join(root, 'data/taxonomy/taxonomy.json')));
   const tl = join(root, 'sources/timeline/facts.json');
   const timeline = existsSync(tl) ? (readJson(tl) as TimelineEvent[]) : undefined;
-  return { root, schema, taxonomy, timeline };
+  const vs = join(root, 'schema/validate.json');
+  const ruleLevels = existsSync(vs) ? loadRuleLevels(readJson(vs)) : {};
+  return { root, schema, taxonomy, timeline, ruleLevels };
 }
 
 /** 数据目录里由本程序管理的子目录。 */

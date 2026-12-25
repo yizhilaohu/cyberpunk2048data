@@ -161,7 +161,8 @@ describe('仓库里的数据文件', () => {
     const files = readDataDir(join(env.root, 'data'));
     expect(checkCanonical(files, env.schema)).toEqual([]);
     const ds = readDataset(files, env.schema);
-    const r = validate(ds, env.schema, { taxonomy: env.taxonomy, duplicates: false });
+    // 按项目设置（schema/validate.json）的级别体检，和 CI 的 pnpm cli validate 一致。
+    const r = validate(ds, env.schema, { taxonomy: env.taxonomy, duplicates: false, ruleLevels: env.ruleLevels });
     expect(r.counts.error).toBe(0);
     // 词表的别名（如“删”）都已整理成规范写法。
     expect(findAliases(ds, env.schema)).toEqual([]);

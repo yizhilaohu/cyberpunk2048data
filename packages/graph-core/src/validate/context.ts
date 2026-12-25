@@ -3,7 +3,7 @@ import { getInt, getStr, type Dataset, type Rec } from '../model.ts';
 import type { EntityName, Schema } from '../schema.ts';
 import type { TaxonomyIndex } from '../taxonomy.ts';
 import { RULE_BY_ID } from './rules.ts';
-import type { Issue, ValidateOptions } from './types.ts';
+import type { Issue, Level, ValidateOptions } from './types.ts';
 
 export interface ResolvedOptions {
   yearRange: [number, number];
@@ -16,12 +16,25 @@ export interface ResolvedOptions {
   duplicateNameThreshold: number;
   duplicateCriteriaThreshold: number;
   duplicates: boolean;
+  ruleLevels: ReadonlyMap<string, Level>;
+  terminalMinYear: number;
+  earlyWindow: [number, number];
+  distinctReach: number;
 }
 
+const LEVELS: ReadonlySet<string> = new Set(['error', 'warning', 'info']);
+
 export function resolveOptions(o: ValidateOptions): ResolvedOptions {
+  const now = o.now ?? 2026;
+  const ruleLevels = new Map<string, Level>();
+  for (const [id, level] of Object.entries(o.ruleLevels ?? {})) {
+    if (!RULE_BY_ID.has(id)) throw new Error(`体检设置里有不认识的规则：${id}`);
+    if (!LEVELS.has(level)) throw new Error(`体检设置里规则 ${id} 的级别不对：${String(level)}（只能是 error、warning、info）`);
+    ruleLevels.set(id, level);
+  }
   return {
     yearRange: o.yearRange ?? [2026, 2055],
-    now: o.now ?? 2026,
+    now,
     startedCutoff: o.startedCutoff ?? 2028,
     strictStartedYear: o.strictStartedYear ?? 2040,
     longSpan: o.longSpan ?? 5,
@@ -30,6 +43,10 @@ export function resolveOptions(o: ValidateOptions): ResolvedOptions {
     duplicateNameThreshold: o.duplicateNameThreshold ?? 0.6,
     duplicateCriteriaThreshold: o.duplicateCriteriaThreshold ?? 0.7,
     duplicates: o.duplicates ?? true,
+    ruleLevels,
+    terminalMinYear: o.terminalMinYear ?? 2040,
+    earlyWindow: o.earlyWindow ?? [now + 1, now + 6],
+    distinctReach: o.distinctReach ?? 3,
   };
 }
 
@@ -60,7 +77,7 @@ export class Ctx {
   add(rule: string, entity: EntityName | undefined, id: string | undefined, message: string): void {
     const r = RULE_BY_ID.get(rule);
     if (!r) throw new Error(`未登记的规则：${rule}`);
-    this.issues.push({ rule, level: r.level, entity, id, message });
+    this.issues.push({ rule, level: this.opts.ruleLevels.get(rule) ?? r.level, entity, id, message });
   }
 
   year(nodeId: string): number | undefined {

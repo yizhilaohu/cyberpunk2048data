@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULES, renderConsole, renderMarkdown, similarPairs, validate, type Dataset, type ValidateOptions } from '../src/index.ts';
+import { loadRuleLevels, RULES, renderConsole, renderMarkdown, similarPairs, validate, type Dataset, type ValidateOptions } from '../src/index.ts';
 import { fixed } from '../src/validate/metrics.ts';
 import { cleanDataset, edge, node, realSchema, tinyTaxonomy } from './helpers.ts';
 
@@ -217,6 +217,81 @@ describe('图结构', () => {
   it('阶梯线颠倒', () => {
     const h = hits((ds) => (ds.nodes[1]!.year = 2045), 'ladder.reversed_edge');
     expect(h.map((i) => i.id)).toEqual(['E2']);
+  });
+});
+
+describe('只沿前提线和促进线的结构', () => {
+  it('前提线和促进线成环：一条促进线把前提链接回起点', () => {
+    const h = hits((ds) => ds.edges.push(edge('E3', 'N3', 'N1')), 'graph.push_cycle');
+    expect(h).toHaveLength(1);
+    expect(h[0]!.message).toContain('N1（2026）、N2（2035）、N3（2040）');
+    // 抑制线不算路，不成环
+    expect(hits((ds) => ds.edges.push(edge('E3', 'N3', 'N1', { relation: '抑制' })), 'graph.push_cycle')).toHaveLength(0);
+  });
+  it('沿前提或促进线走不到终点节点：只靠抑制线连上的也列出', () => {
+    const h = hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N4', 'N2', { relation: '抑制' }));
+    }, 'graph.unreachable_push');
+    expect(h.map((i) => i.id)).toEqual(['N4']);
+    expect(h[0]!.message).toContain('只有抑制出线');
+    // 沿任何线的老口径认为它连得上
+    expect(hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N4', 'N2', { relation: '抑制' }));
+    }, 'graph.unreachable_terminal')).toHaveLength(0);
+  });
+  it('终点节点早于 2040 年（下限可设）', () => {
+    expect(hits((ds) => (ds.nodes[2]!.year = 2036), 'ending.early_terminal').map((i) => i.id)).toEqual(['N3']);
+    expect(hits(() => {}, 'ending.early_terminal', { terminalMinYear: 2041 })).toHaveLength(1);
+    expect(hits(() => {}, 'ending.early_terminal')).toHaveLength(0);
+  });
+  it('两个终局的上游完全相同', () => {
+    const h = hits((ds) => ds.endings.push({ id: 'D2', name: '另一个', family: 'D', nodes: ['N3'] }), 'ending.same_upstream');
+    expect(h).toHaveLength(1);
+    expect(h[0]!.message).toContain('各 3 个节点');
+    expect(hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2045 }));
+      ds.edges.push(edge('E3', 'N3', 'N4'));
+      ds.endings.push({ id: 'D2', name: '另一个', family: 'D', nodes: ['N4'] });
+    }, 'ending.same_upstream')).toHaveLength(0);
+  });
+  it('已达成却晚于现在', () => {
+    expect(hits((ds) => (ds.nodes[0]!.year = 2030), 'node.achieved_after_now').map((i) => i.id)).toEqual(['N1']);
+  });
+  it('结构指标：有效节点、终局区分度、入线最多的节点', () => {
+    const r = run();
+    expect(metric(r, '有效节点数（收缩串联节点后）')).toBe('2（67%）');
+    expect(metric(r, '前提线和促进线成环')).toBe('0');
+    expect(metric(r, '沿前提或促进线走不到终点节点的节点')).toBe('0（0%）');
+    expect(metric(r, '终点节点早于 2040 年的个数')).toBe('0 / 1');
+    expect(metric(r, '前提促进入线最多的节点')).toBe('N2（1）、N3（1）、N1（0）');
+    expect(metric(r, '已达成却晚于现在的节点')).toBe('0');
+    // 早期（2027–2032）没有节点：唯一的终局没有区分信号
+    expect(metric(r, '终局区分度：早期没有区分信号的终局数')).toBe('1 / 1');
+    const r2 = run((ds) => (ds.nodes[1]!.year = 2030));
+    expect(metric(r2, '终局区分度：早期没有区分信号的终局数')).toBe('0 / 1');
+  });
+});
+
+describe('体检的项目设置', () => {
+  it('按规则编号改级别：年份颠倒提成错误后体检不通过', () => {
+    const mutate = (ds: Dataset) => ds.edges.push(edge('E3', 'N3', 'N1', { relation: '抑制' }));
+    const plain = run(mutate);
+    expect(plain.issues.filter((i) => i.rule === 'edge.reversed').map((i) => i.level)).toEqual(['info']);
+    expect(plain.ok).toBe(true);
+    const strict = run(mutate, { ruleLevels: { 'edge.reversed': 'error' } });
+    expect(strict.issues.filter((i) => i.rule === 'edge.reversed').map((i) => i.level)).toEqual(['error']);
+    expect(strict.ok).toBe(false);
+    expect(strict.rules.find((x) => x.id === 'edge.reversed')!.level).toBe('error');
+    expect(RULES.find((x) => x.id === 'edge.reversed')!.level).toBe('info');
+  });
+  it('不认识的规则或级别直接报错', () => {
+    expect(() => run(() => {}, { ruleLevels: { 'no.such.rule': 'error' } })).toThrow(/不认识的规则/);
+    expect(() => loadRuleLevels({ version: 1, rule_levels: { 'edge.reversed': 'fatal' } })).toThrow(/级别不对/);
+    expect(() => loadRuleLevels({ version: 2, rule_levels: {} })).toThrow(/版本/);
+    expect(loadRuleLevels({ version: 1, rule_levels: { 'graph.push_cycle': 'error' } })).toEqual({ 'graph.push_cycle': 'error' });
+    expect(loadRuleLevels({ version: 1 })).toEqual({});
   });
 });
 

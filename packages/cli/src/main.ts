@@ -178,6 +178,7 @@ function cmdValidate(env: Env, args: Args): number {
     inputLabel: label,
     duplicates: !args.flags.has('no-dup'),
     fileProblems,
+    ruleLevels: env.ruleLevels,
   });
   const ms = performance.now() - t0;
   const outMd = userPath(flag(args, 'out') ?? join(env.root, 'reports/体检报告.md'));
