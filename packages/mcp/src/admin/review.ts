@@ -184,7 +184,7 @@ export function buildReview(base: BaseGraph, draft: DraftRecord | null): DraftRe
   const edges = records('edge', d, base, applied);
   const endings = records('ending', d, base, applied);
   const known = new Set(base.issues().map(issueKey));
-  const fresh = validate(applied.ds, base.schema, validateOptions(base.taxonomy)).issues.filter((i) => !known.has(issueKey(i)));
+  const fresh = validate(applied.ds, base.schema, validateOptions(base.taxonomy, base.ruleLevels)).issues.filter((i) => !known.has(issueKey(i)));
   const errors = fresh.filter((i) => i.level === 'error').map(asIssue);
   const warnings = fresh.filter((i) => i.level === 'warning').map(asIssue);
   const changed = nodes.length + edges.length + endings.length + d.tombstones.added.length > 0;

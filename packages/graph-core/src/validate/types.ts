@@ -7,6 +7,8 @@ export type Level = 'error' | 'warning' | 'info';
 export interface RuleInfo {
   id: string;
   level: Level;
+  /** 级别被项目设置改过时，这里是 rules.ts 里的默认级别。 */
+  defaultLevel?: Level;
   /** 中文规则名。 */
   title: string;
   /** 规则怎么判，写给人看。 */

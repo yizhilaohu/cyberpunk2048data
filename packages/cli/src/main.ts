@@ -178,7 +178,8 @@ function cmdValidate(env: Env, args: Args): number {
     inputLabel: label,
     duplicates: !args.flags.has('no-dup'),
     fileProblems,
-    ruleLevels: env.ruleLevels,
+    // 项目设置只管仓库里的数据文件；体检外来的工作簿按默认级别（和复现原表检查总览的口径一致）。
+    ruleLevels: xlsx === undefined ? env.ruleLevels : undefined,
   });
   const ms = performance.now() - t0;
   const outMd = userPath(flag(args, 'out') ?? join(env.root, 'reports/体检报告.md'));

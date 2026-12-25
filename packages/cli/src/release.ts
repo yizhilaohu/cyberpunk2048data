@@ -75,7 +75,7 @@ export function makeRelease(opts: ReleaseOptions): ReleaseResult {
   if (dataset.nodes.length === 0) throw new Error(`提交 ${commit.slice(0, 12)} 里没有图数据`);
   // 早于体检设置的提交里没有 schema/validate.json，按默认级别；文件在但写错了要报出来。
   const hasSettings = git(opts.root, ['ls-tree', '--name-only', commit, 'schema/validate.json']).trim() !== '';
-  const ruleLevels: Record<string, Level> = hasSettings ? loadRuleLevels(gitJson(opts.root, commit, 'schema/validate.json')) : {};
+  const ruleLevels: Record<string, Level> = hasSettings ? loadRuleLevels(gitJson(opts.root, commit, 'schema/validate.json'), `提交 ${commit.slice(0, 12)} 的 schema/validate.json`, { ignoreUnknown: true }) : {};
   const report = validate(dataset, schema, { taxonomy: loadTaxonomy(taxonomy), duplicates: false, ruleLevels });
   if (!report.ok) {
     const first = report.issues.filter((i) => i.level === 'error').slice(0, 5).map((i) => `  - ${i.message}`);

@@ -3,6 +3,7 @@ import { getInt, getStr, type Dataset, type Rec } from '../model.ts';
 import type { EntityName, Schema } from '../schema.ts';
 import type { TaxonomyIndex } from '../taxonomy.ts';
 import { RULE_BY_ID } from './rules.ts';
+import { ruleLevelProblem } from './settings.ts';
 import type { Issue, Level, ValidateOptions } from './types.ts';
 
 export interface ResolvedOptions {
@@ -22,16 +23,16 @@ export interface ResolvedOptions {
   distinctReach: number;
 }
 
-const LEVELS: ReadonlySet<string> = new Set(['error', 'warning', 'info']);
-
 export function resolveOptions(o: ValidateOptions): ResolvedOptions {
   const now = o.now ?? 2026;
   const ruleLevels = new Map<string, Level>();
   for (const [id, level] of Object.entries(o.ruleLevels ?? {})) {
-    if (!RULE_BY_ID.has(id)) throw new Error(`体检设置里有不认识的规则：${id}`);
-    if (!LEVELS.has(level)) throw new Error(`体检设置里规则 ${id} 的级别不对：${String(level)}（只能是 error、warning、info）`);
+    const problem = ruleLevelProblem(id, level);
+    if (problem) throw new Error(`体检设置：${problem}`);
     ruleLevels.set(id, level);
   }
+  const earlyWindow = o.earlyWindow ?? [now + 1, now + 6];
+  if (earlyWindow[0] > earlyWindow[1]) throw new Error(`早期年份区间写反了：${earlyWindow[0]}–${earlyWindow[1]}`);
   return {
     yearRange: o.yearRange ?? [2026, 2055],
     now,
@@ -45,7 +46,7 @@ export function resolveOptions(o: ValidateOptions): ResolvedOptions {
     duplicates: o.duplicates ?? true,
     ruleLevels,
     terminalMinYear: o.terminalMinYear ?? 2040,
-    earlyWindow: o.earlyWindow ?? [now + 1, now + 6],
+    earlyWindow,
     distinctReach: o.distinctReach ?? 3,
   };
 }

@@ -62,7 +62,7 @@ export function validate(ds: Dataset, schema: Schema, options: ValidateOptions =
   for (const i of ctx.issues) counts[i.level]++;
   const rules = RULES.map((r) => {
     const level = opts.ruleLevels.get(r.id);
-    return level === undefined ? r : { ...r, level };
+    return level === undefined || level === r.level ? r : { ...r, level, defaultLevel: r.level };
   });
   return { rules, issues: ctx.issues, metrics, counts, ok: counts.error === 0 };
 }

@@ -27,7 +27,7 @@ export const RULES: RuleInfo[] = [
   { id: 'edge.self_loop', level: 'error', title: '自环（起点终点相同）', description: '起点编号等于终点编号（互斥线的自环另由 edge.exclusion_self_loop 报）' },
   { id: 'edge.duplicate', level: 'warning', title: '重复连线', description: '起点和终点都相同的线出现不止一条（不含互斥线，互斥线另由 edge.exclusion_duplicate 报）' },
   { id: 'edge.by_definition', level: 'warning', title: '“按定义”用在了前提线和互斥线以外的线上', description: '依据种类“按定义”只用于前提线和互斥线（两个节点是同一件事的“成”与“不成”时，互斥就是定义上的）' },
-  { id: 'edge.reversed_unmarked', level: 'warning', title: '年份颠倒却没标出', description: '终点年份早于起点年份的线，注意栏要写“年份颠倒”（规矩：只标出、不拦；互斥线不查）' },
+  { id: 'edge.reversed_unmarked', level: 'warning', title: '年份颠倒却没标出', description: '终点年份早于起点年份的线，注意栏要写“年份颠倒”（原表的规矩是只标出、不拦；项目设置把 edge.reversed 提成错误后，颠倒的线本身就要改；互斥线不查）' },
   { id: 'edge.reversed_marker_stale', level: 'info', title: '标了年份颠倒但并不颠倒', description: '注意栏写了“年份颠倒”，但现在终点年份不早于起点年份（多半是后来改过年份）' },
   { id: 'edge.exclusion_order', level: 'error', title: '互斥线的两端写反了', description: '互斥线没有方向，存一条，起点取编号小的一端（按编号里的数字比，N9 小于 N10）；写反了导入时不会自动交换' },
   { id: 'edge.exclusion_duplicate', level: 'error', title: '同一对节点有不止一条互斥线', description: '同一对节点只能有一条互斥线（不分两端的先后）' },
@@ -36,8 +36,8 @@ export const RULES: RuleInfo[] = [
   // ---- 终局 ----
   { id: 'ending.family', level: 'error', title: '家族字母与编号不一致', description: '终局的家族字母应等于编号开头的字母' },
   { id: 'ending.no_terminal', level: 'warning', title: '终局没有终点节点', description: '每个终局至少要有一个终点节点' },
-  { id: 'ending.early_terminal', level: 'info', title: '终点节点早于 2040 年', description: '终点节点的粗略年份早于设置的下限（默认 2040）；这样的节点更像上游门槛，留在终局里会让终局沿线通向别的终局' },
-  { id: 'ending.same_upstream', level: 'info', title: '两个终局的上游完全相同', description: '沿前提线或促进线能走到两个终局（任一终点节点）的节点集合完全一样：图里没有任何节点能把这两个终局区分开' },
+  { id: 'ending.early_terminal', level: 'info', title: '终点节点早于设定年份', description: '终点节点的粗略年份早于设定的下限（默认 2040）；这样的节点更像上游门槛，留在终局里会让终局沿线通向别的终局' },
+  { id: 'ending.same_upstream', level: 'info', title: '两个终局的上游完全相同', description: '沿前提线或促进线反向走（走到别的终局的终点节点就停），两个终局的上游节点集合完全一样：通向其中一个的节点也都通向另一个' },
   // ---- 墓碑记录 ----
   { id: 'tombstone.merge_target', level: 'error', title: '并入编号不对', description: '处理为“合并”的必须写并入哪个编号，且沿合并链能找到现存的记录；删除的不写并入编号' },
   { id: 'tombstone.reused', level: 'info', title: '旧编号被重新使用', description: '墓碑记录里的旧编号现在又是一条现存记录的编号；按编号解析时以现存记录为准' },

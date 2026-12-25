@@ -53,7 +53,16 @@ export function loadEnv(root = findRepoRoot()): Env {
   const tl = join(root, 'sources/timeline/facts.json');
   const timeline = existsSync(tl) ? (readJson(tl) as TimelineEvent[]) : undefined;
   const vs = join(root, 'schema/validate.json');
-  const ruleLevels = existsSync(vs) ? loadRuleLevels(readJson(vs)) : {};
+  let ruleLevels: Record<string, Level> = {};
+  if (existsSync(vs)) {
+    let parsed: unknown;
+    try {
+      parsed = readJson(vs);
+    } catch (e) {
+      throw new Error(`schema/validate.json 不是合法的 JSON：${(e as Error).message}`);
+    }
+    ruleLevels = loadRuleLevels(parsed, 'schema/validate.json');
+  }
   return { root, schema, taxonomy, timeline, ruleLevels };
 }
 
