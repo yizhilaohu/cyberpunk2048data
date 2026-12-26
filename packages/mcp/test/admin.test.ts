@@ -20,6 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { buildVersions } from '../../web/scripts/versions.ts';
 import { createAgentHandler } from '../src/remote/handler.ts';
 import { readAgentEnv } from '../src/remote/env.ts';
+import { unseal } from '../src/remote/secure.ts';
 import { ADMIN_EMAIL, ADMIN_ID, ADMIN_PASSWORD, fakeGitHub, SECRET_KEY, smallRepo, startFakeSupabase, startStatic, writeRawSnapshot, writeSite } from './helpers.ts';
 
 const ENDPOINT = 'https://example.supabase.co/functions/v1/agent';
@@ -134,9 +135,17 @@ describe('管理员钥匙', () => {
     const row = sb.adminKeys[0]!;
     expect(row.key_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(row.session_box.startsWith('v1.')).toBe(true);
-    expect(JSON.stringify(sb.adminKeys)).not.toContain(adminKey);
+    // 库里只有散列和密文：钥匙、会话里的两个令牌都找不到原文；带钥匙才解得开，解开来正好是那份会话
+    const sess = JSON.parse(JSON.parse(dump)['qidian.auth'] as string) as { access_token: string; refresh_token: string };
+    expect(sess.access_token).toMatch(/^eyJ/);
+    expect(sess.refresh_token).toMatch(/\S{8,}/);
+    for (const secret of [adminKey, sess.access_token, sess.refresh_token]) expect(JSON.stringify(sb.adminKeys)).not.toContain(secret);
+    expect(await unseal(adminKey, row.session_box)).toBe(dump);
+    expect(await unseal(`${adminKey}x`, row.session_box)).toBeNull(); // 真的加密过：钥匙不对就解不开（光做 base64 的话这条会挂）
     // 加密的会话里是另登录的那一份（和网站上这次登录的令牌不同）
-    expect(row.session_box).not.toContain('eyJ');
+    const siteToken = await api.accessToken();
+    expect(siteToken).toMatch(/^eyJ/);
+    expect(sess.access_token).not.toBe(siteToken);
     const keys = await client.keys();
     expect(keys).toEqual([expect.objectContaining({ id: 1, label: '测试用', last_used_at: null, revoked_at: null })]);
     // 密码不对：生成不了
