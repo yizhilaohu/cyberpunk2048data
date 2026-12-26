@@ -11,10 +11,8 @@
 {"id":"E5453","from":"N2194","relation":"促进","to":"N2188","reason":"已有政府部门向独居老人发放 AI 陪伴设备，效果评估和采购模式可被其他地区和国家复制","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5454","from":"N124","relation":"促进","to":"N2188","reason":"人口减少和老龄化使护理人员短缺，公共照护体系更依赖 AI 陪伴填补人手不足","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5456","from":"N412","relation":"促进","to":"N2188","reason":"多数成年人已习惯与 AI 交流，老人的子女更能接受由 AI 陪伴父母","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系","change_log":"合并时起点由 N2186 改接 N412（N2186 并入 N412）"}
-{"id":"E5457","from":"N2187","relation":"促进","to":"N2083","reason":"把 AI 当作最亲近对象的人更信任它的建议，更愿意把日常选择交给 AI 代理执行","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5458","from":"N062","relation":"促进","to":"N2195","reason":"不工作的人每天已有 6 小时以上花在屏幕、虚拟世界和 AI 伴侣上，沉浸式内容丰富后，时间进一步向虚拟世界转移","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5459","from":"N007","relation":"促进","to":"N2195","reason":"多数人的劳动不再被经济需要后，空出的时间大量流向娱乐和虚拟世界","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
-{"id":"E5460","from":"N010","relation":"促进","to":"N2195","reason":"不看就业的基本生活保障建成，人们不必为生计工作，可以把更多时间花在虚拟世界里","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5461","from":"N2197","relation":"促进","to":"N2195","reason":"AI 能实时生成无穷无尽的可交互世界，内容玩不完，虚拟世界对时间的吸引力大增","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5462","from":"N2196","relation":"促进","to":"N2195","reason":"沉浸式设备成为日常后，工作、学习和社交也搬进虚拟空间，在其中度过的时间超过清醒时间一半才有可能","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
 {"id":"E5463","from":"N2198","relation":"抑制","to":"N2195","reason":"法律限制未成年人的使用年龄和时长，这些人群较少形成长时间使用的习惯，成年后在虚拟世界的时间也受影响","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"9 人的生活与关系"}
