@@ -101,7 +101,6 @@
 {"id":"E5107","from":"N2029","relation":"抑制","to":"N2049","reason":"供应链分成互不依赖的阵营后，另一阵营能自建算力，单一国家很难占到全球四分之三","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5108","from":"N043","relation":"抑制","to":"N2049","reason":"新兴大国已有自己的前沿模型和境内算力，全球算力分布更分散","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5109","from":"N2001","relation":"抑制","to":"N2049","reason":"覆盖主要算力国的国际条约要求共同监管，单一国家把算力扩张到全球四分之三会被其他缔约方视为违背条约目的而联合反制","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5110","from":"N006","relation":"促进","to":"N2050","reason":"全球南方的算力和前沿 AI 本来就靠富国供应，一国领先后，这些依赖会集中到该国","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5111","from":"N057","relation":"促进","to":"N2050","reason":"政务和关键行业的 AI 已长期包给外国公司，合同锁定使这些国家难以换用本国模型","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5112","from":"N2053","relation":"促进","to":"N2050","reason":"官方推动整套技术栈出口，使采购国的芯片、云和模型都来自同一国家，形成整体依附","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5113","from":"N2049","relation":"促进","to":"N2050","reason":"控制全球四分之三算力的国家，其企业的模型远强于他国，他国政府和企业只能使用","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
@@ -112,8 +111,6 @@
 {"id":"E5118","from":"N2050","relation":"促进","to":"N2051","reason":"多数大国依赖该国的 AI，使用费和利润流向该国，扩大其 GDP 份额","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5119","from":"N027","relation":"促进","to":"N2051","reason":"AI 利润集中在少数公司，这些公司若多在同一国，利润和税收都计入该国经济","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5120","from":"N021","relation":"促进","to":"N2051","reason":"AI 已明显抬高生产率，率先大规模应用的国家增速领先，GDP 份额随之扩大","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5121","from":"N2050","relation":"促进","to":"N005","reason":"多数国家在 AI 上依附一国时，全球南方更难发展本国 AI 产业，与富国的收入差距更难缩小","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5122","from":"N109","relation":"促进","to":"N380","reason":"AI 能完成约一人年工作量的长任务后，在需要长期推理的专业领域赶上顶尖专家的条件基本具备","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力","change_log":"合并时终点由 N2054 改接 N380（N2054 并入 N380）"}
 {"id":"E5123","from":"N2045","relation":"促进","to":"N380","reason":"AI 研发主要由 AI 完成、研发速度加快数倍后，能力提升到超过人类专家所需的时间大大缩短","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力","change_log":"合并时终点由 N2054 改接 N380（N2054 并入 N380）"}
 {"id":"E5125","from":"N030","relation":"促进","to":"N380","reason":"训练成本升到 1000 亿美元以上说明训练规模仍在快速扩大，规模扩大带来的能力提升推动 AI 超过人类专家","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力","change_log":"合并时终点由 N2054 改接 N380（N2054 并入 N380）"}
 {"id":"E5127","from":"N380","relation":"前提","to":"N2055","reason":"按定义，本节点要求存在一个在多数认知领域超过最优秀人类专家的 AI 系统","basis":"按定义","basis_type":"按定义","counterexample":"按定义无反例","group":"5 治理与权力","change_log":"合并时起点由 N2054 改接 N380（N2054 并入 N380）"}
@@ -129,8 +126,6 @@
 {"id":"E5137","from":"N2049","relation":"促进","to":"N2056","reason":"一国控制四分之三算力时，最强系统都在该国境内，最终控制权集中在该国","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5138","from":"N050","relation":"抑制","to":"N2056","reason":"公开权重模型紧跟最强模型时，很多机构都能运行接近最强的系统，最终控制权难以只在少数机构手里","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5139","from":"N2001","relation":"抑制","to":"N2056","reason":"有约束力的国际机构由各缔约方共同授权，叫停和修改最强系统的决定须经多国参与，不再只由少数国家决定","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5140","from":"N069","relation":"促进","to":"N2057","reason":"科学发现速度提高十倍，新药、新材料和新能源技术大量出现，带动全球收入和寿命上升","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5141","from":"N072","relation":"促进","to":"N2057","reason":"多数癌症被治愈或变成慢性病，直接延长出生时预期寿命","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5142","from":"N048","relation":"促进","to":"N2057","reason":"富国向全球南方转移 AI 收益的国际机制，使人口最多的低收入国家也分到成果，全球中位数收入才会翻倍","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5143","from":"N045","relation":"促进","to":"N2057","reason":"新兴大国多数人用上便宜的 AI 医疗和教育，人口大国的寿命和收入提高，全球中位数随之上升","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5144","from":"N2055","relation":"促进","to":"N2057","reason":"超人类 AI 受有效监督、风险可控时，各国更愿意把它用于医疗、科研和生产，成果更快扩散","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
@@ -144,13 +139,11 @@
 {"id":"E5155","from":"N2069","relation":"抑制","to":"N2062","reason":"主要经济体限制出口 AI 监控技术，依赖进口设备和算法的国家建设全面感知网络更慢、更贵","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5156","from":"N2062","relation":"促进","to":"N2063","reason":"按人汇总的全量数据是预测个人风险的输入，没有它预测只能覆盖少数人","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5157","from":"N2068","relation":"促进","to":"N2063","reason":"警方已在用风险评分系统列管人员，把评分结果直接接到出行、支付等限制上，只需打通各部门系统","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5158","from":"N221","relation":"促进","to":"N2063","reason":"政府常设运行全国每人一个代理的仿真后，能预测每个居民对政策和事件的反应，预测结果可被用来提前限制被判定为高风险的人","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5159","from":"N111","relation":"促进","to":"N2063","reason":"私营 AI 评分已是求职、租房、借贷的首道关口，评分直接触发拒绝的做法和系统已经普及，政府可直接接入或仿照","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5160","from":"N155","relation":"抑制","to":"N2063","reason":"社会救助和医保的不利决定须由人逐案作出的立法扩散后，“AI 结论无需人工审批即生效”的做法在国际上更难被接受","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5161","from":"N2070","relation":"促进","to":"N2064","reason":"无人机和巡逻机器人已用于日常执法，巡查和到场处置可以不靠警力","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5162","from":"N2071","relation":"促进","to":"N2064","reason":"平台违规内容九成以上已由 AI 自动发现和处理，网络审查环节已基本不靠人工","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5163","from":"N014","relation":"促进","to":"N2064","reason":"通用机器人能干多数体力活后，基层管控中的巡查、看守等体力工作也可交给机器人","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
-{"id":"E5164","from":"N109","relation":"促进","to":"N2064","reason":"AI 能完成一人年工作量的分析任务后，研判和处置决定也可交给 AI，监控体系对分析人员的需求大减","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5165","from":"N2062","relation":"促进","to":"N2064","reason":"全面感知网络自动采集和归档数据，原来靠人工收集信息的基层人员需求下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5166","from":"N2062","relation":"促进","to":"N2065","reason":"全面感知让组织抗议的人在聚集前就被识别，公开抗议难以形成","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}
 {"id":"E5167","from":"N2063","relation":"促进","to":"N2065","reason":"自动处置使批评者的出行、支付和工作随时可被限制，公开反对的个人代价极高","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"5 治理与权力"}

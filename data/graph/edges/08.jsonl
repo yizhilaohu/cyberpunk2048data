@@ -1,12 +1,10 @@
 {"id":"E5345","from":"N156","relation":"促进","to":"N2141","reason":"光伏和陆上风电的度电成本降到 1 美分，发电成本大幅下降，电价中的发电部分随之下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5346","from":"N2145","relation":"促进","to":"N2141","reason":"储能便宜后，便宜的光伏和风电可以覆盖晚间和阴天，不必再靠昂贵的调峰电源","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5347","from":"N2146","relation":"促进","to":"N2141","reason":"聚变电站投入运行后，提供不受天气影响、燃料成本很低的基荷电力，降低对调峰和储能的需求","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5348","from":"N075","relation":"促进","to":"N2141","reason":"无人化生产使光伏组件、电池和电网设备的制造成本进一步下降，电站和电网的建设投资随之下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5350","from":"N2147","relation":"促进","to":"N2146","reason":"能量增益已在实验中实现，剩下的是提高重复频率、工程寿命和发电效率，聚变发电从科学问题变为工程问题","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5351","from":"N2148","relation":"促进","to":"N2146","reason":"有约束力的购电协议给聚变企业带来长期收入预期和融资，示范电站更可能按期建成","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5352","from":"N2149","relation":"促进","to":"N2146","reason":"AI 能实时控制等离子体，聚变装置维持稳定运行的难度下降，持续发电更有可能","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5354","from":"N2151","relation":"促进","to":"N2142","reason":"输电按长期规划提前建设、并网审查缩短，新负荷不必排队数年","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5355","from":"N073","relation":"促进","to":"N2142","reason":"通用机器人成为工厂标准配置后，变压器、开关设备和电缆的产能扩大，电网扩建不再卡在设备交付上","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5356","from":"N2145","relation":"促进","to":"N2142","reason":"储能可以在用电高峰补足缺口，新增负荷不必等新电源建成即可接入","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5357","from":"N2150","relation":"促进","to":"N2142","reason":"小堆可以建在负荷附近，为大型数据中心和工业园区直接供电，减少对远距离输电的依赖","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5358","from":"N2152","relation":"抑制","to":"N2142","reason":"并网排队的积压已超过现有装机，清理积压需要多年，新负荷在短期内难以一年内接入","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
@@ -21,7 +19,6 @@
 {"id":"E5367","from":"N053","relation":"抑制","to":"N2144","reason":"低收入国家到 2040 年仍有三成以上人口没有稳定电力时，2045 年前降到 1% 以下几乎不可能","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5368","from":"N2141","relation":"促进","to":"N037","reason":"电价下降一半直接降低家庭能源开支，也压低医疗、教育和住房相关服务的成本，四项大头开支的占比随之下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5369","from":"N2145","relation":"促进","to":"N2140","reason":"电池储能降到每千瓦时 100 美元以下后，家庭和社区配储能的成本可以承受，户用光伏加储能更快普及","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5370","from":"N2141","relation":"促进","to":"N2057","reason":"电价下降一半使生产和生活成本普遍下降，低收入国家的工业化和民生改善更快，全球中位数收入更容易翻倍","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5372","from":"N2043","relation":"促进","to":"N2158","reason":"吉瓦级数据中心园区接连开工，每个园区的用电相当于一座中等城市，全国用电占比随之快速上升","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5373","from":"N030","relation":"促进","to":"N2158","reason":"训练一代前沿模型的成本超过 1000 亿美元，主要花在算力和电力上，训练用电持续扩大","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5374","from":"N2052","relation":"促进","to":"N2158","reason":"一国每年把超过 GDP 2% 的资金投入 AI 数据中心，新增用电负荷集中在该国","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
@@ -55,13 +52,10 @@
 {"id":"E5406","from":"N2143","relation":"促进","to":"N2166","reason":"全球发电量九成以上来自清洁电源，电力部门排放基本消除","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5407","from":"N2167","relation":"促进","to":"N2166","reason":"每年 10 亿吨持久碳移除直接从净排放中扣除","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5408","from":"N2168","relation":"促进","to":"N2166","reason":"森林面积净增加，土地利用由排放源转为碳汇，减少净排放","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5409","from":"N069","relation":"促进","to":"N2166","reason":"科学发现速度提高十倍，水泥、钢铁、化肥的低碳工艺和新型电池更快出现，难减排行业的排放下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5410","from":"N2171","relation":"抑制","to":"N2166","reason":"排放大国退出《巴黎协定》削弱全球减排承诺，净排放下降四成更难","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5411","from":"N2172","relation":"促进","to":"N2167","reason":"直接空气捕集已有万吨级工厂运行，规模化主要靠复制工厂和降低成本","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5412","from":"N2173","relation":"促进","to":"N2167","reason":"长期采购合同给碳移除企业带来稳定收入，可据此融资建设大规模工厂","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5413","from":"N2174","relation":"促进","to":"N2167","reason":"税收抵免和政府采购压低碳移除的净成本，项目更容易盈利","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5414","from":"N2141","relation":"促进","to":"N2167","reason":"直接空气捕集的主要成本是能源，电价下降一半直接降低每吨碳移除的成本","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5415","from":"N069","relation":"促进","to":"N2167","reason":"科学发现加速，更高效的吸附材料和矿化工艺更快出现，碳移除成本下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5416","from":"N2175","relation":"促进","to":"N2168","reason":"卫星和 AI 能及时发现非法砍伐并支撑执法，毁林速度下降，森林面积才能净增加","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5417","from":"N2176","relation":"促进","to":"N2168","reason":"按保存面积长期付费，森林国家保护森林的收入高于砍伐的收益","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5418","from":"N2177","relation":"促进","to":"N2168","reason":"主要市场禁止进口毁林产品，大豆、牛肉、棕榈油扩种的经济动力下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
@@ -81,7 +75,6 @@
 {"id":"E5435","from":"N121","relation":"促进","to":"N2180","reason":"升温超过 2°C 使大量物种的适宜栖息地缩小或消失，种群数量下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5436","from":"N184","relation":"促进","to":"N2180","reason":"升温已超过 1.5°C，珊瑚礁等生态系统大面积退化，依赖它们的物种种群减少","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5437","from":"N2178","relation":"促进","to":"N2180","reason":"雨林和冰盖等临界要素崩溃，栖息其中的大量物种种群骤减","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
-{"id":"E5438","from":"N2157","relation":"促进","to":"N2180","reason":"为算力建设开放保护地和豁免环评，栖息地被直接占用和分割","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5439","from":"N2185","relation":"抑制","to":"N2180","reason":"保护 30% 陆地和海洋的目标落实后，更多栖息地得到保护，种群下降放缓","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E5440","from":"N189","relation":"抑制","to":"N2180","reason":"单产翻倍的品种推广后，农业扩张对森林和草原的侵占减少，栖息地损失放缓","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"8 能源、算力与环境"}
 {"id":"E10013","from":"N3004","relation":"促进","to":"N2145","reason":"电池包是电网级储能系统成本中最大的一项，电池包均价降到 100 美元以下，带动含变流和集成的系统均价向同一水平下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补","group":"8 能源、算力与环境","change_log":"加密度阶段 1 批次 B103 新增","purpose":"主干"}

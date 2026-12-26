@@ -22,12 +22,10 @@
 {"id":"E5507","from":"N2223","relation":"促进","to":"N2221","reason":"大型飞船已能无人着陆火星，载人飞行可沿用同一飞船，并提前运送居住舱和返程推进剂","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5508","from":"N2226","relation":"促进","to":"N2221","reason":"长期密闭生命保障已在空间站验证，往返火星两三年的航程中可循环利用水和氧气","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5509","from":"N2227","relation":"促进","to":"N2221","reason":"大国把载人登火列为国家目标，提供长期预算和组织保障","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据不足；依据待补（快速生成）","group":"10 太空"}
-{"id":"E5510","from":"N2206","relation":"促进","to":"N2221","reason":"月球常驻基地验证了长期驻留、原位资源利用和远程医疗，为火星任务积累经验","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5511","from":"N2221","relation":"前提","to":"N2222","reason":"按定义，乘组轮换须有人登陆火星并返回地球","basis":"按定义","basis_type":"按定义","counterexample":"按定义无反例","group":"10 太空"}
 {"id":"E5512","from":"N2228","relation":"促进","to":"N2222","reason":"火星原位制氧已验证，前哨站可就地生产氧气和返程推进剂，连续驻守的补给负担大幅下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5513","from":"N2217","relation":"促进","to":"N2222","reason":"月面裂变电源的技术可用于火星，在沙尘暴期间也能为前哨站持续供电","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5514","from":"N2208","relation":"促进","to":"N2222","reason":"发射价格大幅下降，每个发射窗口都能运送新乘组和补给","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
-{"id":"E5515","from":"N2206","relation":"促进","to":"N2222","reason":"月球常驻基地的轮换和补给经验可直接用于火星前哨站","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5516","from":"N2208","relation":"促进","to":"N2229","reason":"发射价格降到每公斤 500 美元以下，把原料和设备送入轨道、把产品运回地面的成本才足够低","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5517","from":"N2231","relation":"促进","to":"N2229","reason":"在轨制造的产品已能返回地面交付，商业模式已验证，扩大规模主要取决于成本","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5518","from":"N2232","relation":"促进","to":"N2229","reason":"搭载 AI 芯片的卫星已在轨运行模型，轨道算力正从演示走向商业服务","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
@@ -58,7 +56,6 @@
 {"id":"E5544","from":"N2242","relation":"促进","to":"N2243","reason":"主要高度带停用后，其中的卫星被撞毁或撤离，补发也停止，在役卫星数量大幅下降","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5545","from":"N182","relation":"促进","to":"N2243","reason":"大国战争中双方以电子战和动能武器攻击对方卫星，在役卫星大量损毁","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5546","from":"N219","relation":"促进","to":"N2243","reason":"全球经济负增长使运营商无力补发卫星，部分星座停止运营","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
-{"id":"E5547","from":"N2136","relation":"促进","to":"N2243","reason":"战争使全球工业产出下降六成以上，卫星和火箭的生产中断，损毁的卫星无法补充","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5548","from":"N2242","relation":"抑制","to":"N2206","reason":"近地轨道主要高度带停用后，前往月球的发射和在轨加注都要穿越碎片区，风险和成本大增","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5549","from":"N2242","relation":"抑制","to":"N2221","reason":"载人火星任务需要在近地轨道组装和加注，轨道封锁使其难以进行","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
 {"id":"E5550","from":"N2242","relation":"抑制","to":"N2229","reason":"轨道制造、能源和算力设施多位于近地轨道，高度带停用直接摧毁或迫停这些设施","basis":"待补","basis_type":"无依据","counterexample":"待补","note":"依据待补（快速生成）","group":"10 太空"}
