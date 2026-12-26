@@ -9,6 +9,7 @@
   {"op": "update_node" | "update_edge", "id": "N1", "before": {改动字段的旧值}, "after": {改动字段的新值}}
       值为 null 表示字段原来没有 / 改后删去
   {"op": "append_tombstone", "record": {整条墓碑记录}}
+  {"op": "update_ending", "id": "A1", "before": {改动栏的旧值}, "after": {改动栏的新值}}（只在 diff(..., endings=True) 时生成）
 
 落盘前逐条核对：要删、要改的记录必须和 before 一致，要加的编号必须还没用过（墓碑里也没有）。
 有一条对不上就整份拒绝，什么都不写——说明数据已经不是生成补丁时的样子（比如补丁已经落过）。
@@ -98,6 +99,7 @@ class Graph:
             for name in stale:
                 os.remove(os.path.join(d, name))
         write_jsonl(os.path.join(self.dir, 'tombstones.jsonl'), self.tombstones)
+        write_jsonl(os.path.join(self.dir, 'endings.jsonl'), self.endings)
 
 
 def _changed_fields(a, b):
@@ -107,11 +109,21 @@ def _changed_fields(a, b):
     return before, after
 
 
-def diff(old, new):
-    """old、new 是两个 Graph（new 由 old.copy() 改出来），返回补丁操作列表。终局不在补丁范围内。"""
-    if old.endings != new.endings:
-        raise ValueError('这个补丁格式不含终局的改动')
+def diff(old, new, endings=False):
+    """old、new 是两个 Graph（new 由 old.copy() 改出来），返回补丁操作列表。
+    终局默认不在补丁范围内（改了会报错，防止误改）；endings=True 时可以改已有终局的栏（update_ending），不支持增删终局。"""
     ops = []
+    if old.endings != new.endings and not endings:
+        raise ValueError('这个补丁改了终局；确实要改终局，调用 diff(..., endings=True)')
+    if old.endings != new.endings:
+        a = {d['id']: d for d in old.endings}
+        b = {d['id']: d for d in new.endings}
+        if list(a) != list(b):
+            raise ValueError('这个补丁格式不含终局的增删或换序')
+        for k in a:
+            if a[k] != b[k]:
+                bf, af = _changed_fields(a[k], b[k])
+                ops.append({'op': 'update_ending', 'id': k, 'before': bf, 'after': af})
     for kind, a, b in (('node', old.nodes, new.nodes), ('edge', old.edges, new.edges)):
         for k in sorted(set(a) - set(b), key=natural_key):
             ops.append({'op': f'delete_{kind}', 'id': k, 'before': a[k]})
@@ -134,7 +146,19 @@ def apply(g, ops):
     for i, op in enumerate(ops, 1):
         kind = op['op'].split('_', 1)[1]
         store = {'node': g.nodes, 'edge': g.edges}.get(kind)
-        if op['op'].startswith('add_'):
+        if op['op'] == 'update_ending':
+            cur = next((d for d in g.endings if d['id'] == op['id']), None)
+            if cur is None:
+                raise ValueError(f'第 {i} 条：终局 {op["id"]} 不存在')
+            for f, v in op['before'].items():
+                if cur.get(f) != v:
+                    raise ValueError(f'第 {i} 条：终局 {op["id"]} 的 {f} 和补丁里记的原值不一致')
+            for f, v in op['after'].items():
+                if v is None:
+                    cur.pop(f, None)
+                else:
+                    cur[f] = v
+        elif op['op'].startswith('add_'):
             r = op['record']
             if r['id'] in used[r['id'][0]]:
                 raise ValueError(f'第 {i} 条：编号 {r["id"]} 已经用过')
