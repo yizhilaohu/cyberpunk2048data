@@ -15,7 +15,7 @@
 {"id":"C3","name":"算力割据","family":"C","nodes":["N2029","N2030","N2031","N2032"]}
 {"id":"C4","name":"全球 AI 治理","family":"C","nodes":["N2001","N2002","N2003","N2004"]}
 {"id":"C5","name":"AI 代治","family":"C","nodes":["N2090","N2091"]}
-{"id":"C6","name":"企业封建","family":"C","nodes":["N106","N107","N108","N109"]}
+{"id":"C6","name":"企业封建","family":"C","nodes":["N106","N107","N108"]}
 {"id":"C7","name":"AI 单极霸权","family":"C","nodes":["N2049","N2050","N2051"]}
 {"id":"C8","name":"AI 增强民主","family":"C","nodes":["N012","N2015","N2016","N2017","N2018"]}
 {"id":"C9","name":"善意囚笼","family":"C","nodes":["N010","N2083","N2084","N2085"]}
@@ -32,7 +32,7 @@
 {"id":"E2","name":"健康长寿","family":"E","nodes":["N292","N293","N294"]}
 {"id":"E3","name":"人类增强","family":"E","nodes":["N319","N320"]}
 {"id":"E4","name":"传染病终结","family":"E","nodes":["N276","N277","N278"]}
-{"id":"E5","name":"全球大流行","family":"E","nodes":["N255","N304","N305"]}
+{"id":"E5","name":"全球大流行","family":"E","nodes":["N304","N305"]}
 {"id":"E6","name":"心灵健康革命","family":"E","nodes":["N262","N263","N264","N265"]}
 {"id":"E7","name":"活得更久但病得更久","family":"E","nodes":["N330","N331","N332"]}
 {"id":"E8","name":"耐药性感染失控","family":"E","nodes":["N311","N312","N313"]}
@@ -47,8 +47,8 @@
 {"id":"G5","name":"星际启程","family":"G","nodes":["N2235","N2236"]}
 {"id":"G6","name":"轨道封锁","family":"G","nodes":["N2242","N2243"]}
 {"id":"H1","name":"文明级仿真","family":"H","nodes":["N221","N222"]}
-{"id":"H2","name":"科学爆发","family":"H","nodes":["N067","N068","N069"]}
-{"id":"H3","name":"信息生态崩溃","family":"H","nodes":["N2105","N2106","N2107"]}
+{"id":"H2","name":"科学爆发","family":"H","nodes":["N068","N069"]}
+{"id":"H3","name":"信息生态崩溃","family":"H","nodes":["N2106","N2107"]}
 {"id":"H4","name":"个体潜能解放","family":"H","nodes":["N2200","N2201","N2202"]}
 {"id":"I1","name":"战后废土","family":"I","nodes":["N2136","N2137","N2138"]}
 {"id":"I3","name":"基础设施级联崩溃","family":"I","nodes":["N2121","N2122","N2123"]}
