@@ -146,9 +146,8 @@ const ABOUT_ORDER = /年份|颠倒|倒着|时间顺序|排顺|早于|晚于/;
  * 倒着的线被删，是不是冲着年份先后删的：没写理由，或者理由说的就是年份。
  * 说的是别的（和哪条重复、关系说不通），挪年份也救不回来，不提示。「原依据」后面抄的是原线的出处，不看。
  */
-export function removedOverOrder(reason: string): boolean {
-  const why = parseChangeLog(reason);
-  if (!why.text && !why.ai) return true;
+export function removedOverOrder(why: Why | undefined): boolean {
+  if (!why?.text && !why?.ai) return true;
   return ABOUT_ORDER.test([why.stage, why.text?.split('原依据')[0], why.ai].join('；'));
 }
 
@@ -781,7 +780,7 @@ export function buildChangeList(input: ChangeInput): ChangeList {
   // 删除理由说的是别的事的，不提示。
   for (const e of dE.removed) {
     const id = getId(e);
-    if (!removedOverOrder(str(lastTomb('edge', id), 'change_log'))) continue;
+    if (!removedOverOrder(parseChangeLog(str(lastTomb('edge', id), 'change_log')))) continue;
     const from = nB.get(str(e, 'from'));
     const to = nB.get(str(e, 'to'));
     const y0 = from && getInt(from, 'year');
