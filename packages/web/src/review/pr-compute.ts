@@ -122,6 +122,9 @@ function touched(before: Dataset, after: Dataset, schema: Schema): { keys: Set<s
   return { keys, tombs: t.added.map((r) => canonical(r)) };
 }
 
+/** 同时取几个文件。每个文件要等一秒多才开始来内容，同时取得少了时间都花在排队上（2026-12-27 实测 33 个文件：同时 6 个要 9 到 11 秒，16 个要 5 秒）。 */
+export const AT_ONCE = 16;
+
 export async function computePr(job: PrJob, blob: BlobReader, progress: (p: PrProgress) => void = () => undefined): Promise<ChangeList> {
   // ------------------------------------------------ 要下载哪些文件（同一个 blob 只下一次）
   const want = new Map<string, { file: TreeFile; commit: string }>();
@@ -147,12 +150,12 @@ export async function computePr(job: PrJob, blob: BlobReader, progress: (p: PrPr
     need(job.main.base, mainPaths);
     need(job.main.head, mainPaths);
   }
-  const all = [...want.values()];
+  const all = [...want.values()].sort((a, b) => b.file.size - a.file.size); // 大的先取，免得最后只剩一个大的在等
   for (const x of all) checkSize(x.file);
   const bytes = all.reduce((s, x) => s + x.file.size, 0);
   if (bytes > JOB_MAX_BYTES) throw new GitHubReadError(`要下载 ${(bytes / 1024 / 1024).toFixed(0)} MB，超过了 ${JOB_MAX_BYTES / 1024 / 1024} MB 的上限。`, 413);
 
-  // ------------------------------------------------ 下载（同时 6 个）
+  // ------------------------------------------------ 下载（同时 AT_ONCE 个）
   // 有一个取不到也接着取别的：取到的都缓存着，点「重试」只补缺的。取不到的多了（多半是整个断了）就不再往下取。
   const bySha = new Map<string, string>();
   let done = 0;
@@ -173,7 +176,7 @@ export async function computePr(job: PrJob, blob: BlobReader, progress: (p: PrPr
       progress({ done, total: all.length, text: x.file.path });
     }
   };
-  await Promise.all(Array.from({ length: Math.min(6, all.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, all.length) }, worker));
   if (lost.length) throw new GitHubReadError(`${lost[0]!.message}已经取到 ${done} / ${all.length} 个文件，点「重试」接着取。`, lost[0]!.status);
   const textsOf = (side: PrSide) => {
     const m = new Map<string, string>();

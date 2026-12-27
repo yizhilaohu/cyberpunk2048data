@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ChangeList, Dataset } from '@cyberpunk2048data/graph-core';
 import { BLOB_TRIES, directReader, eitherReader, eitherWaits, endpointReader, GitHubReadError, rawBlobs, FILE_MAX_BYTES, type PrReader } from '../src/review/github.ts';
-import { computePr } from '../src/review/pr-compute.ts';
+import { AT_ONCE, computePr } from '../src/review/pr-compute.ts';
 import { stackOf } from '../src/lib/pr-stack.ts';
 import { inlineRunner, planPr } from '../src/review/pr-run.ts';
 import { PrPage } from '../src/review/pages.tsx';
@@ -208,6 +208,29 @@ describe('手机线路抖动', () => {
     expect(new Set(rawOf(gh))).toEqual(new Set([NODES]));
   });
 
+  it('下载时大的先取，一次取好几个，也不会一下子全发出去', async () => {
+    const { gh } = world();
+    const plan = await planPr(directReader(gh.fetch, REPO), 1, 'single');
+    // 假仓库只有十来个文件，垫一些空的，凑到比一批多
+    const extra = Array.from({ length: 20 }, (_, i) => ({ path: `data/graph/nodes/${20 + i}.jsonl`, sha: `extra${i}`, size: 10 + i }));
+    plan.job.after.tree = { ...plan.job.after.tree, files: [...plan.job.after.tree.files, ...extra] };
+    const read = rawBlobs(gh.fetch, Promise.resolve(null), noWait);
+    const sizes: number[] = [];
+    let flying = 0;
+    let most = 0;
+    await computePr(plan.job, async (repo, commit, file) => {
+      sizes.push(file.size);
+      most = Math.max(most, ++flying);
+      await new Promise((r) => setTimeout(r, 2));
+      const text = file.sha.startsWith('extra') ? '' : await read(repo, commit, file);
+      flying--;
+      return text;
+    });
+    expect(sizes.length).toBeGreaterThan(AT_ONCE);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    expect(most).toBe(AT_ONCE);
+  });
+
   it('整个断了：试过几个文件都不行就停下来说，不把每个文件挨个试一遍', async () => {
     const { gh } = world();
     const plan = await planPr(directReader(gh.fetch, REPO), 1, 'single');
@@ -218,8 +241,8 @@ describe('手机线路抖动', () => {
     }) as unknown as typeof fetch;
     const e = await computePr(plan.job, rawBlobs(down, Promise.resolve(null), noWait)).catch((x: Error) => x);
     expect((e as Error).message).toContain('连不上 raw.githubusercontent.com');
-    // 同时取 6 个；头两个失败时还没到三个，那两条线会各再拿一个
-    expect(asked).toBeLessThanOrEqual(8 * BLOB_TRIES.length);
+    // 头两个失败时还没到三个，那两条线会各再拿一个
+    expect(asked).toBeLessThanOrEqual((AT_ONCE + 2) * BLOB_TRIES.length);
   });
 });
 
