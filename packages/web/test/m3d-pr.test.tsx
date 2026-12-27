@@ -2,18 +2,19 @@
 /**
  * 审核台的 PR 来源，从头到尾（假 GitHub，不联网）：读 PR → 合并基点 → 文件树 → 只下载 blob 不一样的文件 → 清单 → 页面。
  * 另测：浏览器直接读和接入点两条路怎么配合；数据里混进格式不对的行、脚本文字、奇怪的链接；文件太大；
- * 手机线路抖动（某个文件 503、断线、内容不完整）时自己再试，点「重试」只取缺的。
+ * 手机线路抖动（某个文件 503、断线、内容不完整）时自己再试，点「重试」只取缺的；
+ * 再打开同一个 PR：先显示上次的，核对过再换成新的，GitHub 不理人也看得成。
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChangeList, Dataset } from '@cyberpunk2048data/graph-core';
 import { BLOB_TRIES, directReader, eitherReader, eitherWaits, endpointReader, GitHubReadError, rawBlobs, FILE_MAX_BYTES, type PrReader } from '../src/review/github.ts';
 import { AT_ONCE, computePr } from '../src/review/pr-compute.ts';
 import { stackOf } from '../src/lib/pr-stack.ts';
 import { inlineRunner, planPr } from '../src/review/pr-run.ts';
-import { PrPage } from '../src/review/pages.tsx';
+import { PrPage, resetPrPages } from '../src/review/pages.tsx';
 import { mapPull } from '../src/lib/github-read.ts';
 import { blobSha, cleanDataset, commitFiles, commitSha, edge, FakeGitHub, node, realSchema, REPO } from './fake-github.ts';
-import { Providers, click, getByText, render, waitFor } from './dom.tsx';
+import { Providers, click, flush, getByText, render, waitFor } from './dom.tsx';
 
 const schema = realSchema();
 const clone = (ds: Dataset): Dataset => JSON.parse(JSON.stringify(ds)) as Dataset;
@@ -391,5 +392,120 @@ describe('PR 页', () => {
     expect(x.querySelector('script, img[src="x"]')).toBeNull();
     expect([...x.querySelectorAll('a')].some((l) => (l.getAttribute('href') ?? '').startsWith('javascript:'))).toBe(false);
     expect(x.textContent).toContain('<img src=x onerror="alert(1)">名字');
+  });
+});
+
+describe('再打开同一个 PR：不等 GitHub，先显示上次的', () => {
+  /** 浏览器的缓存仓库：按名字分开，关了网页还在。 */
+  const disk = new Map<string, ReturnType<typeof fakeCache>>();
+  const named = (name: string) => disk.get(name) ?? disk.set(name, fakeCache()).get(name)!;
+  beforeEach(() => {
+    disk.clear();
+    resetPrPages();
+    vi.stubGlobal('caches', { open: async (name: string) => named(name).cache });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetPrPages();
+  });
+
+  /** 清单算了几遍。 */
+  let runs = 0;
+  /** 网站重新打开（内存里的都没了，缓存还在），到 PR #2 这一页。 */
+  async function open(gh: FakeGitHub, reader: PrReader = directReader(gh.fetch, REPO)): Promise<HTMLElement> {
+    await mounted?.unmount();
+    resetPrPages();
+    history.replaceState(null, '', '#/review/pr/2');
+    runs = 0;
+    const run = inlineRunner(rawBlobs(gh.fetch, Promise.resolve(named('文件').cache), noWait));
+    const m = await render(
+      <Providers>
+        <PrPage n={2} reader={reader} runner={(job, step) => (runs++, run(job, step))} />
+      </Providers>,
+    );
+    mounted = m;
+    return m.container;
+  }
+  const says = async (c: HTMLElement, text: string) => {
+    for (let k = 0; k < 200 && !c.textContent!.includes(text); k++) await flush();
+    expect(c.textContent).toContain(text);
+  };
+  /** 每个回答都等放行。 */
+  const slow = (gh: FakeGitHub) => {
+    let go = () => undefined as void;
+    const gate = new Promise<void>((r) => (go = r));
+    const r = directReader(gh.fetch, REPO);
+    return { go: () => go(), reader: { ...r, pull: async (n: number) => (await gate, r.pull(n)), ref: async (b: string) => (await gate, r.ref(b)) } satisfies PrReader };
+  };
+  const refuse = (gh: FakeGitHub): PrReader => ({ ...directReader(gh.fetch, REPO), pull: async () => Promise.reject(new GitHubReadError('GitHub 暂时没有回应。', 503)) });
+
+  it('没有变：GitHub 还没回话审核台就出来了；核对完只改那行字，审核台不重画，也不再下载', async () => {
+    const { gh } = world();
+    await says(await open(gh), '读自GitHub（浏览器直接读）');
+    gh.requests = [];
+    const { go, reader } = slow(gh);
+    const c = await open(gh, reader);
+    await waitFor(c, '.rv-desk');
+    expect(c.textContent).toMatch(/先显示上次打开时（\d+\/\d+ \d\d:\d\d）的内容，正在核对有没有新提交……/);
+    expect(gh.requests).toEqual([]);
+    const desk = c.querySelector('.rv-desk');
+    go();
+    await says(c, '读自GitHub（浏览器直接读）');
+    expect(c.textContent).not.toContain('先显示上次');
+    expect(c.textContent).not.toContain('有变化');
+    expect(c.querySelector('.rv-desk')).toBe(desk);
+    expect(gh.requests.filter((r) => r.startsWith('raw.'))).toEqual([]);
+    expect(runs).toBe(1);
+  });
+
+  it('有了新提交：先显示上次的，读到以后换成新的、写明换过；再打开就不再说', async () => {
+    const { gh, b } = world();
+    await says(await open(gh), '读自GitHub');
+    const ds = clone(cleanDataset());
+    ds.nodes.push(node('N77', { name: '后来又推的门槛', year: 2047 }));
+    const next = gh.add({ sha: commitSha('b2'), files: commitFiles(ds, schema), parent: b }, 'feat-b');
+    gh.pulls.find((p) => p.number === 2)!.head = { ref: 'feat-b', sha: next };
+    const { go, reader } = slow(gh);
+    const c = await open(gh, reader);
+    await waitFor(c, '.rv-desk');
+    expect(c.textContent).toContain('N11');
+    expect(c.textContent).not.toContain('N77');
+    go();
+    await says(c, '上次打开以后这个 PR 有变化，已换成最新的。');
+    expect(c.textContent).toContain('N77');
+    const again = await open(gh);
+    await says(again, '读自GitHub');
+    expect(again.textContent).toContain('N77');
+    expect(again.textContent).not.toContain('有变化');
+  });
+
+  it('GitHub 不理人：上次的照样看得成，写明没核对成；点「重试」再问', async () => {
+    const { gh } = world();
+    await says(await open(gh), '读自GitHub');
+    let down = true;
+    const good = directReader(gh.fetch, REPO);
+    const c = await open(gh, { ...good, pull: (n) => (down ? refuse(gh).pull(n) : good.pull(n)) });
+    await says(c, '没能核对有没有新提交：GitHub 暂时没有回应。');
+    expect(c.querySelector('.rv-desk')).not.toBeNull();
+    expect(c.textContent).toContain('可以照常标');
+    down = false;
+    await click(getByText(c, '重试', 'button'));
+    await says(c, '读自GitHub');
+    expect(c.textContent).not.toContain('没能核对有没有新提交');
+  });
+
+  it('上次的内容算不出来了（缓存被清、又断网）：和没打开过一样，等 GitHub；都不行才报错', async () => {
+    const { gh } = world();
+    await says(await open(gh), '读自GitHub');
+    disk.delete('文件');
+    gh.faults.set(NODES, Array(BLOB_TRIES.length * 3).fill(503));
+    gh.faults.set('blobs', Array(50).fill(403));
+    const c = await open(gh, refuse(gh));
+    await waitFor(c, '.empty');
+    expect(c.textContent).toContain('GitHub 暂时没有回应。');
+    gh.faults.clear();
+    await click(getByText(c, '重试', 'button'));
+    await waitFor(c, '.rv-desk'); // 文件又取得到了：上次的能看
+    await says(c, '没能核对有没有新提交');
   });
 });

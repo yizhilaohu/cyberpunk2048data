@@ -17,7 +17,8 @@ import { href, navigate, useRoute } from '../router.ts';
 import { GitHubReadError, type PrReader, type PullLite } from './github.ts';
 import ReviewHost, { useMarkStore } from './Host.tsx';
 import type { MarkStore } from './marks.ts';
-import { workerRunner, planPr, type PrRunner } from './pr-run.ts';
+import { openPr, type PrShown } from './pr-open.ts';
+import { workerRunner, type PrRunner } from './pr-run.ts';
 import type { PrProgress } from './pr-compute.ts';
 import { CHANGES_INDEX, type ChangesIndex } from '../lib/review-paths.ts';
 import { steady } from '../lib/steady.ts';
@@ -270,41 +271,64 @@ export function ReviewList({ reader: given, client }: { reader?: PrReader; clien
 
 // ---------------------------------------------------------------- PR
 
-const prCache = new Map<string, Promise<{ list: ChangeList; bottom?: string; via: string }>>();
+/** 打开着的 PR（整个网站打开期间留着，切走再切回来不用重读）。 */
+interface PrLoad {
+  shown: PrShown | { error: string } | null;
+  step: PrProgress | null;
+  tell: Set<() => void>;
+}
+const loads = new Map<string, PrLoad>();
+
+/** 测试用：当作网站刚打开。 */
+export function resetPrPages(): void {
+  loads.clear();
+}
+
+function loadPr(key: string, n: number, mode: 'single' | 'stack', reader: PrReader, run: PrRunner): PrLoad {
+  const l: PrLoad = { shown: null, step: null, tell: new Set() };
+  const set = (x: Partial<PrLoad>) => {
+    Object.assign(l, x);
+    l.tell.forEach((f) => f());
+  };
+  loads.set(key, l);
+  openPr({ n, mode, reader, run, step: (step) => set({ step }), show: (shown) => set({ shown }) }).then(
+    (x) => {
+      // 没核对成的不留：切走再回来就再问一次
+      if (!x) loads.delete(key);
+      else saveSummary(n, { head: x.head, mode, cards: x.list.cards.length, fps: x.list.cards.map((c) => c.fp), ...(mode === 'single' ? { changed: changesOf(x.list) } : {}) });
+    },
+    (e: unknown) => {
+      loads.delete(key);
+      set({ shown: { error: e instanceof Error ? e.message : String(e) } });
+    },
+  );
+  return l;
+}
+
+const clock = (at: number) => new Date(at).toLocaleString('zh-CN', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function PrPage({ n, reader: given, runner }: { n: number; reader?: PrReader; runner?: PrRunner }) {
   const route = useRoute();
   const mode = route.params.get('mode') === 'stack' ? 'stack' : 'single';
   const reader = usePrReader(given);
-  const [state, setState] = useState<{ list: ChangeList; bottom?: string; via: string } | { error: string } | null>(null);
+  const [state, setState] = useState<PrLoad['shown']>(null);
   const [step, setStep] = useState<PrProgress | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    let alive = true;
-    setState(null);
-    setStep(null);
     const key = `${n}:${mode}:${attempt}`;
-    let p = prCache.get(key);
-    if (!p) {
-      p = (async () => {
-        const plan = await planPr(reader, n, mode, (text) => alive && setStep({ done: 0, total: 0, text }));
-        const list = await (runner ?? workerRunner())(plan.job, (s) => alive && setStep(s));
-        saveSummary(n, { head: plan.job.pull.head.sha, mode, cards: list.cards.length, fps: list.cards.map((c) => c.fp), ...(mode === 'single' ? { changed: changesOf(list) } : {}) });
-        return { list, ...(plan.bottom ? { bottom: plan.bottom } : {}), via: reader.via() };
-      })();
-      p.catch(() => prCache.delete(key));
-      prCache.set(key, p);
-    }
-    p.then(
-      (x) => alive && setState(x),
-      (e: unknown) => alive && setState({ error: e instanceof Error ? e.message : String(e) }),
-    );
-    return () => {
-      alive = false;
+    const l = loads.get(key) ?? loadPr(key, n, mode, reader, runner ?? workerRunner());
+    const sync = () => {
+      setState(l.shown);
+      setStep(l.step);
     };
+    sync();
+    l.tell.add(sync);
+    return () => void l.tell.delete(sync);
   }, [reader, n, mode, attempt, runner]);
   const setMode = (m: 'single' | 'stack') => navigate(href(`review/pr/${n}`, m === 'stack' ? { mode: 'stack' } : undefined));
-  const list = state && 'list' in state ? state.list : null;
+  const shown = state && 'list' in state ? state : null;
+  const list = shown?.list ?? null;
+  const retry = () => setAttempt((x) => x + 1);
   return (
     <div className="page rv-page">
       <PageHead
@@ -338,10 +362,26 @@ export function PrPage({ n, reader: given, runner }: { n: number; reader?: PrRea
           onChange={setMode}
         />
         <span className="muted small">{mode === 'single' ? '和它的合并基点比。' : '整摞一起审，每处改动标出最后是哪个 PR 动的；要多下载一些。'}</span>
-        {state && 'via' in state ? <span className="muted small">读自{state.via}；文件内容从 raw.githubusercontent.com 取，读过的不再下载。</span> : null}
+        {shown && !shown.kept?.why ? (
+          <span className="muted small" role="status">
+            {shown.kept
+              ? `先显示上次打开时（${clock(shown.kept.at)}）的内容，正在核对有没有新提交……`
+              : `${shown.moved ? '上次打开以后这个 PR 有变化，已换成最新的。' : ''}读自${shown.via}；文件内容从 raw.githubusercontent.com 取，读过的不再下载。`}
+          </span>
+        ) : null}
       </div>
-      {state && 'bottom' in state && state.bottom ? (
-        <p className="rv-alert is-note">这摞 PR 的最底下是分支 {state.bottom}，它不是 main，也没有打开着的 PR：那一层的改动算在它上面那个 PR 头上。</p>
+      {shown?.kept?.why ? (
+        <div className="rv-alert is-note" role="alert">
+          <span>{`没能核对有没有新提交：${shown.kept.why.replace(/[。.]$/, '')}。下面是上次打开时（${clock(shown.kept.at)}）的内容，可以照常标。`}</span>
+          <div>
+            <button type="button" className="btn btn-sm" onClick={retry}>
+              重试
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {shown?.bottom ? (
+        <p className="rv-alert is-note">这摞 PR 的最底下是分支 {shown.bottom}，它不是 main，也没有打开着的 PR：那一层的改动算在它上面那个 PR 头上。</p>
       ) : null}
       {list?.source.note ? (
         <details className="rv-fold">
@@ -362,7 +402,7 @@ export function PrPage({ n, reader: given, runner }: { n: number; reader?: PrRea
       ) : 'error' in state ? (
         <Empty icon="alert" title="没能算出这个 PR 的改动">
           <p>{state.error}</p>
-          <button type="button" className="btn btn-sm" onClick={() => setAttempt((x) => x + 1)}>
+          <button type="button" className="btn btn-sm" onClick={retry}>
             重试
           </button>
         </Empty>
