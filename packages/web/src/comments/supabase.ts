@@ -4,7 +4,7 @@
  * 这个文件只在配置了后端时才按需载入，没配置时网站不会下载 Supabase 的代码。
  *
  * 评论服务在境外，内地网络常常连不上或很慢：每个请求最多等 TIMEOUT_MS；读（GET）和表态、拿游客身份
- * 这类重复做也无妨的请求，网络失败时自动再试一次；写评论不自动重试（免得发重），由界面上的「重试」来。
+ * 这类重复做也无妨的请求，网络失败、服务器临时出错时自动再试一次；写评论不自动重试（免得发重），由界面上的「重试」来。
  *
  * 第二份迁移（20261214…）还没在库里执行时，网站也能用：写评论、表态先按新的写法发，库里还没有新栏或新参数时
  * 自动退回老写法（不带指纹、快照），段的原因统计取不到就当没有。
@@ -14,6 +14,7 @@
  * 这个文件网页和 MCP 服务共用（MCP 服务在 Node 里跑，身份存在用户主目录下，由它传 storage 进来）。
  */
 import { createClient, type PostgrestError, type SupabaseClient, type SupabaseClientOptions, type User } from '@supabase/supabase-js';
+import { again, isPassing, sleep } from '../lib/steady.ts';
 import { asReference } from './reference.ts';
 import {
   CommentsError,
@@ -81,8 +82,11 @@ const PAGE = 1000;
 /** 一个请求最多等多久（毫秒）。 */
 export const TIMEOUT_MS = 10_000;
 
+/** 服务器那头临时出错时，隔多久再读一次（毫秒）。 */
+const AGAIN_AFTER_MS = 600;
+
 /**
- * 给 Supabase 用的 fetch：超时就放弃；网络失败统一报成 NetworkError（好认）；GET 失败再试一次。
+ * 给 Supabase 用的 fetch：超时就放弃；网络失败统一报成 NetworkError（好认）；GET 没成（连不上，或者服务器临时出错）再试一次。
  * 调用方自己取消的请求原样报出去，不重试。
  */
 export function robustFetch(base: typeof fetch, timeoutMs = TIMEOUT_MS): typeof fetch {
@@ -105,14 +109,20 @@ export function robustFetch(base: typeof fetch, timeoutMs = TIMEOUT_MS): typeof 
   };
   return async (input, init) => {
     const method = (init?.method ?? (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET')).toUpperCase();
+    const read = method === 'GET' || method === 'HEAD';
     try {
-      return await once(input, init);
+      const res = await once(input, init);
+      if (!read || !isPassing(res.status)) return res;
+      await sleep(AGAIN_AFTER_MS);
     } catch (e) {
-      if ((method !== 'GET' && method !== 'HEAD') || init?.signal?.aborted) throw e;
-      return once(input, init);
+      if (!read || init?.signal?.aborted) throw e;
     }
+    return once(input, init);
   };
 }
+
+/** 这台设备上次查到是管理员的账号编号。 */
+const LAST_ADMIN = 'qidian.admin.v1';
 
 const NETWORK = /NetworkError|Failed to fetch|Load failed|fetch failed|network/i;
 
@@ -279,18 +289,45 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
   });
 
   // 是不是管理员：每个账号在这次打开网页期间只查一次。游客（匿名身份）不查——管理员都是邮箱账号。
+  // 网络抖动查不到时多试几次；一直连不上，就照这台设备上次查到的（只影响显示哪些按钮，真正的权限由数据库管）。
   const adminOf = new Map<string, Promise<boolean>>();
+  const lastAdmin = {
+    is: (id: string) => {
+      try {
+        return !opts.storage && localStorage.getItem(LAST_ADMIN) === id;
+      } catch {
+        return false;
+      }
+    },
+    set: (id: string, yes: boolean) => {
+      if (opts.storage) return; // 接入点、另开的会话有自己的存处，里面不放别的
+      try {
+        if (yes) localStorage.setItem(LAST_ADMIN, id);
+        else if (localStorage.getItem(LAST_ADMIN) === id) localStorage.removeItem(LAST_ADMIN);
+      } catch {
+        /* 存不了就算了 */
+      }
+    },
+  };
   function isAdminUser(user: User): Promise<boolean> {
     if (user.is_anonymous) return Promise.resolve(false);
     let p = adminOf.get(user.id);
     if (!p) {
-      p = Promise.resolve(sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle()).then(({ data, error }) => {
-        if (error) {
-          adminOf.delete(user.id); // 查失败了下次再查
-          console.warn('查管理员身份失败：', error.message);
-        }
+      p = again(async () => {
+        const { data, error } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+        if (error) throw new Error(error.message);
         return !!data;
-      });
+      }).then(
+        (yes) => {
+          lastAdmin.set(user.id, yes);
+          return yes;
+        },
+        (e: Error) => {
+          adminOf.delete(user.id); // 查失败了下次再查
+          console.warn('查管理员身份失败：', e.message);
+          return lastAdmin.is(user.id);
+        },
+      );
       adminOf.set(user.id, p);
     }
     return p;
@@ -378,9 +415,16 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
       return JSON.stringify(Object.fromEntries(items));
     },
     async getSettings() {
-      const { data, error } = await sb.from('site_settings').select('comments_paused, invite_only').eq('id', 1).maybeSingle();
+      const read = async (columns: string) => (await sb.from('site_settings').select(columns).eq('id', 1).maybeSingle()) as { data: { comments_paused?: boolean; invite_only?: boolean; rate_limited?: boolean } | null; error: PostgrestError | null };
+      let { data, error } = await read('comments_paused, invite_only, rate_limited');
+      if (missingColumn(error)) ({ data, error } = await read('comments_paused, invite_only')); // 第八份迁移还没执行：没有次数限制的开关
       if (error) throw toCommentsError(error);
-      return { paused: !!data?.comments_paused, inviteOnly: !!data?.invite_only };
+      return { paused: !!data?.comments_paused, inviteOnly: !!data?.invite_only, rateLimited: data?.rate_limited ?? null };
+    },
+    async setRateLimited(on) {
+      const { error, data } = await sb.from('site_settings').update({ rate_limited: on, updated_at: new Date().toISOString() }).eq('id', 1).select('id');
+      if (error) throw toCommentsError(error);
+      if (!data?.length) throw new CommentsError('forbidden', '只有管理员能改全站开关。');
     },
     async setPaused(paused) {
       const { error, data } = await sb.from('site_settings').update({ comments_paused: paused, updated_at: new Date().toISOString() }).eq('id', 1).select('id');

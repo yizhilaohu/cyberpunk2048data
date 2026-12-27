@@ -25,6 +25,7 @@ import { composeRecords, countsText, nodeVersions, versionRecords, versionsBetwe
 import type { LightInput, LightRecord } from '../review/light.ts';
 import { ReviewDeskLazy } from '../review/lazy.tsx';
 import { versionChangesFile } from '../lib/review-paths.ts';
+import { steady } from '../lib/steady.ts';
 import { href, navigate, useRoute } from '../router.ts';
 import { siteAddress } from './AgentPage.tsx';
 
@@ -32,7 +33,7 @@ let indexCache: Promise<VersionsFile | null> | null = null;
 const diffCache = new Map<string, Promise<VersionDiffFile | null>>();
 
 /** 版本列表（整个网站打开期间取一次）。取不到（老网站没有这个文件）就当没有版本。 */
-export function loadVersions(fetcher: typeof fetch = fetch, site = siteAddress()): Promise<VersionsFile | null> {
+export function loadVersions(fetcher: typeof fetch = steady, site = siteAddress()): Promise<VersionsFile | null> {
   indexCache ??= fetcher(`${site}${VERSIONS_INDEX}`)
     .then((r) => (r.ok ? (r.json() as Promise<VersionsFile>) : null))
     .catch(() => {
@@ -42,7 +43,7 @@ export function loadVersions(fetcher: typeof fetch = fetch, site = siteAddress()
   return indexCache;
 }
 
-export function loadVersionDiff(commit: string, fetcher: typeof fetch = fetch, site = siteAddress()): Promise<VersionDiffFile | null> {
+export function loadVersionDiff(commit: string, fetcher: typeof fetch = steady, site = siteAddress()): Promise<VersionDiffFile | null> {
   let p = diffCache.get(commit);
   if (!p) {
     p = fetcher(`${site}${versionFile(commit)}`)
@@ -59,7 +60,7 @@ export function loadVersionDiff(commit: string, fetcher: typeof fetch = fetch, s
 const changesCache = new Map<string, Promise<unknown>>();
 
 /** 这个版本的修改清单（没查过的 JSON；老网站没有这个文件就是 null）。 */
-export function loadVersionChanges(commit: string, fetcher: typeof fetch = fetch, site = siteAddress()): Promise<unknown> {
+export function loadVersionChanges(commit: string, fetcher: typeof fetch = steady, site = siteAddress()): Promise<unknown> {
   let p = changesCache.get(commit);
   if (!p) {
     p = fetcher(`${site}${versionChangesFile(commit)}`)

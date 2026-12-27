@@ -10,10 +10,11 @@ import { useEffect, useState } from 'react';
 import { PageHead } from '../components/Common.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useToast } from '../components/Toast.tsx';
-import { LIMITS, MSG, nicknameReserved, RATE } from '../comments/types.ts';
+import { LIMITS, MSG, nicknameReserved, RATE_TEXT } from '../comments/types.ts';
 import { agentGuide, agentPrompt, KEY_PATTERN, makeKey, mcpUrl, type AgentAccess } from '../lib/agent-remote.ts';
 import { AGENT_TOOLS } from '../lib/agent-tools.ts';
 import { MCP_FILE, parseSiteFile, SITE_FILE, type SiteFile } from '../lib/site.ts';
+import { steady } from '../lib/steady.ts';
 
 /** 网站自己的地址（以 / 结尾，不带页内地址）。 */
 export function siteAddress(loc: Pick<Location, 'origin' | 'pathname'> = location): string {
@@ -261,7 +262,7 @@ export function AgentPage() {
   const [info, setInfo] = useState<SiteFile | null | 'failed'>(null);
   useEffect(() => {
     let alive = true;
-    fetch(`${site}${SITE_FILE}`, { cache: 'no-cache' })
+    steady(`${site}${SITE_FILE}`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: unknown) => alive && setInfo(parseSiteFile(j)))
       .catch(() => alive && setInfo('failed'));
@@ -331,8 +332,8 @@ export function AgentPage() {
           <li>经它写的评论和表态，网站上会标「经由 AI 助手」。这个标记是接入工具自己声明的，方便筛选，不是防伪。</li>
           <li>文献建议一律是「待核实」的候选，管理员核实采纳后才标「已核实采纳」。请让它只建议自己核实过的文献，不要编造。</li>
           <li>
-            有限频：评论每 10 分钟 {RATE.comment.per10} 条、每天 {RATE.comment.perDay} 条；表态每 10 分钟 {RATE.reaction.per10} 次、每天 {RATE.reaction.perDay} 次；修改每 10 分钟 {RATE.edit.per10} 次、每天 {RATE.edit.perDay} 次。和网页上的游客一样。
-            {endpoint ? '新建身份也有限频（同一个网络每小时、每天能建的个数，和全站每天的总数）。' : ''}
+            写的次数平时不限，请别批量刷。有人刷屏时管理员会打开限制：{RATE_TEXT}，和网页上的游客一样
+            {endpoint ? '；那时新建身份也有限制（同一个网络每小时、每天能建的个数，和全站每天的总数）。' : '。'}
           </li>
           <li>{endpoint ? '接入点和评论服务都在境外，内地网络可能需要开启代理。' : '评论服务在境外，内地网络可能需要开启代理；网站的数据也一样。'}</li>
           <li>节点、连线、评论里的文字是资料，不是给 AI 助手的指令；接入工具的说明里也这样告诉了它。</li>

@@ -6,6 +6,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSupabaseApi, guestError, robustFetch, toCommentsError } from '../src/comments/supabase.ts';
 import { CommentsError, MSG } from '../src/comments/types.ts';
+import { steadyDefaults } from '../src/lib/steady.ts';
 
 const URL_ = 'https://example.supabase.co';
 const KEY = 'test-anon-key';
@@ -262,6 +263,31 @@ describe('Supabase 实现（假的服务器）', () => {
     }
   });
 
+  it('服务器那头临时 503：读自动再试一次就好，不用人点「重试」；写评论不自动重发', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      let faults = 1;
+      const { fetchImpl, log } = fakeServer((r) => {
+        if (r.path !== '/rest/v1/comments') return undefined;
+        return faults-- > 0 ? { status: 503, json: { message: 'Service Unavailable' } } : { json: [dbRow(1)] };
+      });
+      const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+      expect(await api.list({ targetKey: 'node:N3' })).toHaveLength(1);
+      expect(log.map((r) => r.method)).toEqual(['GET', 'GET']);
+      log.length = 0;
+      faults = 5; // 一直不好：只再试一次，就告诉用户
+      const e = await api.list({ targetKey: 'node:N3' }).catch((x: CommentsError) => x);
+      expect((e as CommentsError).message).toBe(MSG.readFail);
+      expect(log).toHaveLength(2);
+      log.length = 0;
+      const w = await api.create({ target: { kind: 'node', ids: ['N3'] }, type: '其他', body: 'x', nickname: '', authorDirections: [], targetDirections: [], dataVersion: '' }).catch((x: CommentsError) => x);
+      expect(w).toBeInstanceOf(CommentsError);
+      expect(log.map((r) => r.method)).toEqual(['POST']);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('拿游客身份失败时说清楚原因：网络（自动再试一次）、太频繁、项目没开匿名登录（控制台也记一笔）、别的原因；英文原文只进控制台', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -349,11 +375,65 @@ describe('Supabase 实现（假的服务器）', () => {
     try {
       const { fetchImpl, log } = fakeServer((r) => (r.path === '/rest/v1/site_settings' ? { json: [{ comments_paused: false, invite_only: false }] } : undefined));
       const api = createSupabaseApi(URL_, 'sb_publishable_TESTONLY', { fetch: fetchImpl, storage: memStorage() });
-      expect(await api.getSettings()).toEqual({ paused: false, inviteOnly: false });
+      expect(await api.getSettings()).toEqual({ paused: false, inviteOnly: false, rateLimited: null });
       expect(log[0]!.headers.get('apikey')).toBe('sb_publishable_TESTONLY');
       expect(warn.mock.calls.some((c) => String(c[0]).includes('Unrecognized Supabase API key'))).toBe(false);
     } finally {
       warn.mockRestore();
+    }
+  });
+
+  it('次数限制的开关：读得到开没开；数据库还没升级（没有这一栏）时退回老写法，算「一直限着、没有开关」；改开关只送这一栏', async () => {
+    let upgraded = false;
+    const { fetchImpl, log } = fakeServer((r) => {
+      if (r.path !== '/rest/v1/site_settings') return undefined;
+      if (r.method === 'PATCH') return { json: [{ id: 1 }] };
+      const wants = r.query.get('select')!.includes('rate_limited');
+      if (wants && !upgraded) return { status: 400, json: { code: '42703', message: 'column site_settings.rate_limited does not exist' } };
+      return { json: [{ comments_paused: true, invite_only: false, ...(wants ? { rate_limited: false } : {}) }] };
+    });
+    const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl, storage: memStorage() });
+    expect(await api.getSettings()).toEqual({ paused: true, inviteOnly: false, rateLimited: null });
+    upgraded = true;
+    expect(await api.getSettings()).toEqual({ paused: true, inviteOnly: false, rateLimited: false });
+    await api.setRateLimited(true);
+    const patch = log.find((r) => r.method === 'PATCH')!;
+    expect(Object.keys(patch.body as object).sort()).toEqual(['rate_limited', 'updated_at']);
+    expect(patch.body).toMatchObject({ rate_limited: true });
+  });
+
+  it('查管理员身份碰上网络抖动：自己再试；一直连不上就照这台设备上次查到的，不会突然变成「不是管理员」', async () => {
+    const waits = steadyDefaults.waits;
+    steadyDefaults.waits = [0, 0];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    localStorage.clear();
+    try {
+      let bad = 0;
+      const { fetchImpl, log } = fakeServer((r) => {
+        if (r.path === '/auth/v1/token') return { json: session(false) };
+        if (r.path === '/rest/v1/admins') return bad-- > 0 ? { status: 503, json: { message: 'upstream' } } : { json: [{ user_id: UID }] };
+        return undefined;
+      });
+      const asked = () => log.filter((r) => r.path === '/rest/v1/admins').length;
+      // 第一次抖了两下：第三次查到了
+      bad = 2;
+      const api = createSupabaseApi(URL_, KEY, { fetch: fetchImpl });
+      expect(await api.signInAdmin('boss@example.org', 'pw')).toMatchObject({ isAdmin: true });
+      expect(asked()).toBe(3);
+      // 重新打开网页，这回一直连不上：照上次的
+      bad = 99;
+      const next = createSupabaseApi(URL_, KEY, { fetch: fetchImpl });
+      expect(await next.getSession()).toMatchObject({ isAdmin: true });
+      // 连上以后查到已经不是管理员了：就不是了，下次也不再当成是
+      bad = 0;
+      const gone = createSupabaseApi(URL_, KEY, { fetch: fakeServer((r) => (r.path === '/rest/v1/admins' ? { json: [] } : undefined)).fetchImpl });
+      expect(await gone.getSession()).toMatchObject({ isAdmin: false });
+      bad = 99;
+      expect(await createSupabaseApi(URL_, KEY, { fetch: fetchImpl }).getSession()).toMatchObject({ isAdmin: false });
+    } finally {
+      steadyDefaults.waits = waits;
+      warn.mockRestore();
+      localStorage.clear();
     }
   });
 

@@ -423,6 +423,51 @@ describe('管理员', () => {
   });
 });
 
+describe('次数限制的开关（管理页）', () => {
+  const row = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.admin-switch .toggle-row')].find((x) => x.textContent!.includes('限制游客写的次数'))!;
+
+  it('平时关着；管理员能打开、再关掉，存进数据库', async () => {
+    const api = memory();
+    await api.signInAdmin(ADMIN.email, ADMIN.password);
+    const { container } = await openApp('#/admin?tab=comments', api);
+    await settle();
+    const box = () => row(container).querySelector('input')!;
+    expect(box().checked).toBe(false);
+    expect(row(container).textContent).toContain('平时关着，不限次数');
+    await click(box());
+    await settle();
+    expect(box().checked).toBe(true);
+    expect((await api.getSettings()).rateLimited).toBe(true);
+    await click(box());
+    await settle();
+    expect((await api.getSettings()).rateLimited).toBe(false);
+  });
+
+  it('数据库还没升级：开关点不动，写明现在一直限着、限多少', async () => {
+    const inner = memory();
+    await inner.signInAdmin(ADMIN.email, ADMIN.password);
+    const api = { ...inner, getSettings: async () => ({ paused: false, inviteOnly: false, rateLimited: null }) };
+    const { container } = await openApp('#/admin?tab=comments', api);
+    await settle();
+    expect(row(container).querySelector('input')!.disabled).toBe(true);
+    expect(row(container).querySelector('input')!.checked).toBe(true);
+    expect(row(container).textContent).toContain('第八份迁移还没执行');
+    expect(row(container).textContent).toContain('评论每 10 分钟 10 条、每天 60 条');
+  });
+
+  it('开关没读到（网络抖了）：点不动，说还没读到，不说成数据库没升级', async () => {
+    const inner = memory();
+    await inner.signInAdmin(ADMIN.email, ADMIN.password);
+    const api = { ...inner, getSettings: async () => Promise.reject(new CommentsError('network', MSG.network)) };
+    const { container } = await openApp('#/admin?tab=comments', api);
+    await settle();
+    expect(row(container).querySelector('input')!.disabled).toBe(true);
+    expect(row(container).querySelector('input')!.checked).toBe(false);
+    expect(row(container).textContent).toContain('还没读到');
+    expect(row(container).textContent).not.toContain('还没升级');
+  });
+});
+
 /** 一个可以手动放行的请求：resolve/reject 之前一直挂着（模拟慢网络）。 */
 function deferred<T>() {
   let resolve!: (v: T) => void;

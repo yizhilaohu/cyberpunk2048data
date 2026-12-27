@@ -20,6 +20,7 @@ import type { MarkStore } from './marks.ts';
 import { workerRunner, planPr, type PrRunner } from './pr-run.ts';
 import type { PrProgress } from './pr-compute.ts';
 import { CHANGES_INDEX, type ChangesIndex } from '../lib/review-paths.ts';
+import { steady } from '../lib/steady.ts';
 import { siteAddress } from '../pages/AgentPage.tsx';
 import { changesOf } from './comments.ts';
 import { readSummaries, saveSummary } from './summary.ts';
@@ -68,7 +69,7 @@ interface VersionRow {
 
 let indexCache: Promise<ChangesIndex | null> | null = null;
 function loadChangesIndex(): Promise<ChangesIndex | null> {
-  indexCache ??= fetch(`${siteAddress()}${CHANGES_INDEX}`)
+  indexCache ??= steady(`${siteAddress()}${CHANGES_INDEX}`)
     .then((r) => (r.ok ? (r.json() as Promise<ChangesIndex>) : null))
     .catch(() => {
       indexCache = null;

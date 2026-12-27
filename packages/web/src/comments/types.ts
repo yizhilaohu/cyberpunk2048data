@@ -50,13 +50,14 @@ export const LIMITS = {
   members: 60,
 } as const;
 
-/** 限频（和数据库的触发器一致）：每 10 分钟、每天的次数。 */
+/** 游客写的次数限制打开时的数（和数据库的 check_rate 一致）：每 10 分钟、每天最多几次。平时关着，不限次数。 */
 export const RATE = {
   comment: { per10: 10, perDay: 60, what: '评论' },
   reaction: { per10: 60, perDay: 300, what: '表态' },
   edit: { per10: 30, perDay: 100, what: '修改' },
 } as const;
 export type RateKind = keyof typeof RATE;
+export const RATE_TEXT = `评论每 10 分钟 ${RATE.comment.per10} 条、每天 ${RATE.comment.perDay} 条；表态每 10 分钟 ${RATE.reaction.per10} 次、每天 ${RATE.reaction.perDay} 次；修改每 10 分钟 ${RATE.edit.per10} 次、每天 ${RATE.edit.perDay} 次`;
 
 /** 对象的规范写法，和数据库的 app_private.target_key_of 一样：一组节点去重、按编号排序。 */
 export function targetKey(t: Target): string {
@@ -218,6 +219,8 @@ export interface Session {
 export interface Settings {
   paused: boolean;
   inviteOnly: boolean;
+  /** 限不限游客写的次数（见 RATE）。null 是数据库还没升级（第八份迁移没执行）：老规则一直限着，没有开关。没有这一项：还没读到。 */
+  rateLimited?: boolean | null;
 }
 
 export interface NewComment {
@@ -291,6 +294,8 @@ export interface CommentsApi {
   separateSession?(email: string, password: string): Promise<string>;
   getSettings(): Promise<Settings>;
   setPaused(paused: boolean): Promise<void>;
+  /** 开、关游客写的次数限制（只有管理员能改）。 */
+  setRateLimited(on: boolean): Promise<void>;
   stats(): Promise<Map<string, Stats>>;
   list(q: ListQuery): Promise<CommentRow[]>;
   create(c: NewComment): Promise<CommentRow>;

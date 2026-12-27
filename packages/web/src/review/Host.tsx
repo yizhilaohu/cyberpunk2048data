@@ -100,10 +100,10 @@ export function resetMarkStores(): void {
 export function useMarkStore(): MarkStore | null {
   const { session, api } = useComments();
   const store = useMemo(() => (session?.isAdmin && !session.isAnonymous ? markStoreFor(session.userId, api) : null), [session, api]);
-  // 回到这个标签页、离开这个标签页、网络恢复时，把还没传的再传一次。
+  // 离开这个标签页时把没传的赶紧传掉；回到这个标签页、网络恢复时接着读、接着传（见 resume）。
   useEffect(() => {
     if (!store) return;
-    const retry = () => void store.flush();
+    const retry = () => void (document.visibilityState === 'hidden' ? store.flush() : store.resume());
     window.addEventListener('online', retry);
     document.addEventListener('visibilitychange', retry);
     return () => {

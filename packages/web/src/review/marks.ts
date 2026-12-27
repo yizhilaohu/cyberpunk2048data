@@ -3,7 +3,7 @@
  *
  * - 先存本机（localStorage，按管理员账号分开），再传到数据库（第七份迁移的 review_marks）。
  * - 数据库还没升级：只存本机，页面上写明「只存在这台电脑上」；升级以后第一次打开，把本机的传上去。
- * - 连不上：先存本机，连上再传（下次改标记、回到这个标签页、网络恢复时再试）。
+ * - 连不上：先存本机，隔一会儿自己再试（下次改标记、回到这个标签页、网络恢复时也马上再试）。
  * - 别的审核员的标记、数据库里的抽查意见、「你以前标过，后来又改了」的旧标记，都从数据库读（只读）。
  * 看过哪张卡（列表里变淡）只记在本机。
  */
@@ -48,6 +48,10 @@ export interface MarkStoreOptions {
   now?: () => string;
   /** 改了标记以后隔多久传（毫秒）。 */
   flushDelay?: number;
+  /** 测试用：连不上以后隔多久再试（毫秒）。 */
+  retryDelay?: number;
+  /** 离上次读多久以后，回到这个页面时要再读一遍（毫秒）。 */
+  staleAfter?: number;
   /** 演示模式：不连数据库，页面上写明。 */
   demo?: boolean;
 }
@@ -55,6 +59,8 @@ export interface MarkStoreOptions {
 const KEY = 'qidian.review.marks.v1:';
 const SEEN = 'qidian.review.seen.v1:';
 const SEEN_MAX = 30_000;
+/** 连不上以后隔多久再试（毫秒）；试过几次还不行，就按最后一个数一直试下去。 */
+const RETRY = [3_000, 8_000, 20_000, 60_000];
 
 export class MarkStore {
   private mine = new Map<string, LocalMark>();
@@ -65,6 +71,12 @@ export class MarkStore {
   private listeners = new Set<() => void>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private flushing: Promise<void> | null = null;
+  private retry: ReturnType<typeof setTimeout> | null = null;
+  private failures = 0;
+  /** 最后要读的一批（指纹、记录）；没读成就记在 unread，再试的时候先把它读回来。 */
+  private asked: [readonly string[], readonly string[]] | null = null;
+  private unread: [readonly string[], readonly string[]] | null = null;
+  private readAt = 0;
   private readonly now: () => string;
   readonly canSave: boolean;
   readonly demo: boolean;
@@ -188,21 +200,29 @@ export class MarkStore {
   /** 读一批指纹上的标记（我的、别人的）、抽查意见和旧标记；第一次连上时顺带把本机还没传的都传上去。 */
   async pull(fps: readonly string[], records: readonly string[]): Promise<void> {
     if (!this.o.remote || this.state === 'not-ready') return;
+    const ask: [readonly string[], readonly string[]] = [fps, records];
+    this.asked = ask;
+    // 开始读的时候已经传上去的：读完库里却没有，就是在别的设备上取消了。读的路上才标、才传的不算。
+    const settled = fps.map((fp) => this.mine.get(fp)).filter((m): m is LocalMark => !!m && !m.dirty);
     try {
       const r = await this.o.remote.get(fps, records);
+      if (this.asked === ask) this.unread = null;
+      this.readAt = Date.now();
       this.others.clear();
       this.dbHints.clear();
       this.staleRows.clear();
       for (const m of r.marks) {
         if (m.mine) {
           const local = this.mine.get(m.fingerprint);
-          if (!local || !local.dirty || local.at <= m.updated_at) this.mine.set(m.fingerprint, fromRow(m));
+          if (!local || Date.parse(local.at) <= Date.parse(m.updated_at)) this.mine.set(m.fingerprint, fromRow(m));
         } else {
           const l = this.others.get(m.fingerprint) ?? [];
           l.push({ label: m.reviewer_label ?? '另一位审核员', verdict: m.verdict, note: m.note, at: m.updated_at });
           this.others.set(m.fingerprint, l);
         }
       }
+      const found = new Set(r.marks.filter((m) => m.mine).map((m) => m.fingerprint));
+      for (const m of settled) if (!found.has(m.fp) && this.mine.get(m.fp) === m) this.mine.delete(m.fp);
       for (const h of r.hints) {
         const l = this.dbHints.get(h.fingerprint) ?? [];
         l.push(h);
@@ -213,13 +233,23 @@ export class MarkStore {
         l.push(fromRow(m));
         this.staleRows.set(m.record, l);
       }
-      this.state = 'synced';
+      this.done();
       this.persist();
       this.changed();
       if ([...this.mine.values()].some((m) => m.dirty)) await this.flush();
     } catch (e) {
+      if (this.asked === ask) this.unread = ask;
       this.fail(e);
     }
+  }
+
+  /**
+   * 回到这个页面、网络恢复、约好的再试：上次没读成的先读，读成了接着传。
+   * 离上次读有一阵了也再读一遍：可能在另一台设备上标过。
+   */
+  resume(): Promise<void> {
+    const u = this.unread ?? (Date.now() - this.readAt >= (this.o.staleAfter ?? 60_000) ? this.asked : null);
+    return u ? this.pull(u[0], u[1]) : this.flush();
   }
 
   /** 把本机还没传的标记传上去。正在传的时候再叫一次，等的是同一趟；那一趟会把路上新标的也接着传完。 */
@@ -236,17 +266,22 @@ export class MarkStore {
     const dirty = () => [...this.mine.values()].filter((m) => m.dirty).slice(0, 2000);
     try {
       for (let part = dirty(); part.length; part = dirty()) {
-        await this.o.remote!.save(part.map(toRow));
+        // 时间以库里记的为准：两台设备的钟可能不一样快，比谁更新时要按同一个钟。
+        const kept = new Map((await this.o.remote!.save(part.map(toRow))).map((x) => [x.fingerprint, x.updated_at]));
         for (const m of part) {
           // 路上又改过的已经换成了新的一条，还算没传，下一轮接着传。
           if (this.mine.get(m.fp) !== m) continue;
           if (!m.verdict && !m.note) this.mine.delete(m.fp);
-          else this.mine.set(m.fp, { ...m, dirty: false });
+          else this.mine.set(m.fp, { ...m, at: kept.get(m.fp) ?? m.at, dirty: false });
         }
-        this.state = 'synced';
+        this.done();
         this.persist();
         this.changed();
       }
+      // 传得上去说明网通了：之前没读成的顺便读回来（别处标过的、别的审核员标的）。
+      const u = this.unread;
+      this.unread = null;
+      if (u) void this.pull(u[0], u[1]);
     } catch (e) {
       this.fail(e);
     } finally {
@@ -254,9 +289,23 @@ export class MarkStore {
     }
   }
 
+  /** 连上了：之前约好的再试不用了。 */
+  private done(): void {
+    this.state = 'synced';
+    this.failures = 0;
+    if (this.retry) clearTimeout(this.retry);
+    this.retry = null;
+  }
+
   private fail(e: unknown): void {
     this.state = e instanceof CommentsError && e.code === 'off' ? 'not-ready' : 'offline';
     this.changed();
+    if (this.state !== 'offline' || this.retry) return;
+    const wait = RETRY[Math.min(this.failures++, RETRY.length - 1)]!;
+    this.retry = setTimeout(() => {
+      this.retry = null;
+      void this.resume();
+    }, this.o.retryDelay ?? wait);
   }
 
   /** 本机还没传上去的有几条。 */

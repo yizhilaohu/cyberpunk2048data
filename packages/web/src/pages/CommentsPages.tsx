@@ -17,7 +17,7 @@ import { useComments } from '../comments/CommentsContext.tsx';
 import { DEMO_ADMIN } from '../comments/config.ts';
 import { ackText, downloadXlsx } from '../comments/export.ts';
 import { goneText, KIND_LABEL, rowTarget, rowTouchesEnding, rowTouchesGroup, targetHref, targetLabel } from '../comments/target.ts';
-import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, isAgentSource, type CommentRow, type Target } from '../comments/types.ts';
+import { COMMENT_STATUSES, COMMENT_TYPES, type CommentRow, CommentsError, isAgentSource, RATE_TEXT, type Target } from '../comments/types.ts';
 import { useData, useHistory } from '../data/DataContext.tsx';
 import { directionInfo, skillTitle, type GraphModel } from '../lib/model.ts';
 import { href, replaceParams, useRoute } from '../router.ts';
@@ -462,6 +462,16 @@ function AdminConsole({ nav }: { nav?: ReactNode }) {
       toast(e instanceof CommentsError ? e.message : '没能改开关。', 'warn');
     }
   };
+  const toggleRate = async () => {
+    try {
+      const next = !settings.rateLimited;
+      await api!.setRateLimited(next);
+      applySettings({ ...settings, rateLimited: next });
+      toast(next ? '次数限制已打开。' : '次数限制已关掉：游客写评论不限次数。');
+    } catch (e) {
+      toast(e instanceof CommentsError ? e.message : '没能改开关。', 'warn');
+    }
+  };
 
   return (
     <div className="page page-admin">
@@ -486,6 +496,19 @@ function AdminConsole({ nav }: { nav?: ReactNode }) {
           <span>
             <strong>暂停所有评论</strong>
             <span className="muted small">打开后游客不能评论和表态（管理员不受影响）。「只允许持邀请码的人评论」的开关在数据库里，现在{settings.inviteOnly ? '开着' : '关着'}。</span>
+          </span>
+        </label>
+        <label className="toggle-row">
+          <input type="checkbox" checked={settings.rateLimited === null || !!settings.rateLimited} disabled={typeof settings.rateLimited !== 'boolean'} onChange={() => void toggleRate()} />
+          <span>
+            <strong>限制游客写的次数</strong>
+            <span className="muted small">
+              {settings.rateLimited === undefined
+                ? '还没读到现在开没开。一直这样的话，刷新一次再看。'
+                : settings.rateLimited === null
+                  ? `数据库还没升级（第八份迁移还没执行），现在一直限着：每人${RATE_TEXT}。`
+                  : `平时关着，不限次数；有人刷屏时再打开。打开后每人${RATE_TEXT}（管理员不受影响）。`}
+            </span>
           </span>
         </label>
       </div>

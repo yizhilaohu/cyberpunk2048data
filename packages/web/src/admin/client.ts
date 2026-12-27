@@ -8,6 +8,7 @@ import type { ChangedRecord, ResponseSetting } from '../lib/comment-loop.ts';
 import type { DraftReview } from '../lib/graph-edit.ts';
 import { makeAdminKey } from '../lib/agent-remote.ts';
 import { seal, sha256Hex } from '../lib/secure.ts';
+import { steady } from '../lib/steady.ts';
 
 export interface AdminKeyRow {
   id: number;
@@ -93,7 +94,7 @@ export interface AdminClientOptions {
 const NETWORK = '连不上接入点（在境外，内地网络可能需要开启代理）。';
 
 export function createAdminClient(o: AdminClientOptions): AdminClient {
-  const get = o.fetch ?? ((i, init) => fetch(i, init));
+  const get = o.fetch ?? steady;
   const base = `${o.endpoint.replace(/\/+$/, '')}/admin`;
   async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
     const token = await o.token();

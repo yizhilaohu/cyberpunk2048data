@@ -1,7 +1,7 @@
 /**
  * 假的 GitHub（不联网）：几个提交各有一份文件（路径 → 文本），几个打开着的 PR。
  * 认 api.github.com 的 PR 列表、单个 PR、合并基点、分支、文件树，和 raw.githubusercontent.com 的文件内容；
- * 记下每个请求（测试看走了哪条路、文件有没有重复下载）。
+ * 记下每个请求（测试看走了哪条路、文件有没有重复下载）。能照着安排出错：503、断线、内容不完整。
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -55,7 +55,7 @@ export function cleanDataset(): Dataset {
   return ds;
 }
 
-const blobSha = (text: string) => createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
+export const blobSha = (text: string) => createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
 let n = 0;
 export const commitSha = (label: string) => createHash('sha1').update(`commit ${label} ${n++}`).digest('hex');
 
@@ -75,6 +75,16 @@ export class FakeGitHub {
   requests: string[] = [];
   /** 带令牌的请求一律回这个状态（测试令牌被拒）。 */
   rejectToken = 0;
+  /** 安排出错：raw 的文件路径，或 blobs（按编号取内容）→ 依次怎么出错，用完就正常。503 这类是状态码，0 是断线，-1 是内容少了一截。 */
+  faults = new Map<string, number[]>();
+
+  private serve(key: string, text: string | undefined): Response {
+    const f = this.faults.get(key)?.shift();
+    if (f === 0) throw new TypeError('Load failed');
+    if (f && f > 0) return new Response('出错了', { status: f });
+    if (text === undefined) return new Response('404', { status: 404 });
+    return new Response(f === -1 ? text.slice(0, text.length >> 1) : text);
+  }
 
   add(c: FakeCommit, branch?: string): string {
     this.commits.set(c.sha, c);
@@ -99,8 +109,8 @@ export class FakeGitHub {
     const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
     if (url.hostname === 'raw.githubusercontent.com') {
       const [, , , commit, ...rest] = url.pathname.split('/');
-      const text = this.commits.get(commit!)?.files.get(rest.map(decodeURIComponent).join('/'));
-      return text === undefined ? new Response('404', { status: 404 }) : new Response(text);
+      const path = rest.map(decodeURIComponent).join('/');
+      return this.serve(path, this.commits.get(commit!)?.files.get(path));
     }
     if (url.hostname !== 'api.github.com') return new Response('不认识的地址', { status: 404 });
     if (auth && this.rejectToken) return json({ message: 'Resource not accessible by personal access token' }, this.rejectToken);
@@ -120,6 +130,9 @@ export class FakeGitHub {
     if ((m = /^\/git\/ref\/heads\/(.+)$/.exec(p))) {
       const s = this.branches.get(decodeURIComponent(m[1]!));
       return s ? json({ object: { sha: s } }) : json({ message: 'Not Found' }, 404);
+    }
+    if ((m = /^\/git\/blobs\/([0-9a-f]{40})$/.exec(p))) {
+      return this.serve('blobs', [...this.commits.values()].flatMap((c) => [...c.files.values()]).find((t) => blobSha(t) === m![1]));
     }
     if ((m = /^\/git\/trees\/([0-9a-f]{40})$/.exec(p))) {
       const c = this.commits.get(m[1]!);
