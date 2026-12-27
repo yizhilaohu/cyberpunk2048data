@@ -116,7 +116,6 @@ export function ReviewList({ reader: given, client }: { reader?: PrReader; clien
   }, [admin.loading, admin.client]);
   // 打开着的 PR
   useEffect(() => {
-    if (!reader) return;
     let alive = true;
     reader.pulls().then(
       (x) => alive && setPulls(x),
@@ -182,7 +181,7 @@ export function ReviewList({ reader: given, client }: { reader?: PrReader; clien
       <section>
         <div className="rv-src-h">
           <h2>GitHub 上打开着的 PR</h2>
-          {reader ? <span className="muted small">读自{reader.via()}</span> : null}
+          <span className="muted small">读自{reader.via()}</span>
         </div>
         {pulls === null ? (
           <p className="muted">正在读取……</p>
@@ -281,7 +280,6 @@ export function PrPage({ n, reader: given, runner }: { n: number; reader?: PrRea
   const [step, setStep] = useState<PrProgress | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!reader) return;
     let alive = true;
     setState(null);
     setStep(null);

@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 /**
  * 审核台的 PR 来源，从头到尾（假 GitHub，不联网）：读 PR → 合并基点 → 文件树 → 只下载 blob 不一样的文件 → 清单 → 页面。
- * 另测：接入点用不了时浏览器直接读；数据里混进格式不对的行、脚本文字、奇怪的链接；文件太大；
+ * 另测：浏览器直接读和接入点两条路怎么配合；数据里混进格式不对的行、脚本文字、奇怪的链接；文件太大；
  * 手机线路抖动（某个文件 503、断线、内容不完整）时自己再试，点「重试」只取缺的。
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ChangeList, Dataset } from '@cyberpunk2048data/graph-core';
-import { BLOB_TRIES, directReader, endpointReader, fallbackReader, GitHubReadError, rawBlobs, FILE_MAX_BYTES, type PrReader } from '../src/review/github.ts';
+import { BLOB_TRIES, directReader, eitherReader, eitherWaits, endpointReader, GitHubReadError, rawBlobs, FILE_MAX_BYTES, type PrReader } from '../src/review/github.ts';
 import { computePr } from '../src/review/pr-compute.ts';
 import { stackOf } from '../src/lib/pr-stack.ts';
 import { inlineRunner, planPr } from '../src/review/pr-run.ts';
@@ -95,18 +95,6 @@ describe('PR 的清单', () => {
     expect(paths.filter((p) => p === 'data/graph/endings.jsonl')).toHaveLength(1);
     // 节点文件四个提交里各不一样（两个 PR 头，main 的合并基点和现在）：各取一次
     expect(paths.filter((p) => p === 'data/graph/nodes/01.jsonl')).toHaveLength(4);
-  });
-
-  it('接入点用不了（没登录、被拒）：改为浏览器直接读，页面上写明从哪里读的', async () => {
-    const { gh } = world();
-    const refuse = (async () => new Response(JSON.stringify({ error: '要用网站管理员登录的令牌' }), { status: 401 })) as typeof fetch;
-    const reader = fallbackReader(endpointReader('https://x.supabase.co/functions/v1/agent', async () => 'eyJ.a.b', refuse), directReader(gh.fetch, REPO));
-    const { list } = await run(gh, 1, 'single', reader);
-    expect(list.counts.nodes.added).toBe(1);
-    expect(reader.via()).toBe('GitHub（浏览器直接读）');
-    // 「没有这个 PR」不换路：换了也一样
-    const missing = await planPr(reader, 99, 'single').catch((e: Error) => e);
-    expect((missing as Error).message).toContain('没有这个');
   });
 
   it('PR 改了体检设置：改后那一边按 PR 里的级别体检，总览里写明设置也改了', async () => {
@@ -233,17 +221,95 @@ describe('手机线路抖动', () => {
     // 同时取 6 个；头两个失败时还没到三个，那两条线会各再拿一个
     expect(asked).toBeLessThanOrEqual(8 * BLOB_TRIES.length);
   });
+});
 
-  it('接入点和直接读都没读成：下次再从接入点试起，不会一直卡在直接读那条路上', async () => {
+describe('读 GitHub 的两条路：浏览器直接读、接入点', () => {
+  const keep = eitherWaits.patience;
+  afterEach(() => void (eitherWaits.patience = keep));
+  /** 记下走了哪条路的读法；how 决定这条路现在怎么样。 */
+  function paths(gh: FakeGitHub) {
+    const seen: string[] = [];
+    const path = (name: string, how: () => Promise<void>): PrReader => {
+      const r = directReader(gh.fetch, REPO);
+      const go = <A extends unknown[], T>(f: (...a: A) => Promise<T>) => async (...args: A): Promise<T> => (seen.push(name), await how(), f(...args));
+      return { pulls: go(r.pulls), pull: go(r.pull), compare: go(r.compare), ref: go(r.ref), tree: go(r.tree), repo: r.repo, via: () => name };
+    };
+    return { seen, path };
+  }
+  const fine = async () => undefined;
+  const fail = (message: string, status: number) => async () => Promise.reject(new GitHubReadError(message, status));
+  const usedUp = fail('GitHub 的读取次数用完了（不带令牌每小时 60 次），过一会儿再试。', 429);
+
+  it('平时直接读，不去麻烦接入点；没有这个 PR 就是没有，也不去问接入点', async () => {
     const { gh } = world();
-    let up = false;
-    const viaEndpoint: PrReader = { ...directReader(gh.fetch, REPO), pulls: async () => (up ? directReader(gh.fetch, REPO).pulls() : Promise.reject(new GitHubReadError('接入点出错（502）。', 502))), via: () => '接入点' };
-    const used = { ...directReader(gh.fetch, REPO), pulls: async () => Promise.reject(new GitHubReadError('GitHub 的读取次数用完了', 429)) };
-    const reader = fallbackReader(viaEndpoint, used);
-    expect(((await reader.pulls().catch((x: Error) => x)) as Error).message).toContain('用完了');
-    up = true;
+    const { seen, path } = paths(gh);
+    const reader = eitherReader(path('直接读', fine), path('接入点', fine));
+    const { list } = await run(gh, 1, 'single', reader);
+    expect(list.counts.nodes.added).toBe(1);
+    expect(reader.via()).toBe('直接读');
+    const missing = await planPr(reader, 99, 'single').catch((e: Error) => e);
+    expect((missing as Error).message).toContain('没有这个');
+    expect(new Set(seen)).toEqual(new Set(['直接读']));
+  });
+
+  it('直接读的次数用完了：马上让接入点读，读成以后先走接入点，不再每次先碰一回壁', async () => {
+    const { gh } = world();
+    const { seen, path } = paths(gh);
+    const reader = eitherReader(path('直接读', usedUp), path('接入点', fine));
+    const { list } = await run(gh, 1, 'single', reader);
+    expect(list.counts.nodes.added).toBe(1);
+    expect(reader.via()).toBe('接入点');
+    seen.length = 0;
+    await reader.pulls();
+    expect(seen).toEqual(['接入点']);
+  });
+
+  it('直接读一直没回应：过一会儿接入点也去读，谁先读到用谁的，不干等', async () => {
+    eitherWaits.patience = 5;
+    const { gh } = world();
+    const { path } = paths(gh);
+    const reader = eitherReader(path('直接读', () => new Promise(() => undefined)), path('接入点', fine));
     expect(await reader.pulls()).toHaveLength(2);
     expect(reader.via()).toBe('接入点');
+  });
+
+  it('没登录、接入点也走不了：报直接读的错（那才是原因）；两条路里只要有一条好了，再点「重试」就行', async () => {
+    const { gh } = world();
+    const { path } = paths(gh);
+    let how: () => Promise<void> = usedUp;
+    const reader = eitherReader(path('直接读', usedUp), path('接入点', () => how()));
+    how = fail('没有登录管理员，或者网站没配接入点。', 401);
+    expect(((await reader.pulls().catch((x: Error) => x)) as Error).message).toContain('用完了');
+    how = fine;
+    expect(await reader.pulls()).toHaveLength(2);
+  });
+
+  it('接入点回 401：读法说清楚是没登录', async () => {
+    const refuse = (async () => new Response(JSON.stringify({ error: '要用网站管理员登录的令牌' }), { status: 401 })) as typeof fetch;
+    const e = await endpointReader('https://x.supabase.co/functions/v1/agent', async () => 'eyJ.a.b', refuse).pulls().catch((x: GitHubReadError) => x);
+    expect([(e as GitHubReadError).status, (e as GitHubReadError).message]).toEqual([401, '要用网站管理员登录的令牌']);
+  });
+
+  it('能一起问的一起问：不管比哪种，三个来回以内就把 PR、合并基点、文件树都读齐，同一棵树不读两遍', async () => {
+    const { gh } = world();
+    for (const [n, mode] of [[1, 'single'], [2, 'single'], [2, 'stack']] as const) {
+      const r = directReader(gh.fetch, REPO);
+      let round = 0;
+      const calls: string[] = [];
+      let last = 0;
+      const slow = <A extends unknown[], T>(name: string, f: (...a: A) => Promise<T>) => async (...args: A): Promise<T> => {
+        const mine = round + 1;
+        calls.push(`${name} ${args.join(' ')}`);
+        const x = await f(...args);
+        await new Promise((ok) => setTimeout(ok, 15));
+        round = Math.max(round, mine);
+        last = Math.max(last, mine);
+        return x;
+      };
+      await planPr({ ...r, pulls: slow('列表', r.pulls), pull: slow('PR', r.pull), compare: slow('比较', r.compare), ref: slow('分支', r.ref), tree: slow('树', r.tree) }, n, mode);
+      expect([n, mode, last <= 3]).toEqual([n, mode, true]);
+      expect(new Set(calls).size).toBe(calls.length);
+    }
   });
 });
 

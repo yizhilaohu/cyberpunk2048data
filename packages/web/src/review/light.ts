@@ -5,7 +5,7 @@
  * 和完整的清单比，少了：前后总数、体检、删线后还通不通、连带影响、引用和文献。指纹的算法一样（graph-core 的 Fingerprints），
  * 所以单条记录的标记在完整清单里也认得；卡片按同样的规矩分（新节点带它的新线、删掉的节点带连带删掉的线）。
  */
-import { cardFingerprint, compareIds, Fingerprints, isPersistentNote, newTexts, parseChangeLog, removedForOrderText, type Card, type CardRecord, type ChangeList, type ChangeSource, type EdgeLite, type Hint, type NodeLite, type Rec, type RecordKind } from '@cyberpunk2048data/graph-core';
+import { cardFingerprint, compareIds, Fingerprints, isPersistentNote, newTexts, parseChangeLog, removedForOrderText, removedOverOrder, type Card, type CardRecord, type ChangeList, type ChangeSource, type EdgeLite, type Hint, type NodeLite, type Rec, type RecordKind } from '@cyberpunk2048data/graph-core';
 import type { GraphContext } from '../lib/change-graph.ts';
 import { edgeSide } from './model.ts';
 
@@ -242,8 +242,10 @@ export function lightChangeList(input: LightInput): ChangeList {
     const rc = r.fields.find((f) => f.key === 'relation');
     if (r.state === 'modified' && rc) for (const c of cards.filter((k) => k.records.some((x) => x.id === r.id && x.kind === 'edge'))) c.hints.push({ by: 'rule', code: 'relation-changed', ...(c.anchor !== r.id ? { ref: r.id } : {}), text: `${r.id} 的关系从「${String(rc.before ?? '（空）')}」改成了「${String(rc.after ?? '（空）')}」` });
   }
-  // 删之前年份倒着的线：看不出终点是不是持续型的不提示。
+  // 删之前年份倒着的线：删除理由说的是别的事的不提示；看不出终点是不是持续型的也不提示。
+  const tombLog = (id: string) => String(tombs.filter((t) => t.kind === '连线' && t.id === id).at(-1)?.change_log ?? '');
   for (const r of edgeRecs.filter((x) => x.state === 'removed' || x.state === 'merged')) {
+    if (!removedOverOrder(r.reason ?? tombLog(r.id))) continue;
     const s = edgeSide(edges[r.id]!, { nodes, partial: true }, 'before');
     if (s.order !== 'late') continue;
     for (const c of cards.filter((k) => k.records.some((x) => x.id === r.id && x.kind === 'edge'))) c.hints.push({ by: 'rule', code: 'removed-for-order', ...(c.anchor !== r.id ? { ref: r.id } : {}), text: removedForOrderText(c.anchor !== r.id ? r.id : '', s.fromYear!, s.toYear!) });

@@ -10,7 +10,7 @@ import type { CommentRow, CommentsApi } from '../comments/types.ts';
 import { targetIdsOf, touching } from '../lib/comment-loop.ts';
 import { href } from '../router.ts';
 import { linkComments } from './comments.ts';
-import { directReader, endpointReader, fallbackReader, type PrReader } from './github.ts';
+import { directReader, eitherReader, endpointReader, type PrReader } from './github.ts';
 import { readSummaries } from './summary.ts';
 
 export interface Progress {
@@ -18,7 +18,7 @@ export interface Progress {
   href: string;
 }
 
-export const progressReader = (endpoint: string, api: CommentsApi): PrReader => fallbackReader(endpoint ? endpointReader(endpoint, () => api.accessToken()) : null, directReader());
+export const progressReader = (endpoint: string, api: CommentsApi): PrReader => eitherReader(directReader(), endpoint ? endpointReader(endpoint, () => api.accessToken()) : null);
 
 export async function commentProgress(rows: readonly CommentRow[], client: AdminClient | null, reader: PrReader | null): Promise<Map<string, Progress[]>> {
   const open = rows.filter((c) => !c.parentId && !c.deleted && c.status === '待处理');

@@ -1,7 +1,7 @@
 /**
  * 审核台读 GitHub 上的 PR：
- * - 列表、说明、文件树：先走接入点的只读转发（要管理员登录；接入点先带令牌、被拒再不带令牌读），
- *   接入点用不了（没配、没登录、出错）就浏览器自己向 api.github.com 读（仓库是公开的）。
+ * - 列表、说明、文件树：浏览器自己向 api.github.com 读（仓库是公开的），次数用完、出错、好一会儿没回应时，
+ *   让接入点的只读转发也去读（要管理员登录；接入点先带令牌、被拒再不带令牌读），谁先读到用谁的（eitherReader）。
  * - 文件内容：浏览器直接从 raw.githubusercontent.com 取，按 blob 编号缓存（浏览器的 Cache Storage，没有就只放在内存里）。
  *   文件大小、行数都有上限，超了说清楚。
  * 一个 PR 要取五十来个文件，手机、代理的线路常有一两个偶发的 503：取不到就自己再试，还不行就按编号向 api.github.com 要同一份内容；
@@ -51,7 +51,7 @@ interface ViaReply {
   via?: 'token' | 'public';
 }
 
-/** 走接入点的只读转发。只再试一次：还不行就换浏览器直接读。 */
+/** 走接入点的只读转发。只再试一次：它和直接读是两条路，一条不行还有另一条。 */
 const viaEndpoint = steadyFetch(undefined, [1_000]);
 export function endpointReader(endpoint: string, token: () => Promise<string | null>, get: typeof fetch = viaEndpoint): PrReader {
   const base = `${endpoint.replace(/\/+$/, '')}/admin/github`;
@@ -119,29 +119,55 @@ export function directReader(get: typeof fetch = steady, repoName = DEFAULT_REPO
   };
 }
 
+/** 先走的那条路多久没回应，就让另一条也去读（毫秒，测试里可以改）。 */
+export const eitherWaits = { patience: 2_500 };
+
 /**
- * 先用接入点，出错（没登录、没配、被拒、连不上）就换浏览器直接读，以后都直接读；直接读也不行，下次（点「重试」）再从接入点试起。
- * 「没有这个」（404）和参数不对（400）不换：换了也一样。
+ * 两条路都能读，谁快用谁：平时浏览器直接读（一个来回就到）；它出错（次数用完、连不上）或者好一会儿没回应，就让接入点也去读，
+ * 谁先读到用谁的，以后先走那一条。都没读到才报错。
+ * - 直接读每个网络每小时只有 60 次，手机代理的出口常是很多人共用的，说用完就用完；
+ * - 接入点带令牌，不受这个限制，但每次都要先核对登录，慢一倍。
+ * 直接读说「没有这个」（404）、参数不对（400），就是没有，不再去问接入点。
  */
-export function fallbackReader(primary: PrReader | null, secondary: PrReader): PrReader {
-  let use: PrReader = primary ?? secondary;
+export function eitherReader(direct: PrReader, backup: PrReader | null): PrReader {
+  if (!backup) return direct;
+  let use = direct;
   const missing = (e: unknown) => e instanceof GitHubReadError && (e.status === 404 || e.status === 400);
-  async function run<T>(f: (r: PrReader) => Promise<T>): Promise<T> {
-    if (use !== secondary) {
-      try {
-        return await f(use);
-      } catch (e) {
-        if (missing(e)) throw e;
-        use = secondary;
-      }
-    }
-    try {
-      return await f(secondary);
-    } catch (e) {
-      if (!missing(e)) use = primary ?? secondary;
-      throw e;
-    }
-  }
+  const run = <T>(f: (r: PrReader) => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const [first, second] = use === direct ? [direct, backup] : [backup, direct];
+      const faults = new Map<PrReader, unknown>();
+      let started = false;
+      let over = false;
+      const go = (r: PrReader) =>
+        void f(r).then(
+          (x) => {
+            if (over) return;
+            end();
+            use = r;
+            resolve(x);
+          },
+          (e: unknown) => {
+            if (over) return;
+            faults.set(r, e);
+            if (faults.size < 2 && !(r === direct && missing(e))) return other();
+            end();
+            const b = faults.get(backup);
+            reject(missing(b) ? b : (faults.get(direct) ?? b));
+          },
+        );
+      const other = () => {
+        if (started) return;
+        started = true;
+        go(second);
+      };
+      const timer = setTimeout(other, eitherWaits.patience);
+      const end = () => {
+        over = true;
+        clearTimeout(timer);
+      };
+      go(first);
+    });
   return {
     pulls: () => run((r) => r.pulls()),
     pull: (n) => run((r) => r.pull(n)),
@@ -150,6 +176,26 @@ export function fallbackReader(primary: PrReader | null, secondary: PrReader): P
     tree: (c) => run((r) => r.tree(c)),
     repo: () => use.repo(),
     via: () => use.via(),
+  };
+}
+
+/** 用到的时候才定下来的读法：刚打开页面时登录状态还没读完，不必为它干等。ask 给 null 是没登录管理员，或者网站没配接入点。 */
+export function lazyReader(ask: () => Promise<PrReader | null>): PrReader {
+  let last: PrReader | null = null;
+  const run = async <T>(f: (r: PrReader) => Promise<T>): Promise<T> => {
+    const r = await ask();
+    if (!r) throw new GitHubReadError('没有登录管理员，或者网站没配接入点。', 401);
+    last = r;
+    return f(r);
+  };
+  return {
+    pulls: () => run((r) => r.pulls()),
+    pull: (n) => run((r) => r.pull(n)),
+    compare: (a, b) => run((r) => r.compare(a, b)),
+    ref: (b) => run((r) => r.ref(b)),
+    tree: (c) => run((r) => r.tree(c)),
+    repo: () => last?.repo() ?? DEFAULT_REPO,
+    via: () => last?.via() ?? '接入点',
   };
 }
 

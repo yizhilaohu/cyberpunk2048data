@@ -3,7 +3,7 @@
  * 网络抖动时网站怎么办（不联网）：
  * - 读：连不上、断在半路、卡住、5xx 自己再试；404 这类不试；写的请求不重发；
  * - 审核台的代码块没载入成功：等网络通了整页刷新一次，刚刷新过还不行就给出提示，网站不会变白；
- * - 登录状态读完以前不急着定走哪条路；登录服务把同一个人再报一遍，审核页不重画。
+ * - 审核页一打开就读，不等登录状态；读 GitHub 的次数用完了就走接入点；登录服务把同一个人再报一遍，审核页不重画。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommentsApi, Session } from '../src/comments/types.ts';
@@ -146,9 +146,9 @@ describe('审核台的代码块没载入成功', () => {
 describe('登录状态和审核页', () => {
   const ADMIN = { email: 'admin@example.com', password: 'demo-password' };
 
-  /** 一个 PR；网站配了接入点（转发和直接读用同一个假 GitHub，记下走的是哪条路）；登录状态要等 open() 才读得完。 */
+  /** 一个 PR；网站配了接入点（转发和直接读用同一个假 GitHub，记下走的是哪条路）；登录状态要等 open() 才读得完。usedUp：直接读的次数用完了。 */
   let number = 100;
-  async function scene() {
+  async function scene(usedUp = false) {
     const n = ++number; // 同一个 PR 在网站打开期间只算一次：每个场景用自己的编号
     const gh = new FakeGitHub();
     const schema = realSchema();
@@ -177,7 +177,10 @@ describe('登录状态和审核页', () => {
               : { pull: { ...j, comments: [] } };
         return new Response(JSON.stringify({ repo: 'owner/repo', via: 'token', ...body }));
       }
-      if (url.startsWith('https://api.github.com')) paths.push(`直接读 ${url}`);
+      if (url.startsWith('https://api.github.com')) {
+        paths.push(`直接读 ${url}`);
+        if (usedUp) return new Response(JSON.stringify({ message: 'API rate limit exceeded for 1.2.3.4.' }), { status: 403 });
+      }
       return gh.fetch(url.replace(DEFAULT_REPO, REPO));
     });
     const inner = createMemoryApi({ admins: [ADMIN] });
@@ -201,22 +204,32 @@ describe('登录状态和审核页', () => {
     return { c: m.container, paths, open, tell, session: () => inner.getSession() };
   }
 
-  it('刚打开时登录状态还没读完：等一等，读完了走接入点，不去占匿名读 GitHub 的次数', async () => {
-    const { c, paths, open } = await scene();
+  it('登录状态还没读完：不干等，浏览器直接读，审核台照样出来', async () => {
+    const { c, paths } = await scene();
+    await waitFor(c, '.rv-desk');
+    expect(c.textContent).toContain('读自GitHub（浏览器直接读）');
+    expect(paths.every((p) => p.startsWith('直接读'))).toBe(true);
+  });
+
+  it('直接读的次数用完了：登录状态一读完就走接入点，页面上写明', async () => {
+    readerWaits.session = 600_000; // 不是等过时限才走的
+    const { c, paths, open } = await scene(true);
     for (let k = 0; k < 10; k++) await flush();
-    expect(paths).toEqual([]);
+    expect(c.querySelector('.rv-desk')).toBeNull();
+    expect(c.textContent).not.toContain('没能算出');
     open();
     await waitFor(c, '.rv-desk');
     expect(c.textContent).toContain('读自接入点（带令牌）');
-    expect(paths.length).toBeGreaterThan(3);
-    expect(paths.every((p) => p.startsWith('接入点'))).toBe(true);
+    // 头一轮碰过壁，后面就先走接入点
+    expect(paths.filter((p) => p.startsWith('直接读')).length).toBeLessThanOrEqual(2);
   });
 
-  it('评论服务一直连不上：等过时限就改由浏览器直接读，不干等', async () => {
+  it('次数用完了，评论服务又一直连不上：等过时限就说清楚、给「重试」，不一直转圈', async () => {
     readerWaits.session = 10;
-    const { c } = await scene();
-    await waitFor(c, '.rv-desk');
-    expect(c.textContent).toContain('读自GitHub（浏览器直接读）');
+    const { c } = await scene(true);
+    await waitFor(c, '.empty');
+    expect(c.textContent).toContain('读取次数用完了');
+    expect([...c.querySelectorAll('button')].some((x) => x.textContent!.includes('重试'))).toBe(true);
   });
 
   it('切走再切回来，登录服务把同一个人再报一遍：审核页不重画（筛选、滚动、写到一半的说明都还在）', async () => {
