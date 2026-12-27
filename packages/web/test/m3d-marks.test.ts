@@ -2,7 +2,7 @@
  * 审核标记存在哪里（任务书第 4 节）：先存本机；数据库还没升级（第七份迁移没执行）就只存本机；升级以后第一次打开把本机的传上去；
  * 连不上先存本机，连上再传；一个人对一个指纹只有一条，改主意就是更新；不标也没写说明就删掉。
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CommentsError, MSG, type ReviewMarkRow, type ReviewState } from '../src/comments/types.ts';
 import { MarkStore, type MarkRemote } from '../src/review/marks.ts';
 
@@ -107,6 +107,46 @@ describe('审核标记存在哪里', () => {
     await s.flush();
     expect(saved.size).toBe(0);
     expect(s.get('fp1')).toBeUndefined();
+  });
+
+  it('没有要传的时候也叫过一次上传（切走、切回标签页都会叫）：之后标的照样传上去', async () => {
+    const { r, saved } = remote({ v: 'ok' });
+    const s = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0 });
+    await s.pull(['fp1'], ['N1']);
+    await s.flush();
+    s.set('fp1', meta('N1'), { verdict: 'ok' });
+    await vi.waitFor(() => expect(saved.get('fp1')?.verdict).toBe('ok'));
+    expect(s.pending()).toBe(0);
+    // 传完以后又空跑一次，再改主意：还是传得上去
+    await s.flush();
+    s.set('fp1', meta('N1'), { verdict: 'problem' });
+    await vi.waitFor(() => expect(saved.get('fp1')?.verdict).toBe('problem'));
+  });
+
+  it('上一批还在路上时又标了一张、又改了主意：接着传完，库里是最后的样子', async () => {
+    const { r, saved, calls } = remote({ v: 'ok' });
+    const gates: (() => void)[] = [];
+    const slow: MarkRemote = {
+      get: r.get,
+      async save(rows) {
+        await new Promise<void>((ok) => gates.push(ok));
+        return r.save(rows);
+      },
+    };
+    const s = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: slow, now, flushDelay: 0 });
+    s.set('fp1', meta('N1'), { verdict: 'ok' });
+    await vi.waitFor(() => expect(gates).toHaveLength(1));
+    s.set('fp1', meta('N1'), { verdict: 'problem', note: '年份不对' });
+    s.set('fp2', meta('N2'), { verdict: 'unsure' });
+    await new Promise((ok) => setTimeout(ok, 5)); // 这两张自己的定时上传都已经叫过、并进了还在路上的那一趟
+    gates[0]!();
+    await vi.waitFor(() => expect(gates).toHaveLength(2));
+    expect(s.pending()).toBe(2);
+    gates[1]!();
+    await vi.waitFor(() => expect(s.pending()).toBe(0));
+    expect(calls).toEqual(['save fp1=ok', 'save fp1=problem,fp2=unsure']);
+    expect(saved.get('fp1')).toMatchObject({ verdict: 'problem', note: '年份不对' });
+    expect(s.state).toBe('synced');
   });
 
   it('说明最多 500 字；本机存不了（隐私模式）时说要先导出', () => {

@@ -222,34 +222,36 @@ export class MarkStore {
     }
   }
 
-  /** 把本机还没传的标记传上去。 */
+  /** 把本机还没传的标记传上去。正在传的时候再叫一次，等的是同一趟；那一趟会把路上新标的也接着传完。 */
   flush(): Promise<void> {
     if (!this.o.remote || this.state === 'not-ready') return Promise.resolve();
-    this.flushing ??= (async () => {
-      try {
-        const dirty = [...this.mine.values()].filter((m) => m.dirty);
-        if (!dirty.length) return;
-        for (let i = 0; i < dirty.length; i += 2000) {
-          const part = dirty.slice(i, i + 2000);
-          await this.o.remote!.save(part.map(toRow));
-          for (const m of part) {
-            const now = this.mine.get(m.fp);
-            if (now && now.at === m.at) {
-              if (!now.verdict && !now.note) this.mine.delete(m.fp);
-              else this.mine.set(m.fp, { ...now, dirty: false });
-            }
-          }
+    this.flushing ??= this.upload();
+    return this.flushing;
+  }
+
+  private async upload(): Promise<void> {
+    // 先让 flush() 把 flushing 记上再往下走。没有待传的时候下面当场就跑完，flushing 会清在记上之前，
+    // 从此一直占着，后面标的都传不上去（切走再切回标签页就会这样空跑一次）。
+    await null;
+    const dirty = () => [...this.mine.values()].filter((m) => m.dirty).slice(0, 2000);
+    try {
+      for (let part = dirty(); part.length; part = dirty()) {
+        await this.o.remote!.save(part.map(toRow));
+        for (const m of part) {
+          // 路上又改过的已经换成了新的一条，还算没传，下一轮接着传。
+          if (this.mine.get(m.fp) !== m) continue;
+          if (!m.verdict && !m.note) this.mine.delete(m.fp);
+          else this.mine.set(m.fp, { ...m, dirty: false });
         }
         this.state = 'synced';
         this.persist();
         this.changed();
-      } catch (e) {
-        this.fail(e);
-      } finally {
-        this.flushing = null;
       }
-    })();
-    return this.flushing;
+    } catch (e) {
+      this.fail(e);
+    } finally {
+      this.flushing = null;
+    }
   }
 
   private fail(e: unknown): void {

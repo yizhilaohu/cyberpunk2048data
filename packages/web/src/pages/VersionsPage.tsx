@@ -257,10 +257,18 @@ export function VersionPage({ commit }: { commit: string }) {
         title={title}
         lead={from ? `合成了 ${range.length} 个版本的改动：同一条记录取最早的改前、最晚的改后。` : `${day(entry.date)} · ${countsText(entry.counts)}`}
         actions={
-          session?.isAdmin && admin.client && !entry.initial && !from ? (
-            <button type="button" className="btn btn-sm" onClick={() => void revert()}>
-              <Icon name="rewind" size={14} /> 撤销这个版本
-            </button>
+          session?.isAdmin && (!entry.initial || from) ? (
+            <>
+              {/* 图在上面、又高：管理员点一下就到下面标记的地方 */}
+              <button type="button" className="btn btn-sm" onClick={() => document.querySelector('.rv-desk')?.scrollIntoView({ block: 'start' })}>
+                <Icon name="chevron-down" size={14} /> 去逐条标记
+              </button>
+              {admin.client && !from ? (
+                <button type="button" className="btn btn-sm" onClick={() => void revert()}>
+                  <Icon name="rewind" size={14} /> 撤销这个版本
+                </button>
+              ) : null}
+            </>
           ) : null
         }
       />

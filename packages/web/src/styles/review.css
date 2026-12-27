@@ -578,11 +578,17 @@ details.rv-fold[open] > summary {
 }
 
 /* ---------- 逐条审 ---------- */
+/* 进度那一行、清单、卡片、标记按钮正好占满一屏（窗口太矮时先保住下面的标记按钮） */
+.rv-desk.is-reviewing {
+  height: calc(100dvh - var(--topbar-h) - var(--sp-6));
+  min-height: 520px;
+  scroll-margin-bottom: var(--sp-3);
+}
 .rv-review {
   display: grid;
   grid-template-columns: var(--rv-list-w) minmax(0, 1fr);
-  height: calc(100dvh - var(--topbar-h) - var(--sp-6));
-  min-height: 520px;
+  flex: 1;
+  min-height: 0;
   border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -1604,11 +1610,16 @@ details.rv-fold[open] > summary {
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
+/* 铺在一页上的卡：卡片比窗口高时，标记条贴着窗口底边，不用滚到卡片最下面才找得到 */
 .rv-markbar.is-inline {
+  position: sticky;
+  bottom: var(--sp-3);
+  z-index: 3;
   margin-top: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
 }
 .rv-means {
   flex: 1 0 100%;
@@ -1986,7 +1997,14 @@ a.rv-src:hover {
   .rv-sum-big {
     font-size: var(--fs-26);
   }
+  /* 手机上进度那一行会折成好几行：只让下面的框占满一屏 */
+  .rv-desk.is-reviewing {
+    height: auto;
+    min-height: 0;
+    scroll-margin-bottom: 0;
+  }
   .rv-review {
+    flex: none;
     height: calc(100dvh - var(--topbar-h) - var(--sp-3));
     border-radius: var(--r-md);
   }

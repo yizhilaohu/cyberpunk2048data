@@ -5,10 +5,12 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App.tsx';
+import { createMemoryApi } from '../src/comments/memory.ts';
+import type { CommentsApi } from '../src/comments/types.ts';
 import type { VersionDiffFile, VersionEntry, VersionsFile } from '../src/lib/graph-edit.ts';
 import { composeRecords, countsText, nodeVersions, versionRecords, versionsBetween } from '../src/lib/versions.ts';
 import { resetVersionCache } from '../src/pages/VersionsPage.tsx';
-import { Providers, flush, getByText, queryByText, render, waitFor } from './dom.tsx';
+import { Providers, click, flush, getByText, queryByText, render, waitFor } from './dom.tsx';
 
 const Z = { added: 0, removed: 0, modified: 0 };
 const C = { nodes: Z, edges: Z, endings: Z, tombstones: 0 };
@@ -69,11 +71,11 @@ let mounted: { unmount(): Promise<void> } | null = null;
 const realFetch = globalThis.fetch;
 let files: Record<string, unknown> = {};
 
-async function openApp(hash: string) {
+async function openApp(hash: string, comments?: CommentsApi) {
   localStorage.setItem('qidian.onboarded.v1', '1');
   history.replaceState(null, '', hash);
   mounted = await render(
-    <Providers>
+    <Providers comments={comments}>
       <App />
     </Providers>,
   );
@@ -155,6 +157,31 @@ describe('页面', () => {
     await mounted!.unmount();
     const quiet = await openApp('#/node/N5');
     expect(quiet.container.querySelector('.node-versions')!.textContent).toContain('第一次导入以来没有改过');
+  });
+
+  it('登录的管理员：页头有「去逐条标记」，点一下到图下面标记的地方；没登录的没有', async () => {
+    files['data/versions/index.json'] = { format: 1, versions: [entry('a', '第一次', ['N1']), entry('e', 'initial import', [], true)] };
+    files[`data/versions/${sha('a')}.json`] = file('a', { nodes: { added: [], removed: [], modified: [{ id: 'N1', changes: [{ field: 'note', label: '注意', after: '加的' }] }] }, names: { N1: '门槛甲' } });
+    const guest = await openApp(`#/version/${sha('a')}`);
+    await waitFor(guest.container, '.rv-desk');
+    expect(queryByText(guest.container, '去逐条标记', 'button')).toBeNull();
+    await mounted!.unmount();
+    const who = { email: 'admin@example.com', password: 'demo-password' };
+    const api = createMemoryApi({ admins: [who] });
+    await api.signInAdmin(who.email, who.password);
+    const { container } = await openApp(`#/version/${sha('a')}`, api);
+    await waitFor(container, '.rv-markbar');
+    const seen: Element[] = [];
+    const real = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this);
+    };
+    try {
+      await click(getByText(container, '去逐条标记', 'button'));
+    } finally {
+      Element.prototype.scrollIntoView = real;
+    }
+    expect(seen).toEqual([container.querySelector('.rv-desk')]);
   });
 
   it('找不到的版本：说一句，给回到更新记录的链接', async () => {

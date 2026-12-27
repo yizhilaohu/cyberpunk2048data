@@ -478,6 +478,14 @@ function FullDesk({ list, marks, source, focus, batch: batchKey, card: cardKey, 
     if (reviewing && !cardKey && order[0] && typeof window !== 'undefined' && window.innerWidth > 920) nav({ batch: batch.key, card: order[0].key }, { replace: true });
   }, [reviewing, cardKey, order, batch.key, nav]);
   const goCard = (c: Card | undefined, replace = false) => c && nav({ batch: batch.key, card: c.key }, { replace });
+  // 进逐条审：把这一屏挪到窗口里。标记按钮在最下面，页头又高，不挪就看不到。从评论的链接（focus）进来要先看上面的图，不挪。
+  const screen = useRef<HTMLDivElement>(null);
+  const stay = useRef(!!focus?.size);
+  useEffect(() => {
+    if (!reviewing) return;
+    if (!stay.current) screen.current?.scrollIntoView?.({ block: 'end' });
+    stay.current = false;
+  }, [reviewing]);
   // 列表的行只在自己变了时重画（一千多行，按住 J 连翻时省下大半），所以给它的函数要一直是同一个。
   const goRef = useRef(goCard);
   goRef.current = goCard;
@@ -579,7 +587,7 @@ function FullDesk({ list, marks, source, focus, batch: batchKey, card: cardKey, 
   }
   let lastGroup = '';
   return (
-    <div className="rv-desk">
+    <div className="rv-desk is-reviewing" ref={screen}>
       {head}
       <div className={`rv-review${card ? ' is-detail' : ''}`}>
         <aside className="rv-pane-list" aria-label="清单">

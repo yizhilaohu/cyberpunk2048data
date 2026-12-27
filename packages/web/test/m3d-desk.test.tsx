@@ -55,10 +55,10 @@ afterEach(async () => {
   mounted = null;
 });
 
-async function mount(list: ChangeList, opts: { comments?: CommentsApi | null; compactMax?: number } = {}) {
+async function mount(list: ChangeList, opts: { comments?: CommentsApi | null; compactMax?: number; focus?: ReadonlySet<string> } = {}) {
   mounted = await render(
     <Providers comments={opts.comments === undefined ? api : opts.comments}>
-      <ReviewHost list={list} compactMax={opts.compactMax} />
+      <ReviewHost list={list} compactMax={opts.compactMax} focus={opts.focus} />
     </Providers>,
   );
   const c = (mounted as unknown as { container: HTMLElement }).container;
@@ -203,6 +203,36 @@ describe('提示和标记是两回事', () => {
     expect(cur()).toBe('N12');
   });
 
+  it('进逐条审就把这一屏挪进窗口（标记按钮在最下面，不挪看不到）；从评论的链接进来先看上面的图，不挪', async () => {
+    const seen: string[] = [];
+    const proto = Element.prototype;
+    const real = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: Element, o?: boolean | ScrollIntoViewOptions) {
+      if (this.classList.contains('is-reviewing')) seen.push(typeof o === 'object' ? (o.block ?? '') : '');
+    };
+    try {
+      let c = await mount(listOf(after()), { compactMax: 1 });
+      expect(seen).toEqual([]);
+      await click(getByText(c, '逐条审', '.rv-tabs button'));
+      expect(c.querySelector('.rv-desk.is-reviewing .rv-pane-detail > .rv-markbar')).toBeTruthy();
+      expect(seen).toEqual(['end']);
+      await click(getByText(c, '总览', '.rv-tabs button'));
+      await click(getByText(c, '逐条审', '.rv-tabs button'));
+      expect(seen).toEqual(['end', 'end']);
+      await mounted!.unmount();
+      seen.length = 0;
+      history.replaceState(null, '', '#/test');
+      c = await mount(listOf(after()), { compactMax: 1, focus: new Set(['N2']) });
+      await waitFor(c, '.rv-desk.is-reviewing');
+      expect(seen).toEqual([]);
+      await click(getByText(c, '总览', '.rv-tabs button'));
+      await click(getByText(c, '逐条审', '.rv-tabs button'));
+      expect(seen).toEqual(['end']);
+    } finally {
+      proto.scrollIntoView = real;
+    }
+  });
+
   it('地址里的 card 接到那一张：多的时候直接打开它', async () => {
     history.replaceState(null, '', '#/test?b=all&card=N2');
     const c = await mount(listOf(after()), { compactMax: 1 });
@@ -211,6 +241,25 @@ describe('提示和标记是两回事', () => {
 });
 
 describe('标记跟着改动走', () => {
+  it('切走标签页又回来以后再标：照样存进数据库，页面上写着存好了', async () => {
+    const list = listOf(after());
+    const c = await mount(list);
+    const badge = () => c.querySelector('.rv-sync')!.textContent;
+    const until = async (ok: () => boolean) => {
+      const end = Date.now() + 5000;
+      while (!ok() && Date.now() < end) await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
+    };
+    await until(() => badge() === '标记已存到数据库');
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    await click(getByText(cardEl(c, 'N5'), '没问题', 'button'));
+    expect(badge()).toBe('正在传 1 条');
+    await until(() => badge() === '标记已存到数据库');
+    expect(badge()).toBe('标记已存到数据库');
+    const fp = list.cards.find((x) => x.key === 'N5')!.fp;
+    expect((await api.reviewGet!([fp], [])).marks.map((m) => m.verdict)).toEqual(['ok']);
+  });
+
   /** 发布：新节点拿到另外的编号（N6 → N9，线 E4、E5 → E8、E9），每条改过的记录的改动记录后面接一段。 */
   function published(a: Dataset): Dataset {
     const ds = clone(a);
