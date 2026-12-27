@@ -60,7 +60,10 @@ describe('命令行', () => {
 
   it('validate 通过，写出 Markdown 和 JSON 报告', () => {
     const out = join(dir, 'report.md');
-    expect(run('validate', '--data', join(dir, 'data'), '--out', out, '--no-dup')).toBe(0);
+    // 按项目设置，原表里年份颠倒的线是错误；复现原表的检查总览要按默认级别。
+    expect(run('validate', '--data', join(dir, 'data'), '--out', join(dir, 'report-settings.md'), '--no-dup')).toBe(1);
+    expect(readFileSync(join(dir, 'report-settings.md'), 'utf8')).toContain('错误（项目设置；默认提示）');
+    expect(run('validate', '--data', join(dir, 'data'), '--out', out, '--no-dup', '--default-levels')).toBe(0);
     const md = readFileSync(out, 'utf8');
     expect(md).toContain('**结论：通过');
     expect(md).toContain('| 年份颠倒的线 | 235 | 235 | ✓ |');
@@ -86,10 +89,10 @@ describe('命令行', () => {
     expect(run('diff', XLSX, data, '--exit-code', '--json', join(dir, 'diff.json'))).toBe(1);
     expect(logs.join('\n')).toContain(`~ ${first.id}`);
     expect(JSON.parse(readFileSync(join(dir, 'diff.json'), 'utf8')).summary.nodes.modified).toBe(1);
-    expect(run('validate', '--data', data, '--out', join(dir, 'r2.md'), '--no-dup')).toBe(1);
+    expect(run('validate', '--data', data, '--out', join(dir, 'r2.md'), '--no-dup', '--default-levels')).toBe(1);
     expect(logs.join('\n')).toContain('graph/nodes/09.jsonl：写法与规范写法不同');
     expect(run('fmt', '--data', data)).toBe(0);
-    expect(run('validate', '--data', data, '--out', join(dir, 'r3.md'), '--no-dup')).toBe(0);
+    expect(run('validate', '--data', data, '--out', join(dir, 'r3.md'), '--no-dup', '--default-levels')).toBe(0);
     expect(readDataDir(data).get('graph/nodes/09.jsonl')).toContain(`"year":2049`);
   });
 
@@ -102,7 +105,7 @@ describe('命令行', () => {
     const picked = lines.map((l, i) => (l.includes('"action":"删除"') ? i : -1)).filter((i) => i >= 0).slice(0, 3);
     for (const i of picked) lines[i] = lines[i]!.replace('"action":"删除"', '"action":"删"');
     writeFileSync(file, lines.join('\n') + '\n');
-    expect(run('validate', '--data', data, '--out', join(dir, 'r4.md'), '--no-dup')).toBe(0);
+    expect(run('validate', '--data', data, '--out', join(dir, 'r4.md'), '--no-dup', '--default-levels')).toBe(0);
     expect(readFileSync(join(dir, 'r4.md'), 'utf8')).toContain('墓碑记录“处理方式”有 3 处写作“删”，规范写法是“删除”；运行 pnpm cli fmt 统一');
     expect(run('fmt', '--data', data)).toBe(0);
     expect(logs.join('\n')).toContain('graph/tombstones.jsonl');
