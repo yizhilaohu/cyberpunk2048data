@@ -275,7 +275,7 @@ describe('MCP 接入工具（打包好的 cli.mjs，经 stdio）', () => {
     const recent = await call('list_comments', { limit: 3 });
     expect(recent.returned).toBe(3);
     await call('edit_my_comment', { comment_id: commentId, body: '改：2035 年偏早，应在 2036 年以后。' });
-    expect(sb.seen.at(-3)!).toMatchObject({ method: 'PATCH' });
+    expect(sb.seen.filter((x) => x.path === '/rest/v1/comments' && !['GET', 'HEAD'].includes(x.method)).at(-1)!).toMatchObject({ method: 'PATCH' });
     expect(sb.rows.find((r) => r.id === commentId)!.body).toContain('2036');
     await call('delete_my_comment', { comment_id: commentId });
     expect(sb.rows.find((r) => r.id === commentId)).toMatchObject({ deleted: true, body: '' });
@@ -287,6 +287,13 @@ describe('MCP 接入工具（打包好的 cli.mjs，经 stdio）', () => {
     const w = await call('whoami');
     expect(w.identity).toEqual({ display: `游客-${GUEST.replace(/-/g, '').slice(-4).toUpperCase()}`, kind: '游客' });
     expect(w.identity_file).toContain(home);
+    // 次数：限制开着（或数据库还没升级，没有开关）时估大约还能写多少；关着时只说不限
+    expect(w.quota.limits).toContain('现在有次数限制');
+    expect(w.quota.comments.left_estimate).toBe(60 - w.quota.comments.used_last_24h);
+    sb.opts.rateLimited = false;
+    const free = (await call('whoami')).quota;
+    expect(free).toEqual({ comments: { used_last_24h: w.quota.comments.used_last_24h }, reactions: { changed_last_24h: w.quota.reactions.changed_last_24h }, limits: '现在不限次数，别批量刷。' });
+    sb.opts.rateLimited = undefined;
   });
 
   it('身份文件在配置目录里，只有本人能读写；任何工具的输出和日志里都没有令牌；日志只走 stderr', async () => {

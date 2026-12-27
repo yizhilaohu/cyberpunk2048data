@@ -82,7 +82,7 @@ describe('接入你的 AI 助手', () => {
     expect(writes).toEqual([agentConfigs(site).claudeCode]);
     expect(container.querySelector('.agent-client .agent-code-head button')!.textContent).toContain('已复制');
     const notes = container.querySelector('.agent-notes')!.textContent!;
-    for (const s of ['公开', '经由 AI 助手', '不是防伪', '待核实', '限频', '代理']) expect(notes).toContain(s);
+    for (const s of ['公开', '经由 AI 助手', '不是防伪', '待核实', '次数平时不限', '代理']) expect(notes).toContain(s);
     expect([...container.querySelectorAll('.agent-tools tbody tr td.mono')].map((td) => td.textContent)).toEqual(AGENT_TOOLS.map((t) => t.name));
     expect(AGENT_TOOLS).toHaveLength(22);
     expect(container.textContent).toContain('接入工具版本 0.1.0');

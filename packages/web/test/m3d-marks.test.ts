@@ -109,6 +109,97 @@ describe('审核标记存在哪里', () => {
     expect(s.get('fp1')).toBeUndefined();
   });
 
+  it('连不上：隔一会儿自己再试，不用再标一张、也不用切走再切回来；没读成的也先补读回来', async () => {
+    const mode = { v: 'down' as 'off' | 'down' | 'ok' };
+    const { r, saved, calls } = remote(mode);
+    saved.set('fpX', { fingerprint: 'fpX', record: 'N9', scope: 'card', verdict: 'ok', note: '', source_kind: 'draft', source_ref: '7', updated_at: now() });
+    const s = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0, retryDelay: 5 });
+    await s.pull(['fp1', 'fpX'], ['N1', 'N9']);
+    s.set('fp1', meta('N1'), { verdict: 'problem', note: '年份不对' });
+    // 等标完以后那一次上传也失败了再恢复网络：之后只剩「自己再试」这一条路
+    await vi.waitFor(() => expect(calls).toContain('save fp1=problem'));
+    await new Promise((ok) => setTimeout(ok, 1));
+    expect(s.state).toBe('offline');
+    expect(s.pending()).toBe(1);
+    mode.v = 'ok';
+    await vi.waitFor(() => expect(s.pending()).toBe(0));
+    expect(s.state).toBe('synced');
+    expect(saved.get('fp1')).toMatchObject({ verdict: 'problem', note: '年份不对' });
+    // 在电脑上标过的那条也读回来了
+    expect(s.verdict('fpX')).toBe('ok');
+  });
+
+  it('没读成的时候又标了一张、传上去了：说明网通了，不等到点就把没读成的读回来', async () => {
+    const mode = { v: 'down' as 'off' | 'down' | 'ok' };
+    const { r, saved } = remote(mode);
+    saved.set('fpX', { fingerprint: 'fpX', record: 'N9', scope: 'card', verdict: 'ok', note: '', source_kind: 'draft', source_ref: '7', updated_at: now() });
+    const s = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0, retryDelay: 60_000 });
+    await s.pull(['fp1', 'fpX'], ['N1', 'N9']);
+    mode.v = 'ok';
+    s.set('fp1', meta('N1'), { verdict: 'ok' });
+    await vi.waitFor(() => expect(s.verdict('fpX')).toBe('ok'));
+    expect(s.state).toBe('synced');
+  });
+
+  it('手机、电脑两边标：在另一台上取消了的，这台读完也跟着没了；另一台改过的跟着改', async () => {
+    const mode = { v: 'ok' as 'off' | 'down' | 'ok' };
+    const { r, saved } = remote(mode);
+    const phone = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0 });
+    phone.setMany(['fp1', 'fp2', 'fp3'].map((fp) => ({ fp, ...meta(fp), patch: { verdict: 'ok' as const } })));
+    await phone.flush();
+    const pc = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0 });
+    await pc.pull(['fp1', 'fp2', 'fp3'], []);
+    pc.set('fp1', meta('fp1'), { verdict: null });
+    pc.set('fp2', meta('fp2'), { verdict: 'problem' });
+    await pc.flush();
+    expect([...saved.keys()].sort()).toEqual(['fp2', 'fp3']);
+    await phone.pull(['fp1', 'fp2', 'fp3'], []);
+    expect(['fp1', 'fp2', 'fp3'].map((fp) => phone.verdict(fp))).toEqual([null, 'problem', 'ok']);
+  });
+
+  it('隔了一阵回到这个页面：再读一遍，看得到这期间在另一台上标的；刚读过就不重复读', async () => {
+    const mode = { v: 'ok' as 'off' | 'down' | 'ok' };
+    const { r, calls } = remote(mode);
+    const store = (staleAfter: number) => new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0, staleAfter });
+    const [phone, fresh, pc] = [store(0), store(60_000), store(60_000)];
+    await phone.pull(['fp1'], []);
+    await fresh.pull(['fp1'], []);
+    pc.set('fp1', meta('N1'), { verdict: 'problem' });
+    await pc.flush();
+    const n = calls.length;
+    await fresh.resume();
+    expect(calls).toHaveLength(n);
+    await phone.resume();
+    expect(phone.verdict('fp1')).toBe('problem');
+  });
+
+  it('读得慢、读的路上又标了新的、改了旧的：读回来的是标之前的样子，不许把刚标的冲掉', async () => {
+    const mode = { v: 'ok' as 'off' | 'down' | 'ok' };
+    const { r, saved } = remote(mode);
+    let open = () => undefined as void;
+    const slow: MarkRemote = {
+      ...r,
+      async get(fps, records) {
+        const before = await r.get(fps, records); // 库里这一刻的样子
+        await new Promise<void>((ok) => (open = ok));
+        return before;
+      },
+    };
+    const first = new MarkStore({ userId: 'u1', storage: null, remote: r, now, flushDelay: 0 });
+    first.set('fpOld', meta('N1'), { verdict: 'ok' });
+    await first.flush();
+    const s = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: slow, now, flushDelay: 0 });
+    const reading = s.pull(['fpOld', 'fpNew'], []);
+    await new Promise((ok) => setTimeout(ok, 1));
+    s.set('fpNew', meta('N2'), { verdict: 'unsure' });
+    s.set('fpOld', meta('N1'), { verdict: 'problem' });
+    await vi.waitFor(() => expect(s.pending()).toBe(0));
+    open();
+    await reading;
+    expect([s.verdict('fpNew'), s.verdict('fpOld')]).toEqual(['unsure', 'problem']);
+    expect(saved.get('fpOld')!.verdict).toBe('problem');
+  });
+
   it('没有要传的时候也叫过一次上传（切走、切回标签页都会叫）：之后标的照样传上去', async () => {
     const { r, saved } = remote({ v: 'ok' });
     const s = new MarkStore({ userId: 'u1', storage: new MemStorage(), remote: r, now, flushDelay: 0 });

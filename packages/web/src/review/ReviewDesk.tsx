@@ -202,7 +202,7 @@ function SyncBadge({ marks }: { marks: MarkStore }) {
       : marks.state === 'syncing'
         ? '正在读标记…'
         : marks.state === 'offline'
-          ? `连不上数据库：标记先存在这台电脑上${pending ? `（${pending} 条待传）` : ''}`
+          ? `暂时连不上数据库，标记先存在这台设备上${pending ? `（${pending} 条待传）` : ''}，会自己再试`
           : marks.state === 'not-ready'
             ? '标记只存在这台电脑上（数据库还没升级，升级以后第一次打开时自动传上去）'
             : marks.demo

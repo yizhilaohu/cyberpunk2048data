@@ -182,8 +182,19 @@ describe('内存实现：表态和限频', () => {
     expect((await api.myReactions()).has('node:N5')).toBe(false);
   });
 
-  it('评论每 10 分钟最多 10 条，过了 10 分钟又能写；每天最多 60 条；管理员不受限', async () => {
+  it('次数限制平时关着：写多少条都行；只有管理员能开', async () => {
+    const { api } = setup();
+    await api.ensureGuest();
+    expect((await api.getSettings()).rateLimited).toBe(false);
+    for (let k = 0; k < RATE.comment.perDay + 5; k++) expect(await code(api.create(draft()))).toBe('ok');
+    expect(await code(api.setRateLimited(true))).toBe('forbidden');
+  });
+
+  it('次数限制打开以后：评论每 10 分钟最多 10 条，过了 10 分钟又能写；每天最多 60 条；管理员不受限', async () => {
     const { api, clock } = setup();
+    await api.signInAdmin(ADMIN.email, ADMIN.password);
+    await api.setRateLimited(true);
+    await api.signOut();
     await api.ensureGuest();
     for (let k = 0; k < RATE.comment.per10; k++) expect(await code(api.create(draft()))).toBe('ok');
     expect(await code(api.create(draft()))).toBe('rate');

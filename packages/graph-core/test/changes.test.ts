@@ -383,6 +383,23 @@ describe('年份先后：顺的、维持线、真的倒着分开', () => {
     expect(l.nodes.N5!.keep).toBeUndefined();
   });
 
+  it('删除理由说的是别的事的，不提示；没写理由、理由说的就是年份的，照样提示', () => {
+    const hit = (log?: string) => {
+      const b = base();
+      b.edges = b.edges.filter((e) => e.id !== 'E5');
+      if (log !== undefined) b.tombstones.push({ kind: '连线', id: 'E5', content: 'N4 抑制 N6', action: '删除', change_log: log, source: '逐条复核' });
+      return codes(build(base(), b), 'E5').includes('removed-for-order');
+    };
+    expect(hit()).toBe(true);
+    expect(hit('未经独立复核')).toBe(true);
+    expect(hit('逐条复核（2026-12-26）：年份颠倒，删去；未经独立复核')).toBe(true);
+    expect(hit('时间顺序修正（2026-12-25）：删掉；代理判断：说不通')).toBe(true);
+    expect(hit('逐条复核（2026-12-26）：删去；代理判断：起点晚于终点')).toBe(true);
+    expect(hit('逐条复核（2026-12-26）：和 E7 说的是同一件事；未经独立复核')).toBe(false);
+    // 「原依据」后面抄的是原线的出处，里面的年份不算理由
+    expect(hit('逐条复核（2026-12-26）：方向说不准；原依据（历史先例）：某报告称这一年份的数字早于预期')).toBe(false);
+  });
+
   it('节点整个删掉、连带删的倒着的线：提示在节点卡上，写明是哪条', () => {
     const b = base();
     b.nodes = b.nodes.filter((n) => n.id !== 'N4');

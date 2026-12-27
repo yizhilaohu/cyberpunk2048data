@@ -115,7 +115,7 @@ export function VersionComments({ v, list, rows, onDone, reader: given }: { v: V
   const [fromPr, setFromPr] = useState<string[]>([]);
   useEffect(() => {
     const ns = pullsIn(v.message);
-    if (!reader || !ns.length) return;
+    if (!ns.length) return;
     let alive = true;
     void Promise.all(ns.map((n) => reader.pull(n).then((p) => commentIdsIn(p.body), () => []))).then((xs) => alive && setFromPr([...new Set(xs.flat())]));
     return () => {

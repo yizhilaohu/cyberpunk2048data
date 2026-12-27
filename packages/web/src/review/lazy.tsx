@@ -2,11 +2,12 @@
  * 页面上用审核台就从这里拿：审核台的代码和样式单独成一块，打开用到它的页面时才载入，首页的代码不变大。
  */
 import { lazy, Suspense } from 'react';
+import { loadPiece } from '../lib/piece.ts';
 import type { HostProps } from './Host.tsx';
 
-const Host = lazy(() => import('./Host.tsx'));
-const Route = lazy(() => import('./pages.tsx'));
-const List = lazy(() => import('./pages.tsx').then((m) => ({ default: m.ReviewList })));
+const Host = lazy(() => loadPiece(() => import('./Host.tsx')));
+const Route = lazy(() => loadPiece(() => import('./pages.tsx')));
+const List = lazy(() => loadPiece(() => import('./pages.tsx').then((m) => ({ default: m.ReviewList }))));
 
 export function ReviewDeskLazy(props: HostProps) {
   return (

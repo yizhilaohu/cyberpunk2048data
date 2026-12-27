@@ -75,6 +75,9 @@ const REMOTE_B = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 /** 第六份迁移：评论闭环里写评论的游客和别的游客。 */
 const LOOP_A = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
 const LOOP_B = 'f1f1f1f1-f1f1-4f1f-8f1f-f1f1f1f1f1f1';
+/** 第八份迁移：次数限制的开关关着、开着时各用一个游客。 */
+const FREE_A = 'f2f2f2f2-f2f2-4f2f-8f2f-f2f2f2f2f2f2';
+const FREE_B = 'f3f3f3f3-f3f3-4f3f-8f3f-f3f3f3f3f3f3';
 
 let dir = '';
 let port = 0;
@@ -131,7 +134,7 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     execFileSync(join(BIN!, 'pg_ctl'), ['-D', join(dir, 'data'), '-o', `-k ${dir} -p ${port} -c listen_addresses=''`, '-l', join(dir, 'log'), '-w', 'start'], { stdio: 'ignore' });
     const stub = psql(STUB_ROLES + STUB);
     if (!stub.ok) throw new Error(stub.err);
-    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true), ('${AGENT_A}', true), ('${AGENT_B}', true), ('${REF_A}', true), ('${REF_B}', true), ('${REMOTE_A}', true), ('${REMOTE_B}', true), ('${LOOP_A}', true), ('${LOOP_B}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
+    psql(`insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true), ('${SPAMMER}', true), ('${SEG_A}', true), ('${SEG_B}', true), ('${LEGACY}', true), ('${AGENT_A}', true), ('${AGENT_B}', true), ('${REF_A}', true), ('${REF_B}', true), ('${REMOTE_A}', true), ('${REMOTE_B}', true), ('${LOOP_A}', true), ('${LOOP_B}', true), ('${FREE_A}', true), ('${FREE_B}', true); insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.org'), ('${EMAIL_USER}', 'someone@example.org');`);
   });
 
   afterAll(() => {
@@ -143,8 +146,8 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
   });
 
-  it('有七份迁移：前六份是线上已经执行过的，第七份是追加的', () => {
-    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql', '20261218000000_comment_loop.sql', '20261226000000_review_marks_hints.sql']);
+  it('有八份迁移：前七份是线上已经执行过的，第八份是追加的', () => {
+    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql', '20261218000000_comment_loop.sql', '20261226000000_review_marks_hints.sql', '20261227000000_rate_limit_switch.sql']);
   });
 
   it('线上的情况：只跑过第一份、库里已经有评论和表态时，再跑第二份能跑通，老数据一点不变；第二份重复执行也不报错', () => {
@@ -1178,5 +1181,64 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     expect(as(GUEST, `select public.review_hint_delete(${id});`).err).toContain('not_admin');
     expect(as(ADMIN2, `select public.review_hint_delete(${id});`).out).toBe('t');
     expect(psql(`select count(*) from public.review_hints;`).out).toBe('0');
+  });
+
+  // ---------------------------------------------------------------- 第八份：次数限制的开关
+
+  it('第八份迁移：在前七份之上执行、重复执行都不报错；已有的评论、表态、标记一点不变；空库一到八依次跑也行；重复执行不会把打开的开关关回去', () => {
+    const snap = () =>
+      psql(`select count(*), max(updated_at), md5(string_agg(id || body || status, ',' order by id)) from public.comments; select count(*), max(updated_at) from public.reactions; select count(*) from public.review_marks; select comments_paused, invite_only from public.site_settings; select per_ip_hour, per_ip_day, global_day from app_private.agent_config;`).out;
+    const before = snap();
+    expect(runFile(FILES[7]!).err).toBe('');
+    expect(runFile(FILES[7]!).err).toBe('');
+    expect(snap()).toBe(before);
+    expect(psql(`select rate_limited from public.site_settings;`).out).toBe('f');
+    psql(`update public.site_settings set rate_limited = true;`);
+    expect(runFile(FILES[7]!).err).toBe('');
+    expect(psql(`select rate_limited from public.site_settings;`).out).toBe('t');
+    psql(`update public.site_settings set rate_limited = false;`);
+    psql(`create database fresh8;`);
+    expect(psql(STUB, 'fresh8').err).toBe('');
+    expect(runMigrations('fresh8').err).toBe('');
+    expect(psql(`select rate_limited from public.site_settings;`, 'fresh8').out).toBe('f');
+  });
+
+  it('开关关着（平时）：游客写评论、表态、改评论都不限次数，也不留写入记录；别的规矩照旧（字数、暂停、只能改自己的）', () => {
+    const many = (n: number, sql: string) => as(FREE_A, Array(n).fill(sql).join('\n'));
+    expect(many(70, insertComment('不限次数')).err).toBe('');
+    expect(as(FREE_A, `select public.react('node', array['N' || g], '合理') from generate_series(1, 320) g;`).err).toBe('');
+    const id = as(FREE_A, insertComment('要改很多次')).out.split('\n')[0]!;
+    expect(as(FREE_A, Array.from({ length: 110 }, (_, k) => `update public.comments set body = '第 ${k} 次改' where id = '${id}';`).join('\n')).err).toBe('');
+    expect(psql(`select count(*) from public.write_log where user_id = '${FREE_A}';`).out).toBe('0');
+    expect(as(FREE_A, insertComment('长'.repeat(2001))).ok).toBe(false);
+    expect(as(FREE_B, `update public.comments set body = '改别人的' where id = '${id}' returning id;`).out).toBe('');
+    as(ADMIN, `update public.site_settings set comments_paused = true;`);
+    expect(as(FREE_A, insertComment('暂停时写')).err).toContain('暂停');
+    as(ADMIN, `update public.site_settings set comments_paused = false;`);
+  });
+
+  it('开关只有管理员能动：游客、没登录的改不了；打开以后照原来的数限，从打开那一刻起算；管理员自己不受限；关掉又放开', () => {
+    expect(as(FREE_B, `update public.site_settings set rate_limited = true returning id;`).out).toBe('');
+    expect(as(null, `update public.site_settings set rate_limited = true returning id;`).ok).toBe(false);
+    expect(as(null, `select rate_limited from public.site_settings;`).out).toBe('f'); // 谁都读得到
+    expect(as(ADMIN, `update public.site_settings set rate_limited = true returning rate_limited;`).out).toBe('t');
+    // 刚才已经写了七十多条，开关打开以前的不算
+    expect(as(FREE_A, Array(10).fill(insertComment('打开以后')).join('\n')).err).toBe('');
+    expect(as(FREE_A, insertComment('第 11 条')).err).toContain('每 10 分钟最多 10 次');
+    expect(as(ADMIN, Array(12).fill(insertComment('管理员')).join('\n')).err).toBe('');
+    expect(as(ADMIN, `update public.site_settings set rate_limited = false returning rate_limited;`).out).toBe('f');
+    expect(as(FREE_A, insertComment('又能写了')).err).toBe('');
+  });
+
+  it('接入点新建身份：开关关着不数个数、照样记一笔；打开以后按配置那一行限', () => {
+    const claim = (ip: string) => asService(`select public.agent_signup_claim('${ip}');`).out;
+    psql(`delete from app_private.agent_signups;`);
+    for (let i = 0; i < 8; i++) expect(claim('203.0.113.9')).toBe('ok');
+    expect(psql(`select count(*) from app_private.agent_signups;`).out).toBe('8');
+    psql(`update public.site_settings set rate_limited = true;`);
+    expect(claim('203.0.113.9')).toBe('ip_hour');
+    expect(claim('203.0.113.10')).toBe('ok');
+    psql(`update public.site_settings set rate_limited = false;`);
+    expect(claim('203.0.113.9')).toBe('ok');
   });
 });

@@ -153,19 +153,28 @@ export async function computePr(job: PrJob, blob: BlobReader, progress: (p: PrPr
   if (bytes > JOB_MAX_BYTES) throw new GitHubReadError(`要下载 ${(bytes / 1024 / 1024).toFixed(0)} MB，超过了 ${JOB_MAX_BYTES / 1024 / 1024} MB 的上限。`, 413);
 
   // ------------------------------------------------ 下载（同时 6 个）
+  // 有一个取不到也接着取别的：取到的都缓存着，点「重试」只补缺的。取不到的多了（多半是整个断了）就不再往下取。
   const bySha = new Map<string, string>();
   let done = 0;
   progress({ done, total: all.length, text: `要读 ${all.length} 个文件（${(bytes / 1024 / 1024).toFixed(1)} MB，读过的不再下载）` });
   let next = 0;
+  const lost: GitHubReadError[] = [];
   const worker = async () => {
-    while (next < all.length) {
+    while (next < all.length && lost.length < 3) {
       const x = all[next++]!;
-      bySha.set(x.file.sha, await blob(job.repo, x.commit, x.file));
+      try {
+        bySha.set(x.file.sha, await blob(job.repo, x.commit, x.file, (text) => progress({ done, total: all.length, text })));
+      } catch (e) {
+        if (!(e instanceof GitHubReadError) || e.status === 413) throw e;
+        lost.push(e);
+        continue;
+      }
       done++;
       progress({ done, total: all.length, text: x.file.path });
     }
   };
   await Promise.all(Array.from({ length: Math.min(6, all.length) }, worker));
+  if (lost.length) throw new GitHubReadError(`${lost[0]!.message}已经取到 ${done} / ${all.length} 个文件，点「重试」接着取。`, lost[0]!.status);
   const textsOf = (side: PrSide) => {
     const m = new Map<string, string>();
     for (const [p, f] of shaOf(side.tree)) {

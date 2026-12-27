@@ -30,6 +30,7 @@ import { SkillPage } from './pages/SkillPage.tsx';
 import { StartPage } from './pages/StartPage.tsx';
 import { YearPage, YearsPage } from './pages/YearsPage.tsx';
 import { NotFound } from './components/Common.tsx';
+import { Oops } from './components/Oops.tsx';
 import { lastView, rememberView, viewOfPath } from './lib/explore.ts';
 import { href, navigate, useRoute, type Route } from './router.ts';
 
@@ -204,7 +205,9 @@ export function App() {
             </div>
           ) : null}
           <div className="page-enter" key={route.path.join('/')}>
-            <Page route={route} starter={!onboarded && !has} />
+            <Oops>
+              <Page route={route} starter={!onboarded && !has} />
+            </Oops>
           </div>
         </main>
         <Footer />

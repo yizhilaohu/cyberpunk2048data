@@ -9,6 +9,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useData } from '../data/DataContext.tsx';
+import { again } from '../lib/steady.ts';
 import { backendMode, DEMO_ADMIN, type BackendEnv } from './config.ts';
 import { createMemoryApi } from './memory.ts';
 import { CommentsError, MSG, targetKey, type CommentRow, type CommentsApi, type CommentStatus, type ListQuery, type NewComment, type ReactionValue, type ReactMeta, type Session, type Settings, type Stats, type Target } from './types.ts';
@@ -49,6 +50,8 @@ export interface CommentsValue {
   status: 'off' | 'loading' | 'ready' | 'error';
   api: CommentsApi | null;
   session: Session | null;
+  /** 登录状态读完了没有。读完以前 session 是 null，不等于没登录。 */
+  sessionKnown: boolean;
   settings: Settings;
   stats: Map<string, Stats>;
   mine: Map<string, ReactionValue>;
@@ -91,6 +94,7 @@ const DEFAULT: CommentsValue = {
   status: 'off',
   api: null,
   session: null,
+  sessionKnown: true,
   settings: EMPTY_SETTINGS,
   stats: new Map(),
   mine: new Map(),
@@ -171,11 +175,13 @@ async function makeApi(cfg: ReturnType<typeof backendMode>): Promise<CommentsApi
     return createMemoryApi({ demo: true, admins: [DEMO_ADMIN], storage, storageKey: 'qidian.demo.comments.v1' });
   }
   if (cfg.mode === 'supabase') {
-    const { createSupabaseApi } = await import('./supabase.ts');
+    const { createSupabaseApi } = await again(() => import('./supabase.ts'));
     return createSupabaseApi(cfg.url!, cfg.key!);
   }
   return null;
 }
+
+const sameSession = (a: Session | null, b: Session | null) => a === b || (!!a && !!b && a.userId === b.userId && a.isAdmin === b.isAdmin && a.isAnonymous === b.isAnonymous && a.email === b.email);
 
 /** 对象内容的指纹（只有节点、连线、终局有）。 */
 const FP_KINDS = new Set(['node', 'edge', 'ending']);
@@ -186,6 +192,7 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
   const [api, setApi] = useState<CommentsApi | null>(given ?? null);
   const [status, setStatus] = useState<CommentsValue['status']>(given === undefined ? 'loading' : given ? 'ready' : 'off');
   const [session, setSession] = useState<Session | null>(null);
+  const [sessionKnown, setSessionKnown] = useState(false);
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [stats, setStats] = useState<Map<string, Stats>>(new Map());
   const [statsState, setStatsState] = useState<CommentsValue['statsState']>('loading');
@@ -254,15 +261,25 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
     // 第一次写评论或表态时拿到游客身份不算——新游客没有投过票、也没有隐藏的评论，不用重读。
     const take = (s: Session | null) => {
       if (!alive) return;
+      setSessionKnown(true);
       const prev = sessionRef.current;
+      // 切走再切回来、令牌续期时，登录服务会把同一个人再报一遍：不当成换了人，免得页面跟着重画。
+      if (sameSession(prev, s)) return;
       sessionRef.current = s;
       setSession(s);
       const changed = (prev?.userId ?? null) !== (s?.userId ?? null);
       if (changed && !(prev === null && s?.isAnonymous)) setRev((r) => r + 1);
     };
     void api.getSession().then(
-      (s) => alive && sessionRef.current === null && s && ((sessionRef.current = s), setSession(s)),
-      () => undefined,
+      (s) => {
+        if (!alive) return;
+        if (sessionRef.current === null && s) {
+          sessionRef.current = s;
+          setSession(s);
+        }
+        setSessionKnown(true);
+      },
+      () => alive && setSessionKnown(true),
     );
     const off = api.onSessionChange(take);
     return () => {
@@ -538,6 +555,7 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
       status,
       api,
       session,
+      sessionKnown,
       settings,
       stats,
       mine,
@@ -564,7 +582,7 @@ export function CommentsProvider({ children, api: given }: { children: ReactNode
       clearBasket,
       dataVersion,
     }),
-    [status, api, session, settings, stats, mine, rev, refresh, statsState, subscribe, localRows, createComment, retryComment, discardComment, editComment, removeComment, setCommentStatus, setCommentHidden, ackComment, react, nickname, setNickname, basket, toggleBasket, clearBasket, dataVersion],
+    [status, api, session, sessionKnown, settings, stats, mine, rev, refresh, statsState, subscribe, localRows, createComment, retryComment, discardComment, editComment, removeComment, setCommentStatus, setCommentHidden, ackComment, react, nickname, setNickname, basket, toggleBasket, clearBasket, dataVersion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

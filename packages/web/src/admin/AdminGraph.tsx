@@ -17,6 +17,7 @@ import type { DraftReview } from '../lib/graph-edit.ts';
 import { reviewChangeGraph } from '../lib/change-graph.ts';
 import { ChangeGraph } from '../components/ChangeGraph.tsx';
 import { parseSiteFile, SITE_FILE } from '../lib/site.ts';
+import { steady } from '../lib/steady.ts';
 import { CopyBlock, siteAddress } from '../pages/AgentPage.tsx';
 import type { DeskExtras } from '../review/CardView.tsx';
 import type { DeskStatus } from '../review/Host.tsx';
@@ -31,7 +32,7 @@ export function useAgentEndpoint(skip = false): { endpoint: string; loading: boo
   useEffect(() => {
     if (skip) return;
     let alive = true;
-    fetch(`${siteAddress()}${SITE_FILE}`, { cache: 'no-cache' })
+    steady(`${siteAddress()}${SITE_FILE}`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: unknown) => alive && setInfo(parseSiteFile(j).agent?.url ?? ''))
       .catch(() => alive && setInfo(''));

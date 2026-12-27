@@ -20,6 +20,7 @@ import type { MarkStore } from './marks.ts';
 import { workerRunner, planPr, type PrRunner } from './pr-run.ts';
 import type { PrProgress } from './pr-compute.ts';
 import { CHANGES_INDEX, type ChangesIndex } from '../lib/review-paths.ts';
+import { steady } from '../lib/steady.ts';
 import { siteAddress } from '../pages/AgentPage.tsx';
 import { changesOf } from './comments.ts';
 import { readSummaries, saveSummary } from './summary.ts';
@@ -68,7 +69,7 @@ interface VersionRow {
 
 let indexCache: Promise<ChangesIndex | null> | null = null;
 function loadChangesIndex(): Promise<ChangesIndex | null> {
-  indexCache ??= fetch(`${siteAddress()}${CHANGES_INDEX}`)
+  indexCache ??= steady(`${siteAddress()}${CHANGES_INDEX}`)
     .then((r) => (r.ok ? (r.json() as Promise<ChangesIndex>) : null))
     .catch(() => {
       indexCache = null;
@@ -115,7 +116,6 @@ export function ReviewList({ reader: given, client }: { reader?: PrReader; clien
   }, [admin.loading, admin.client]);
   // 打开着的 PR
   useEffect(() => {
-    if (!reader) return;
     let alive = true;
     reader.pulls().then(
       (x) => alive && setPulls(x),
@@ -181,7 +181,7 @@ export function ReviewList({ reader: given, client }: { reader?: PrReader; clien
       <section>
         <div className="rv-src-h">
           <h2>GitHub 上打开着的 PR</h2>
-          {reader ? <span className="muted small">读自{reader.via()}</span> : null}
+          <span className="muted small">读自{reader.via()}</span>
         </div>
         {pulls === null ? (
           <p className="muted">正在读取……</p>
@@ -280,7 +280,6 @@ export function PrPage({ n, reader: given, runner }: { n: number; reader?: PrRea
   const [step, setStep] = useState<PrProgress | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!reader) return;
     let alive = true;
     setState(null);
     setStep(null);

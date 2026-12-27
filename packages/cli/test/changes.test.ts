@@ -170,8 +170,9 @@ describe.skipIf(!has('18e99e5') || !has('d412495'))('真实数据对数（本机
     const ids = (code: string) => [...new Set(l.cards.flatMap((c) => c.hints.filter((h) => h.code === code).map((h) => h.about ?? h.ref ?? c.anchor)))].sort();
     expect(ids('ending-terminal')).toEqual(['C6', 'E5', 'H2', 'H3']);
     expect(ids('evidence-cut')).toHaveLength(24);
-    // 删之前年份倒着的 133 条，去掉维持线 17 条
-    expect(ids('removed-for-order')).toHaveLength(116);
+    // 删之前年份倒着的 133 条，去掉维持线 17 条、删除理由说的是别的事的 1 条（E1093）
+    expect(ids('removed-for-order')).toHaveLength(115);
+    expect(ids('removed-for-order')).not.toContain('E1093');
     expect(ids('lost-out')).toEqual(['N7709', 'N7971', 'N8122', 'N8175']);
     expect(ids('lost-in')).toEqual(['N202', 'N4649']);
     expect(ids('node-removed')).toEqual(['N8005']);

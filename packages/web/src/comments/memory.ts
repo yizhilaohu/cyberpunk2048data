@@ -1,7 +1,7 @@
 /**
  * 评论接口的内存实现：测试和本地演示用。规则照数据库（supabase/migrations/）写一遍：
  * 要有身份才能写、只能改自己的、状态和隐藏只有管理员能改、隐藏的只有作者和管理员看得到、一层回复、
- * 长度上限、限频、全站暂停、来源和文献建议写进去以后改不了（删评论时文献建议一起清空）。
+ * 长度上限、次数限制（平时关着）、全站暂停、来源和文献建议写进去以后改不了（删评论时文献建议一起清空）。
  * 演示模式下数据存在 sessionStorage 里，只在这个标签页有效。
  */
 import { cleanReference } from './reference.ts';
@@ -83,7 +83,7 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     comments: [],
     reactions: {},
     log: [],
-    settings: { paused: false, inviteOnly: false },
+    settings: { paused: false, inviteOnly: false, rateLimited: false },
     session: null,
     adminIds: {},
     seq: 0,
@@ -119,7 +119,7 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     if (!canWrite()) throw new CommentsError('paused', '评论现在暂停了，过一阵再来。');
   };
   const checkRate = (kind: RateKind) => {
-    if (isAdmin()) return;
+    if (isAdmin() || !state.settings.rateLimited) return;
     const uid = me()!.userId;
     const t = now();
     const mine = state.log.filter((e) => e.user === uid && e.kind === kind && e.at > t - 86_400_000);
@@ -189,6 +189,11 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     async setPaused(paused) {
       if (!isAdmin()) throw new CommentsError('forbidden', '只有管理员能改全站开关。');
       state.settings = { ...state.settings, paused };
+      save();
+    },
+    async setRateLimited(on) {
+      if (!isAdmin()) throw new CommentsError('forbidden', '只有管理员能改全站开关。');
+      state.settings = { ...state.settings, rateLimited: on };
       save();
     },
     async stats() {

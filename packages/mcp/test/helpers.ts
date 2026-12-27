@@ -113,6 +113,8 @@ export async function startFakeSupabase(port = 0) {
     limits: { perIpHour: 5, perIpDay: 20, globalDay: 300 },
     /** 第六份迁移执行了没有（没执行：新函数 404、新栏写不进）。 */
     migration6: true,
+    /** 第八份迁移的次数限制开关；undefined 是还没执行，没有这一栏。 */
+    rateLimited: undefined as boolean | undefined,
     /** 接下来几次记下回应（PATCH 带 resolved_commit）要失败（模拟回应失败、要补做）。 */
     failResolve: 0,
   };
@@ -325,7 +327,7 @@ export async function startFakeSupabase(port = 0) {
       }
       if (p === '/rest/v1/rpc/graph_draft_list') return json(res, 200, [...drafts].reverse().map(({ ops, ...d }) => ({ ...d, op_count: (ops as unknown[]).length })));
     }
-    if (p === '/rest/v1/site_settings') return json(res, 200, [{ comments_paused: false, invite_only: false }]);
+    if (p === '/rest/v1/site_settings') return json(res, 200, [{ comments_paused: false, invite_only: false, ...(opts.rateLimited === undefined ? {} : { rate_limited: opts.rateLimited }) }]);
     // ---- 第六份迁移：作者确认、自己的评论、看过的时间
     if (p === '/rest/v1/rpc/comment_ack' || p === '/rest/v1/rpc/my_comments' || p === '/rest/v1/rpc/my_updates_seen' || p === '/rest/v1/rpc/my_updates_mark_seen') {
       if (!opts.migration6) return json(res, 404, { code: 'PGRST202', message: 'Could not find the function' });

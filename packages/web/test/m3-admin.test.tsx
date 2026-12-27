@@ -270,6 +270,17 @@ describe('局部图和分组', () => {
     expect(draftLight({ ...REVIEW, draft: null })).toBeNull();
   });
 
+  it('拼的清单里倒着的线被删：没写理由、理由说的是年份的提示先挪年份，理由说的是别的事的不提示', () => {
+    const gone = (id: string, reason?: string) => ({ kind: 'edge' as const, id, name: id, state: 'removed' as const, from: 'N8', to: 'N9', fields: [field('from', '起点', 'N8', null), field('relation', '关系', '前提', null), field('to', '终点', 'N9', null)], ...(reason ? { reason } : {}) });
+    const list = lightChangeList({
+      ...draftLight(REVIEW)!,
+      records: [gone('E1'), gone('E2', '年份颠倒，删去'), gone('E3', '和 E7 说的是同一件事'), gone('E4')],
+      tombstones: [{ kind: '连线', id: 'E4', action: '删除', change_log: '方向说不准' }],
+      context: { nodes: { N8: ['晚来的事', 2040, '', '', '', ''], N9: ['早先的事', 2035, '', '', '', ''] }, edges: [] },
+    });
+    expect(list.cards.filter((c) => c.hints.some((h) => h.code === 'removed-for-order')).map((c) => c.key)).toEqual(['E1', 'E2']);
+  });
+
 });
 
 describe('管理页的分块', () => {
