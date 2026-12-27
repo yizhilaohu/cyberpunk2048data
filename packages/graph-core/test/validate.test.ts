@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULES, renderConsole, renderMarkdown, similarPairs, validate, type Dataset, type ValidateOptions } from '../src/index.ts';
+import { loadRuleLevels, RULES, renderConsole, renderMarkdown, similarPairs, validate, type Dataset, type ValidateOptions } from '../src/index.ts';
 import { fixed } from '../src/validate/metrics.ts';
 import { cleanDataset, edge, node, realSchema, tinyTaxonomy } from './helpers.ts';
 
@@ -150,6 +150,28 @@ describe('连线', () => {
   it('标了年份颠倒但并不颠倒', () => {
     expect(hits((ds) => (ds.edges[0]!.note = '年份颠倒'), 'edge.reversed_marker_stale')).toHaveLength(1);
   });
+  it('连向持续型节点的维持线不算颠倒；前提线、非持续型节点照查', () => {
+    // N3（2040，终点节点）；N4（2045）的线指回 N3
+    const later = (note: string | undefined, relation = '促进', edgeNote?: string) => (ds: Dataset) => {
+      if (note !== undefined) ds.nodes[2]!.note = note;
+      ds.nodes.push(node('N4', { year: 2045 }));
+      ds.edges.push(edge('E3', 'N4', 'N3', { relation, ...(edgeNote ? { note: edgeNote } : {}) }));
+    };
+    expect(hits(later('持续型（须保持到 2055 年底）'), 'edge.reversed')).toHaveLength(0);
+    expect(hits(later('持续型（须保持到 2055 年底）', '抑制'), 'edge.reversed')).toHaveLength(0);
+    expect(hits(later('持续型（须保持到 2055 年底）', '前提'), 'edge.reversed')).toHaveLength(1);
+    expect(hits(later(undefined), 'edge.reversed')).toHaveLength(1);
+    // 只认注意栏开头的“持续型”
+    expect(hits(later('累计量只增不减，不标持续型'), 'edge.reversed')).toHaveLength(1);
+    // 维持线上留着“年份颠倒”：提示可以去掉
+    const stale = hits(later('持续型', '促进', '年份颠倒'), 'edge.reversed_marker_stale');
+    expect(stale).toHaveLength(1);
+    expect(stale[0]!.message).toContain('持续型节点');
+    const r = run(later('持续型'));
+    expect(metric(r, '年份颠倒的线')).toBe('1');
+    expect(metric(r, '年份颠倒的线（不含维持线）')).toBe('0');
+    expect(metric(r, '连向持续型节点的维持线')).toBe('1');
+  });
 });
 
 describe('终局与墓碑记录', () => {
@@ -217,6 +239,201 @@ describe('图结构', () => {
   it('阶梯线颠倒', () => {
     const h = hits((ds) => (ds.nodes[1]!.year = 2045), 'ladder.reversed_edge');
     expect(h.map((i) => i.id)).toEqual(['E2']);
+  });
+});
+
+describe('只沿前提线和促进线的结构', () => {
+  it('前提线和促进线成环：一条促进线把前提链接回起点', () => {
+    const h = hits((ds) => ds.edges.push(edge('E3', 'N3', 'N1')), 'graph.push_cycle');
+    expect(h).toHaveLength(1);
+    expect(h[0]!.message).toContain('N1（2026）、N2（2035）、N3（2040）');
+    // 抑制线不算路，不成环
+    expect(hits((ds) => ds.edges.push(edge('E3', 'N3', 'N1', { relation: '抑制' })), 'graph.push_cycle')).toHaveLength(0);
+  });
+  it('维持线不算进前提促进环，但仍算走向终点的路', () => {
+    // N3（2040，终点节点）→ N4（2045）→ 回到 N3：N3 是持续型时，N4 → N3 是维持线
+    const loop = (persistent: boolean) => (ds: Dataset) => {
+      if (persistent) ds.nodes[2]!.note = '持续型（须保持到 2055 年底）';
+      ds.nodes.push(node('N4', { year: 2045 }));
+      ds.edges.push(edge('E3', 'N3', 'N4'), edge('E4', 'N4', 'N3'));
+    };
+    expect(hits(loop(true), 'graph.push_cycle')).toHaveLength(0);
+    expect(hits(loop(false), 'graph.push_cycle')).toHaveLength(1);
+    // N5（2050）只有一条维持线连向 N3，仍算走得到终点
+    expect(hits((ds) => {
+      ds.nodes[2]!.note = '持续型';
+      ds.nodes.push(node('N5', { year: 2050 }));
+      ds.edges.push(edge('E3', 'N5', 'N3'));
+    }, 'graph.unreachable_push')).toHaveLength(0);
+  });
+  it('沿前提或促进线走不到终点节点：只靠抑制线连上的也列出', () => {
+    const h = hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N4', 'N2', { relation: '抑制' }));
+    }, 'graph.unreachable_push');
+    expect(h.map((i) => i.id)).toEqual(['N4']);
+    expect(h[0]!.message).toContain('只有抑制出线');
+    // 沿任何线的老口径认为它连得上
+    expect(hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N4', 'N2', { relation: '抑制' }));
+    }, 'graph.unreachable_terminal')).toHaveLength(0);
+  });
+  it('终点节点早于 2040 年（下限可设）', () => {
+    expect(hits((ds) => (ds.nodes[2]!.year = 2036), 'ending.early_terminal').map((i) => i.id)).toEqual(['N3']);
+    expect(hits(() => {}, 'ending.early_terminal', { terminalMinYear: 2041 })).toHaveLength(1);
+    expect(hits(() => {}, 'ending.early_terminal')).toHaveLength(0);
+  });
+  it('两个终局的上游完全相同', () => {
+    const h = hits((ds) => ds.endings.push({ id: 'D2', name: '另一个', family: 'D', nodes: ['N3'] }), 'ending.same_upstream');
+    expect(h).toHaveLength(1);
+    expect(h[0]!.message).toContain('共用终点节点 N3');
+    expect(hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2045 }));
+      ds.edges.push(edge('E3', 'N3', 'N4'));
+      ds.endings.push({ id: 'D2', name: '另一个', family: 'D', nodes: ['N4'] });
+    }, 'ending.same_upstream')).toHaveLength(0);
+  });
+  it('已达成却晚于现在', () => {
+    expect(hits((ds) => (ds.nodes[0]!.year = 2030), 'node.achieved_after_now').map((i) => i.id)).toEqual(['N1']);
+  });
+  it('历史依据：节点引用了年表事件的比例、终局上游里有年表依据的节点', () => {
+    // 没有年表文献时不出这几项（有别的引用也不出）
+    expect(metric(run(), '年表事件文献：被节点引用的 / 总数')).toBeUndefined();
+    expect(metric(run((ds) => {
+      ds.sources.push({ id: 'S003', type: '报告', title: '某报告' });
+      ds.citations.push({ id: 'CIT0002', source: 'S003', target: 'N2', use: '因果依据', status: '待核实' });
+    }), '年表事件文献：被节点引用的 / 总数')).toBeUndefined();
+    // 有年表文献、还没有节点引用：0 / n
+    const r0 = run((ds) => {
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+    });
+    expect(metric(r0, '年表事件文献：被节点引用的 / 总数')).toBe('0 / 1');
+    expect(metric(r0, '引用了年表事件的已达成节点（有引用 / 总数）')).toBe('0 / 1（0%）');
+    expect(metric(r0, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('0%（D1）/ 0% / 0%（D1）');
+    const r = run((ds) => {
+      ds.nodes[1]!.status = '已起步';
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+      ds.sources.push({ id: 'S002', type: '时间线事件', title: '另一件事', event: 'EV0000000002' });
+      ds.sources.push({ id: 'S003', type: '报告', title: '某报告' });
+      ds.citations.push({ id: 'CIT0001', source: 'S001', target: 'N1', use: '现状证据', status: '待核实' });
+      ds.citations.push({ id: 'CIT0002', source: 'S003', target: 'N2', use: '因果依据', status: '待核实' });
+      // 反例、引到连线或终局上的都不算
+      ds.citations.push({ id: 'CIT0003', source: 'S002', target: 'N2', use: '反例', status: '待核实' });
+      ds.citations.push({ id: 'CIT0004', source: 'S002', target: 'E1', use: '现状证据', status: '待核实' });
+      ds.citations.push({ id: 'CIT0005', source: 'S002', target: 'D1', use: '现状证据', status: '待核实' });
+    });
+    expect(metric(r, '年表事件文献：被节点引用的 / 总数')).toBe('1 / 2');
+    expect(metric(r, '引用了年表事件的已达成节点（有引用 / 总数）')).toBe('1 / 1（100%）');
+    expect(metric(r, '引用了年表事件的已起步节点（有引用 / 总数）')).toBe('0 / 1（0%）');
+    expect(metric(r, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('50%（D1）/ 50% / 50%（D1）');
+    // 已起步节点也引用了，比例升到 100%
+    const r2 = run((ds) => {
+      ds.nodes[1]!.status = '已起步';
+      ds.sources.push({ id: 'S001', type: '时间线事件', title: '某国立法设立分享机制', event: 'EV0000000001' });
+      ds.citations.push({ id: 'CIT0001', source: 'S001', target: 'N1', use: '现状证据', status: '待核实' });
+      ds.citations.push({ id: 'CIT0002', source: 'S001', target: 'N2', use: '现状证据', status: '待核实' });
+    });
+    expect(metric(r2, '引用了年表事件的已起步节点（有引用 / 总数）')).toBe('1 / 1（100%）');
+    expect(metric(r2, '终局上游的已达成、已起步节点里引用了年表事件的比例：最少 / 中位 / 最多')).toBe('100%（D1）/ 100% / 100%（D1）');
+  });
+  it('结构指标：有效节点、终局区分度、入线最多的节点', () => {
+    const r = run();
+    expect(metric(r, '有效节点数（收缩串联节点后）')).toBe('2（67%）');
+    expect(metric(r, '前提线和促进线成环')).toBe('0');
+    expect(metric(r, '沿前提或促进线走不到终点节点的节点')).toBe('0（0%）');
+    expect(metric(r, '终点节点早于 2040 年的个数')).toBe('0 / 1');
+    expect(metric(r, '前提促进入线最多的节点')).toBe('N2（1）、N3（1）、N1（0）');
+    expect(metric(r, '已达成却晚于现在的节点')).toBe('0');
+    // 早期（2027–2032）没有节点：唯一的终局没有区分信号
+    expect(metric(r, '终局区分度：早期没有区分信号的终局数')).toBe('1 / 1');
+    const r2 = run((ds) => (ds.nodes[1]!.year = 2030));
+    expect(metric(r2, '终局区分度：早期没有区分信号的终局数')).toBe('0 / 1');
+  });
+});
+
+describe('结构检查的边界情况', () => {
+  it('两个环各报一次，并列出环里不向后走的线', () => {
+    const h = hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }), node('N5', { year: 2031 }));
+      ds.edges.push(edge('E3', 'N3', 'N1'), edge('E4', 'N4', 'N5'), edge('E5', 'N5', 'N4'), edge('E6', 'N5', 'N3'));
+    }, 'graph.push_cycle');
+    expect(h).toHaveLength(2);
+    expect(h[0]!.message).toContain('E3（N3 → N1）');
+    expect(h[1]!.message).toContain('E5（N5 → N4）');
+  });
+  it('互斥线不是路：不成环，也不算走得到', () => {
+    const h = hits((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N3', 'N4', { relation: '互斥', purpose: '分岔', basis_type: '无依据' }));
+    }, 'graph.unreachable_push');
+    expect(h.map((i) => i.id)).toEqual(['N4']);
+  });
+  it('串联节点不含连着抑制线的节点', () => {
+    const r = run((ds) => {
+      ds.nodes.push(node('N4', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N2', 'N4', { relation: '抑制' }), edge('E4', 'N4', 'N3'));
+    });
+    // N2 连着一条抑制线，N4 有一条抑制进线：都不算串联节点
+    expect(metric(r, '有效节点数（收缩串联节点后）')).toBe('4（100%）');
+  });
+  it('逢五逢十年份与相邻两年平均之比', () => {
+    const r = run((ds) => {
+      for (const [i, y] of [[4, 2029], [5, 2029], [6, 2031], [7, 2031], [8, 2030]] as const) {
+        ds.nodes.push(node(`N${i}`, { year: y }));
+        ds.edges.push(edge(`E${i}`, `N${i}`, 'N3'));
+      }
+    });
+    expect(metric(r, '逢五逢十年份与相邻两年平均之比：按粗略年份 / 按区间摊开')).toBe('0.50–0.50 / 0.50–0.50');
+  });
+  it('早期区间含两端：2032 年算早期，2033 年不算', () => {
+    expect(metric(run((ds) => (ds.nodes[1]!.year = 2032)), '终局区分度：早期没有区分信号的终局数')).toBe('0 / 1');
+    expect(metric(run((ds) => (ds.nodes[1]!.year = 2033)), '终局区分度：早期没有区分信号的终局数')).toBe('1 / 1');
+    expect(() => run(() => {}, { earlyWindow: [2032, 2027] })).toThrow(/写反/);
+  });
+  it('一方的上游被另一方完全包含；不越过别的终局的终点节点往上走', () => {
+    const r = run((ds) => {
+      ds.nodes.push(node('N4', { year: 2045 }), node('N5', { year: 2030 }));
+      ds.edges.push(edge('E3', 'N3', 'N4'), edge('E4', 'N5', 'N4'));
+      ds.endings.push({ id: 'D2', name: '另一个', family: 'D', nodes: ['N4'] });
+    });
+    // 全路径：D2 上游 {N4,N3,N5,N2,N1} 包含 D1 的 {N1,N2,N3}；直接指向：D2 走到 N3（D1 的终点节点）就停，{N4,N3,N5} 与 D1 只共 N3
+    const ov = r.metrics.find((m) => m.item === '终局上游重合：完全相同的对数 / 一方被另一方完全包含的对数 / 重合度中位数')!;
+    expect(ov.value).toBe('0 / 1 / 0.60');
+    expect(ov.note).toContain('只看直接指向时为 0 / 0 / 0.20');
+    expect(metric(r, '终点节点又通向别的终局的个数')).toBe('1 / 2');
+  });
+});
+
+describe('体检的项目设置', () => {
+  it('按规则编号改级别：年份颠倒提成错误后体检不通过', () => {
+    const mutate = (ds: Dataset) => ds.edges.push(edge('E3', 'N3', 'N1', { relation: '抑制' }));
+    const plain = run(mutate);
+    expect(plain.issues.filter((i) => i.rule === 'edge.reversed').map((i) => i.level)).toEqual(['info']);
+    expect(plain.ok).toBe(true);
+    const strict = run(mutate, { ruleLevels: { 'edge.reversed': 'error' } });
+    expect(strict.issues.filter((i) => i.rule === 'edge.reversed').map((i) => i.level)).toEqual(['error']);
+    expect(strict.ok).toBe(false);
+    expect(strict.rules.find((x) => x.id === 'edge.reversed')!.level).toBe('error');
+    expect(RULES.find((x) => x.id === 'edge.reversed')!.level).toBe('info');
+  });
+  it('不认识的规则或级别直接报错', () => {
+    expect(() => run(() => {}, { ruleLevels: { 'no.such.rule': 'error' } })).toThrow(/不认识的规则/);
+    expect(() => loadRuleLevels({ version: 1, rule_levels: { 'edge.reversed': 'fatal' } })).toThrow(/级别不对/);
+    expect(() => loadRuleLevels({ version: 2, rule_levels: {} })).toThrow(/版本/);
+    expect(loadRuleLevels({ version: 1, rule_levels: { 'graph.push_cycle': 'error' } })).toEqual({ 'graph.push_cycle': 'error' });
+    expect(loadRuleLevels({ version: 1 })).toEqual({});
+  });
+  it('设置写错要说清出处；错误级的规则不能降级', () => {
+    expect(() => loadRuleLevels({ version: 1, rule_level: {} })).toThrow(/schema\/validate.json：不认识的键 rule_level/);
+    expect(() => loadRuleLevels({ version: 1, rule_levels: null })).toThrow(/rule_levels 应是一个对象/);
+    expect(() => loadRuleLevels({ version: 1, rule_levels: { 'id.duplicate': 'info' } })).toThrow(/不能降级/);
+    expect(() => run(() => {}, { ruleLevels: { 'id.duplicate': 'warning' } })).toThrow(/不能降级/);
+    expect(loadRuleLevels({ version: 1, rule_levels: { 'old.rule': 'error', 'edge.reversed': 'error' } }, '提交 x', { ignoreUnknown: true })).toEqual({ 'edge.reversed': 'error' });
+  });
+  it('报告里写明哪些级别来自项目设置', () => {
+    const r = run((ds) => ds.edges.push(edge('E3', 'N3', 'N1', { relation: '抑制' })), { ruleLevels: { 'edge.reversed': 'warning' } });
+    expect(renderMarkdown(r)).toContain('警告（项目设置；默认提示）');
   });
 });
 

@@ -242,9 +242,12 @@ export function checkEdges(ctx: Ctx): void {
     }
     const span = ctx.span(e);
     const marked = (getStr(e, 'note') ?? '').includes(REVERSED_MARK);
-    if (span !== undefined && span < 0) {
+    const maintenance = ctx.isMaintenance(e);
+    if (span !== undefined && span < 0 && !maintenance) {
       ctx.add('edge.reversed', 'edge', id, `连线 ${id}：${from}（${ctx.year(from!)}）→ ${to}（${ctx.year(to!)}）`);
       if (!marked) ctx.add('edge.reversed_unmarked', 'edge', id, `连线 ${id}：年份颠倒（${ctx.year(from!)} → ${ctx.year(to!)}），注意栏没标“年份颠倒”`);
+    } else if (maintenance && marked) {
+      ctx.add('edge.reversed_marker_stale', 'edge', id, `连线 ${id}：注意栏写了“年份颠倒”，但终点 ${to} 是持续型节点，这条线作用在它能否一直保持上，不算颠倒`);
     } else if (span !== undefined && marked) {
       ctx.add('edge.reversed_marker_stale', 'edge', id, `连线 ${id}：注意栏写了“年份颠倒”，现在是 ${ctx.year(from!)} → ${ctx.year(to!)}`);
     }

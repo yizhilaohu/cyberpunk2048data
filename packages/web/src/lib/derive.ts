@@ -37,6 +37,8 @@ export const EDGE_FLAG = {
   skeleton: 2,
   /** 「线的用途」为空、两端都是门槛的旧线：展示时按「主干」显示。 */
   trunkLike: 4,
+  /** 维持线：终点是持续型节点、起点更晚的促进线或抑制线，作用在终点能否一直保持上；不算年份颠倒。 */
+  maintenance: 8,
 } as const;
 
 export interface EdgeInput {
@@ -68,9 +70,11 @@ export interface EdgeFlagInput extends EdgeInput {
   type: readonly string[];
   /** 「线的用途」，按连线序号对齐；空串表示没写。 */
   purpose: readonly string[];
+  /** 持续型节点（注意栏以「持续型」开头），按节点序号对齐；不给时都不算。 */
+  persistent?: readonly boolean[];
 }
 
-/** 互斥线不分方向：不标「年份倒挂」，也不算门槛之间的骨架线。 */
+/** 互斥线不分方向：不标「年份倒挂」，也不算门槛之间的骨架线。连向持续型节点的维持线标「维持」，不标「年份颠倒」。 */
 export function edgeFlags(input: EdgeFlagInput, thresholdType = '门槛'): number[] {
   const flags: number[] = [];
   for (let k = 0; k < input.from.length; k++) {
@@ -83,7 +87,10 @@ export function edgeFlags(input: EdgeFlagInput, thresholdType = '门槛'): numbe
     let f = 0;
     const ya = input.year[a];
     const yb = input.year[b];
-    if (ya !== null && ya !== undefined && yb !== null && yb !== undefined && yb < ya) f |= EDGE_FLAG.inverted;
+    if (ya !== null && ya !== undefined && yb !== null && yb !== undefined && yb < ya) {
+      const rel = input.relation[k];
+      f |= (rel === '促进' || rel === '抑制') && input.persistent?.[b] ? EDGE_FLAG.maintenance : EDGE_FLAG.inverted;
+    }
     if (input.type[a] === thresholdType && input.type[b] === thresholdType) {
       f |= EDGE_FLAG.skeleton;
       if ((input.purpose[k] ?? '').trim() === '') f |= EDGE_FLAG.trunkLike;

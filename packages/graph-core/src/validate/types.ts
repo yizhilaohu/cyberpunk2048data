@@ -7,6 +7,8 @@ export type Level = 'error' | 'warning' | 'info';
 export interface RuleInfo {
   id: string;
   level: Level;
+  /** 级别被项目设置改过时，这里是 rules.ts 里的默认级别。 */
+  defaultLevel?: Level;
   /** 中文规则名。 */
   title: string;
   /** 规则怎么判，写给人看。 */
@@ -79,4 +81,15 @@ export interface ValidateOptions {
   fileProblems?: { path: string; problem: 'differs' | 'missing' | 'unexpected' }[] | undefined;
   /** 每条规则在报告里最多列几条，默认 50（JSON 里是全部）。 */
   maxListed?: number;
+  /**
+   * 按规则编号改级别（项目设置，见 schema/validate.json，由 loadRuleLevels 读出）。
+   * 不给就用 rules.ts 里的默认级别；复现团队原表的检查时不给。
+   */
+  ruleLevels?: Readonly<Record<string, Level>> | undefined;
+  /** 终点节点的粗略年份不应早于这一年，默认 2040。 */
+  terminalMinYear?: number;
+  /** “早期”的年份区间（含两端），算终局区分度用，默认 [现在 + 1, 现在 + 6]，即 2027–2032。 */
+  earlyWindow?: [number, number];
+  /** 早期节点沿前提或促进线最多通向几个终局，才算能区分终局的信号，默认 3。 */
+  distinctReach?: number;
 }

@@ -196,7 +196,7 @@ export const TOOLS: readonly ToolDef[] = [
     name: 'trace_to_ending',
     title: '从一个节点走到终局',
     description:
-      '从一个节点沿前提、促进线走到终局（trace to ending），和网站节点页「从这里怎么走到某个终局」同一个算法。不给 ending：列出能走到的终局和最少几步；给 ending：最短的路（每一步的节点和关系）和最多三条避开主路中间门槛的另几条路。',
+      '从一个节点沿前提、促进线走到终局（trace to ending），和网站节点页「从这里怎么走到某个终局」同一个算法。不给 ending：列出能走到的终局和最少几步；给 ending：最短的路（每一步的节点和关系）和最多三条避开主路中间门槛的另几条路。maintenance_steps 是维持线的那几步：终点是持续型节点（开始成立后要一直保持），起点年份更晚，作用在它能否一直保持上，不是年份颠倒。',
     input: z.object({
       from: id('起点节点编号。'),
       ending: z.string().trim().max(40).optional().describe('终局编号（list_endings 查）。'),

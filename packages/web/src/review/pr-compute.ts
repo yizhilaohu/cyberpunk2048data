@@ -5,7 +5,7 @@
  * - 连同它下面的 PR 和现在的图比：改前是 main 现在的样子，改后是最上面那个 PR 的头；每处改动记下最后是哪个 PR 动的
  *   （相邻两层的头之间比，最底下那层和它跟 main 的合并基点比；只读 blob 不一样的文件）。
  * - main 在合并基点以后也动过的记录（合并基点和 main 现在之间比，也只读不一样的文件）标出来，并入时可能冲突。
- * 两边各用各的字段表、词表、分类表；体检的口径和接入点、命令行一样（checkForChanges）。
+ * 两边各用各的字段表、词表、分类表和体检设置；体检的口径和接入点、命令行一样（checkForChanges）。
  */
 import {
   buildChangeList,
@@ -14,12 +14,14 @@ import {
   diffEntity,
   diffLog,
   getId,
+  loadRuleLevels,
   loadSchema,
   loadTaxonomy,
   ParseError,
   readDataset,
   type ChangeList,
   type Dataset,
+  type Level,
   type Schema,
   type TaxonomyIndex,
 } from '@cyberpunk2048data/graph-core';
@@ -68,6 +70,7 @@ function changedPaths(a: TreeLite, b: TreeLite): string[] {
 interface Loaded {
   schema: Schema;
   taxonomy: TaxonomyIndex | undefined;
+  ruleLevels: Record<string, Level>;
   tables: Map<string, string>;
 }
 
@@ -86,7 +89,8 @@ function tablesOf(texts: Map<string, string>, label: string, fallback?: Schema):
   if ((!fields || !vocab) && !fallback) throw new GitHubReadError(`${label}里没有字段表或词表（schema/fields.json、schema/vocab.json）。`, 422);
   const schema = fields && vocab ? loadSchema(json('schema/fields.json'), json('schema/vocab.json')) : fallback!;
   const taxonomy = tables.has('data/taxonomy/taxonomy.json') ? loadTaxonomy(json('data/taxonomy/taxonomy.json')) : undefined;
-  return { schema, taxonomy, tables };
+  const ruleLevels = tables.has('schema/validate.json') ? loadRuleLevels(json('schema/validate.json'), `${label}的 schema/validate.json`, { ignoreUnknown: true }) : {};
+  return { schema, taxonomy, ruleLevels, tables };
 }
 
 /** 文件 → 数据集（路径去掉 data/）。格式不对的行明白报出是哪个文件第几行。 */
@@ -240,7 +244,7 @@ export async function computePr(job: PrJob, blob: BlobReader, progress: (p: PrPr
     ...(job.generatedAt ? { generatedAt: job.generatedAt } : {}),
     files,
     schemaChanged,
-    issues: { before: checkForChanges(before, lb.schema, { taxonomy: lb.taxonomy }), after: checkForChanges(after, la.schema, { taxonomy: la.taxonomy }) },
+    issues: { before: checkForChanges(before, lb.schema, { taxonomy: lb.taxonomy, ruleLevels: lb.ruleLevels }), after: checkForChanges(after, la.schema, { taxonomy: la.taxonomy, ruleLevels: la.ruleLevels }) },
     ...(owners ? { owners } : {}),
     ...(mainTouched ? { mainTouched } : {}),
   });

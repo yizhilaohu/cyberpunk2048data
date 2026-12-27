@@ -22,7 +22,9 @@ export { importWorkbook, ImportError, type ImportResult, type ImportWarning } fr
 export { exportWorkbook, entityColumns, type ExportColumn } from './excel/export.ts';
 export { DERIVATIONS, endingLabel, type Derivation } from './excel/derive.ts';
 export * from './excel/compare.ts';
-export { validate, RULES } from './validate/index.ts';
+export { validate, RULES, loadRuleLevels } from './validate/index.ts';
+export { isPersistent } from './validate/context.ts';
+export { edgeOrder, isPersistentNote, PERSISTENT_MARK, type EdgeOrder } from './order.ts';
 export type * from './validate/types.ts';
 export { renderMarkdown, renderConsole, summaryLine, type RenderOptions } from './validate/report.ts';
 export { similarPairs, duplicateCandidates } from './validate/duplicates.ts';

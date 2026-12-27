@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { emptyDataset, parseChangeList, writeDataset, type Dataset } from '@cyberpunk2048data/graph-core';
+import { emptyDataset, parseChangeList, RULES, writeDataset, type Dataset } from '@cyberpunk2048data/graph-core';
 import { cmdChanges, makeChanges } from '../src/changes.ts';
 import { findRepoRoot, loadEnv } from '../src/io.ts';
 
@@ -121,6 +121,26 @@ describe('pnpm cli changes', () => {
     } finally {
       rmSync(a, { recursive: true, force: true });
       rmSync(b, { recursive: true, force: true });
+    }
+  });
+
+  it('两边各用各的体检设置：改后那一版把年份颠倒提成了错误，新带来的就按错误列', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cp2048-levels-'));
+    const side = (name: string, ds: Dataset, levels: Record<string, string>) => {
+      writeData(join(dir, name), ds);
+      mkdirSync(join(dir, name, 'schema'), { recursive: true });
+      writeFileSync(join(dir, name, 'schema/validate.json'), JSON.stringify({ version: 1, rule_levels: levels }));
+      return join(dir, name, 'data');
+    };
+    try {
+      const reversed = version1();
+      reversed.edges.push({ id: 'E3', from: 'N3', relation: '促进', to: 'N1', reason: '丙推动甲', group: '1 经济与分配' });
+      const a = side('a', version1(), {});
+      const level = (b: string) => makeChanges(loadEnv(root), { a, b }).issues.find((i) => i.rule === 'edge.reversed')?.level;
+      expect(level(side('b', reversed, { 'edge.reversed': 'error' }))).toBe('error');
+      expect(level(side('c', reversed, {}))).toBe(RULES.find((r) => r.id === 'edge.reversed')!.level);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

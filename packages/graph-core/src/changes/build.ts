@@ -19,7 +19,7 @@ import { serializeRecord } from '../jsonl.ts';
 import { getId, getInt, getList, getStr, type Dataset, type Rec } from '../model.ts';
 import type { Schema } from '../schema.ts';
 import type { Issue } from '../validate/types.ts';
-import { edgeOrder, isPersistentNote } from './order.ts';
+import { edgeOrder, isPersistentNote } from '../order.ts';
 import { cardFingerprint, Fingerprints, type NewRecord } from './fingerprint.ts';
 import {
   CHANGES_FORMAT,

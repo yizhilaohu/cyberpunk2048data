@@ -108,6 +108,18 @@ describe('PR 的清单', () => {
     expect((missing as Error).message).toContain('没有这个');
   });
 
+  it('PR 改了体检设置：改后那一边按 PR 里的级别体检，总览里写明设置也改了', async () => {
+    const { gh, m1 } = world();
+    const ds = clone(cleanDataset());
+    ds.edges.push(edge('E12', 'N3', 'N1'));
+    const settings = JSON.stringify({ version: 1, rule_levels: { 'edge.reversed': 'error' } });
+    const c = gh.add({ sha: commitSha('levels'), files: commitFiles(ds, schema, { 'schema/validate.json': settings }), parent: m1 }, 'levels');
+    gh.pulls.push({ number: 6, title: '提了级别', head: { ref: 'levels', sha: c }, base: { ref: 'main' } });
+    const { list } = await run(gh, 6, 'single');
+    expect(list.issues.find((i) => i.rule === 'edge.reversed')?.level).toBe('error');
+    expect(list.alerts.map((a) => a.code)).toContain('schema-changed');
+  });
+
   it('格式不对的行：明白报出是哪个文件第几行', async () => {
     const { gh, m1 } = world();
     const files = new Map(gh.commits.get(m1)!.files);

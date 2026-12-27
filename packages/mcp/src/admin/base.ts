@@ -6,6 +6,7 @@
  * 发布时总是从 GitHub 读 main 上最新的同一批文件。都按提交号缓存在内存里。
  */
 import {
+  loadRuleLevels,
   loadSchema,
   loadTaxonomy,
   readDataset,
@@ -13,6 +14,7 @@ import {
   type Dataset,
   type FileMap,
   type Issue,
+  type Level,
   type Schema,
   type TaxonomyIndex,
 } from '@cyberpunk2048data/graph-core';
@@ -27,6 +29,8 @@ export interface BaseGraph {
   ds: Dataset;
   schema: Schema;
   taxonomy: TaxonomyIndex | undefined;
+  /** 体检设置（schema/validate.json）里按规则改的级别；底图里没有这个文件时为空。 */
+  ruleLevels?: Record<string, Level>;
   /** 仓库里的相对路径 → 文本：只含图和文献的数据文件（发布时和改后的比，只提交变了的）。网站快照不留（省内存）。 */
   files: Map<string, string>;
   /** 底图本身的校验问题（审阅时只列草稿新带来的）。用到才算，算一次。 */
@@ -42,14 +46,23 @@ const json = (text: string | undefined, what: string): unknown => {
   }
 };
 
-/** 校验时用的选项（审阅和发布前的检查一致）：不找疑似重复（太慢，也不拦发布）。 */
-export const validateOptions = (taxonomy: TaxonomyIndex | undefined) => ({ taxonomy, duplicates: false });
+/** 校验时用的选项（审阅和发布前的检查一致，和 CI 一样按体检设置的级别）：不找疑似重复（太慢，也不拦发布）。 */
+export const validateOptions = (taxonomy: TaxonomyIndex | undefined, ruleLevels: Record<string, Level> = {}) => ({ taxonomy, duplicates: false, ruleLevels });
 
 /** 仓库文件 → 底图。 */
 export function baseFromRepoFiles(commit: string, repo: ReadonlyMap<string, string>, keepFiles = true): BaseGraph {
   const schema = loadSchema(json(repo.get('schema/fields.json'), 'schema/fields.json'), json(repo.get('schema/vocab.json'), 'schema/vocab.json'));
   const taxText = repo.get('data/taxonomy/taxonomy.json');
   const taxonomy = taxText === undefined ? undefined : loadTaxonomy(json(taxText, 'data/taxonomy/taxonomy.json'));
+  const settingsText = repo.get('schema/validate.json');
+  let ruleLevels: Record<string, Level> = {};
+  if (settingsText !== undefined) {
+    try {
+      ruleLevels = loadRuleLevels(json(settingsText, 'schema/validate.json'), 'schema/validate.json', { ignoreUnknown: true });
+    } catch (e) {
+      throw new ToolError(`底图的体检设置有误：${(e as Error).message}`, 502);
+    }
+  }
   const files = new Map<string, string>();
   const rel: FileMap = new Map();
   for (const [p, text] of repo) {
@@ -71,8 +84,9 @@ export function baseFromRepoFiles(commit: string, repo: ReadonlyMap<string, stri
     ds,
     schema,
     taxonomy,
+    ruleLevels,
     files,
-    issues: () => (issues ??= validate(ds, schema, validateOptions(taxonomy)).issues),
+    issues: () => (issues ??= validate(ds, schema, validateOptions(taxonomy, ruleLevels)).issues),
   };
 }
 
@@ -114,8 +128,8 @@ export class SnapshotLoader {
         try {
           return [p, await this.text(`${RAW_DIR}${p}`)] as const;
         } catch (e) {
-          // 工作簿布局、分类表缺了也能用（只影响列的先后、方向的校验）；字段表和数据文件缺了不行。
-          if (p === 'data/archive/workbook.json' || p === 'data/taxonomy/taxonomy.json') return null;
+          // 工作簿布局、分类表、体检设置缺了也能用（只影响列的先后、方向的校验、规则的级别）；字段表和数据文件缺了不行。
+          if (p === 'data/archive/workbook.json' || p === 'data/taxonomy/taxonomy.json' || p === 'schema/validate.json') return null;
           throw e;
         }
       }),

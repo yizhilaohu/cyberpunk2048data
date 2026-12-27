@@ -3,16 +3,16 @@
  *
  * 出一份修改清单（graph-core 的 buildChangeList），在网站管理页「审核」里「打开清单文件」审。用来审还没推送的本地分支。
  * 甲、乙的写法和 diff 一样：数据目录，或 git:<版本>（如 git:main、git:HEAD~1）；也认 xlsx。
- * 两边各用各的字段表、词表、分类表读（git:<版本> 取那个版本里的；数据目录取它旁边的 schema/，没有就用仓库现在的），
+ * 两边各用各的字段表、词表、分类表和体检设置（git:<版本> 取那个版本里的；数据目录取它旁边的 schema/，没有就用仓库现在的），
  * 改动里连这些表也改了的，清单的总览里写明。比两个 git 版本时，还列出改动里不是数据的文件。
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { buildChangeList, checkForChanges, loadSchema, loadTaxonomy, parseCheckHints, type ChangeList, type Dataset, type Schema, type TaxonomyIndex } from '@cyberpunk2048data/graph-core';
+import { buildChangeList, checkForChanges, loadRuleLevels, loadSchema, loadTaxonomy, parseCheckHints, type ChangeList, type Dataset, type Level, type Schema, type TaxonomyIndex } from '@cyberpunk2048data/graph-core';
 import { loadSource, userPath, type Env } from './io.ts';
 
-/** 读两边各自的「表」：字段表、词表、分类表，外加体检设置（那摞 PR 并入以后才有）。 */
+/** 读两边各自的「表」：字段表、词表、分类表，外加体检设置（按规则调整的级别，2026-12-27 以前的提交里没有）。 */
 const TABLES = ['schema/fields.json', 'schema/vocab.json', 'data/taxonomy/taxonomy.json', 'schema/validate.json'] as const;
 const DATA_PATH = /^data\/(graph|refs)\//;
 
@@ -21,6 +21,7 @@ interface Side {
   dataset: Dataset;
   schema: Schema;
   taxonomy: TaxonomyIndex;
+  ruleLevels: Record<string, Level>;
   commit?: string;
   ref?: string;
   /** 各张表的原文（没有的不在里面）。 */
@@ -61,7 +62,9 @@ function readSide(env: Env, arg: string): Side {
   const schema = fields && vocab ? loadSchema(JSON.parse(fields), JSON.parse(vocab)) : env.schema;
   const tax = tables.get('data/taxonomy/taxonomy.json');
   const taxonomy = tax ? loadTaxonomy(JSON.parse(tax)) : env.taxonomy;
-  const side: Side = { label: src.label, dataset: src.dataset, schema, taxonomy, tables };
+  const settings = tables.get('schema/validate.json');
+  const ruleLevels = settings ? loadRuleLevels(JSON.parse(settings), `${src.label} 的 schema/validate.json`, { ignoreUnknown: true }) : {};
+  const side: Side = { label: src.label, dataset: src.dataset, schema, taxonomy, ruleLevels, tables };
   if (commit) side.commit = commit;
   if (ref) side.ref = ref;
   return side;
@@ -109,7 +112,7 @@ export function makeChanges(env: Env, o: ChangesOptions): ChangeList {
     ...(o.generatedAt ? { generatedAt: o.generatedAt } : {}),
     files,
     schemaChanged,
-    issues: { before: checkForChanges(a.dataset, a.schema, { taxonomy: a.taxonomy }), after: checkForChanges(b.dataset, b.schema, { taxonomy: b.taxonomy }) },
+    issues: { before: checkForChanges(a.dataset, a.schema, { taxonomy: a.taxonomy, ruleLevels: a.ruleLevels }), after: checkForChanges(b.dataset, b.schema, { taxonomy: b.taxonomy, ruleLevels: b.ruleLevels }) },
     hints,
   });
   return list;

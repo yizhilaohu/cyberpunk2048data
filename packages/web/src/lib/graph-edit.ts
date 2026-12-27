@@ -15,8 +15,8 @@ export const RAW_DIR = 'data/raw/';
 export const RAW_MANIFEST = `${RAW_DIR}manifest.json`;
 export const RAW_FORMAT = 1;
 
-/** 快照里放哪些仓库文件：图和文献的全部数据文件，外加字段表、词表、分类表和工作簿布局（只用到里面的「不认识的栏」的先后）。 */
-export const RAW_FIXED = ['schema/fields.json', 'schema/vocab.json', 'data/taxonomy/taxonomy.json', 'data/archive/workbook.json'] as const;
+/** 快照里放哪些仓库文件：图和文献的全部数据文件，外加字段表、词表、体检设置、分类表和工作簿布局（只用到里面的「不认识的栏」的先后）。 */
+export const RAW_FIXED = ['schema/fields.json', 'schema/vocab.json', 'schema/validate.json', 'data/taxonomy/taxonomy.json', 'data/archive/workbook.json'] as const;
 export const isRawDataPath = (p: string): boolean => /^data\/(graph|refs)\/[A-Za-z0-9_./-]+\.jsonl?$/.test(p) && !p.includes('..');
 
 export interface RawManifest {

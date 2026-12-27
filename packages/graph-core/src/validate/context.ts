@@ -1,9 +1,11 @@
 import { GraphIndex } from '../graph.ts';
 import { getInt, getStr, type Dataset, type Rec } from '../model.ts';
+import { edgeOrder, isPersistentNote } from '../order.ts';
 import type { EntityName, Schema } from '../schema.ts';
 import type { TaxonomyIndex } from '../taxonomy.ts';
 import { RULE_BY_ID } from './rules.ts';
-import type { Issue, ValidateOptions } from './types.ts';
+import { ruleLevelProblem } from './settings.ts';
+import type { Issue, Level, ValidateOptions } from './types.ts';
 
 export interface ResolvedOptions {
   yearRange: [number, number];
@@ -16,12 +18,25 @@ export interface ResolvedOptions {
   duplicateNameThreshold: number;
   duplicateCriteriaThreshold: number;
   duplicates: boolean;
+  ruleLevels: ReadonlyMap<string, Level>;
+  terminalMinYear: number;
+  earlyWindow: [number, number];
+  distinctReach: number;
 }
 
 export function resolveOptions(o: ValidateOptions): ResolvedOptions {
+  const now = o.now ?? 2026;
+  const ruleLevels = new Map<string, Level>();
+  for (const [id, level] of Object.entries(o.ruleLevels ?? {})) {
+    const problem = ruleLevelProblem(id, level);
+    if (problem) throw new Error(`体检设置：${problem}`);
+    ruleLevels.set(id, level);
+  }
+  const earlyWindow = o.earlyWindow ?? [now + 1, now + 6];
+  if (earlyWindow[0] > earlyWindow[1]) throw new Error(`早期年份区间写反了：${earlyWindow[0]}–${earlyWindow[1]}`);
   return {
     yearRange: o.yearRange ?? [2026, 2055],
-    now: o.now ?? 2026,
+    now,
     startedCutoff: o.startedCutoff ?? 2028,
     strictStartedYear: o.strictStartedYear ?? 2040,
     longSpan: o.longSpan ?? 5,
@@ -30,6 +45,10 @@ export function resolveOptions(o: ValidateOptions): ResolvedOptions {
     duplicateNameThreshold: o.duplicateNameThreshold ?? 0.6,
     duplicateCriteriaThreshold: o.duplicateCriteriaThreshold ?? 0.7,
     duplicates: o.duplicates ?? true,
+    ruleLevels,
+    terminalMinYear: o.terminalMinYear ?? 2040,
+    earlyWindow,
+    distinctReach: o.distinctReach ?? 3,
   };
 }
 
@@ -39,7 +58,13 @@ export const PREREQUISITE = '前提';
 export const INHIBIT = '抑制';
 export const STARTED: ReadonlySet<string> = new Set(['已起步', '已达成']);
 export const UNSTARTED = '尚无迹象';
+export const PROMOTE = '促进';
 export const REVERSED_MARK = '年份颠倒';
+
+/** 持续型节点：注意栏以“持续型”开头（见 order.ts）。 */
+export function isPersistent(n: Rec | undefined): boolean {
+  return n !== undefined && isPersistentNote(getStr(n, 'note'));
+}
 export const BY_DEFINITION = '按定义';
 /** 原表规矩：没填节点类型的旧节点按“门槛”算。 */
 export const DEFAULT_NODE_TYPE = '门槛';
@@ -60,7 +85,7 @@ export class Ctx {
   add(rule: string, entity: EntityName | undefined, id: string | undefined, message: string): void {
     const r = RULE_BY_ID.get(rule);
     if (!r) throw new Error(`未登记的规则：${rule}`);
-    this.issues.push({ rule, level: r.level, entity, id, message });
+    this.issues.push({ rule, level: this.opts.ruleLevels.get(rule) ?? r.level, entity, id, message });
   }
 
   year(nodeId: string): number | undefined {
@@ -77,6 +102,16 @@ export class Ctx {
     const a = this.year(getStr(e, 'from') ?? '');
     const b = this.year(getStr(e, 'to') ?? '');
     return a === undefined || b === undefined ? undefined : b - a;
+  }
+
+  /**
+   * 维持线：终点是持续型节点、起点晚于终点开始成立的年份的促进线或抑制线。
+   * 它作用在终点能否一直保持上（促进是帮它保持，抑制是威胁或终结它），不算年份颠倒，也不算进前提促进环。
+   * 前提线不算：前提总要在终点成立以前。
+   */
+  isMaintenance(e: Rec): boolean {
+    const to = getStr(e, 'to') ?? '';
+    return edgeOrder(getStr(e, 'relation') ?? '', this.year(getStr(e, 'from') ?? ''), this.year(to), isPersistent(this.index.nodeById.get(to))) === 'keeps';
   }
 
   /** 从 a 年到 b 年之间每隔 interval 年可补的阶段成就数：⌊(跨度 − 1) / 间隔⌋，跨度不足 1 年为 0。 */

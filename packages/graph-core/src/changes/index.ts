@@ -6,4 +6,3 @@ export { hashText, canonical, FINGERPRINT } from './hash.ts';
 export { textDiff, diffSides, diffTokens, type DiffOp, type DiffSegment } from './textdiff.ts';
 export { parseChangeList, parseCheckHints, safeUrl, ChangeListError, CHANGES_MAX_BYTES } from './parse.ts';
 export { checkForChanges } from './check.ts';
-export { edgeOrder, isPersistentNote, PERSISTENT_MARK, type EdgeOrder } from './order.ts';

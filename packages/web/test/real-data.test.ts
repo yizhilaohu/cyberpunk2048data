@@ -2,6 +2,7 @@
  * 冒烟测试：用仓库里的真实数据走一遍打包和相关度。
  * 数字只用「不少于」、不变量，或按定义从数据现算的值（不写死节点数、连线数、某类线的条数），数据增长后仍然成立。
  */
+import { isPersistent, loadSchema, readDataset } from '@cyberpunk2048data/graph-core';
 import { describe, expect, it } from 'vitest';
 import { buildBundle, versionFrom } from '../scripts/bundle.ts';
 import { readInputs } from '../scripts/repo.ts';
@@ -15,10 +16,13 @@ import { FORWARD_RELATIONS, MUTEX_RELATION, THRESHOLD_TYPE } from '../src/lib/vo
 import { buildTrees, decodeSelection, encodeSelection, makeSelection } from '../src/lib/selection.ts';
 import { repoRoot } from './fixtures.ts';
 
+const inputs = readInputs(repoRoot);
 const out = buildBundle({
-  ...readInputs(repoRoot),
+  ...inputs,
   version: versionFrom(undefined, undefined),
 });
+/** 持续型节点的编号（注意栏以「持续型」开头），按定义从数据现算。 */
+const persistentIds = new Set(readDataset(inputs.files, loadSchema(inputs.fieldsDoc, inputs.vocabDoc)).nodes.filter(isPersistent).map((n) => String(n.id)));
 const { index } = out;
 const m = buildModel(index);
 const trees = buildTrees(index.taxonomy);
@@ -149,8 +153,9 @@ describe('真实数据', () => {
       expect(d.background.every((b) => b.endings.length >= 2)).toBe(true);
     });
 
-    it('年份颠倒的线、阻力节点、门槛之间的骨架线：和按定义现算的一致（互斥线都不算）', () => {
+    it('年份颠倒的线、维持线、阻力节点、门槛之间的骨架线：和按定义现算的一致（互斥线都不算）', () => {
       let inverted = 0;
+      let maintenance = 0;
       let skeleton = 0;
       const outAll = new Array<number>(m.n).fill(0);
       const outInh = new Array<number>(m.n).fill(0);
@@ -160,16 +165,22 @@ describe('真实数据', () => {
         const b = edges.to[k]!;
         const ya = nodes.year[a];
         const yb = nodes.year[b];
-        if (ya != null && yb != null && yb < ya) inverted++;
+        if (ya != null && yb != null && yb < ya) {
+          const rel = edges.relation[k];
+          if ((rel === '促进' || rel === '抑制') && persistentIds.has(nodes.id[b]!)) maintenance++;
+          else inverted++;
+        }
         if (nodes.type[a] === THRESHOLD_TYPE && nodes.type[b] === THRESHOLD_TYPE) skeleton++;
         outAll[a]!++;
         if (edges.relation[k] === '抑制') outInh[a]!++;
       }
       const resist = outAll.filter((c, i) => c > 0 && c === outInh[i]).length;
       expect(count(d.edgeFlags, EDGE_FLAG.inverted)).toBe(inverted);
+      expect(count(d.edgeFlags, EDGE_FLAG.maintenance)).toBe(maintenance);
       expect(count(d.edgeFlags, EDGE_FLAG.skeleton)).toBe(skeleton);
       expect(count(d.nodeFlags, NODE_FLAG.resist)).toBe(resist);
-      expect(inverted).toBeGreaterThan(0);
+      // 时间顺序修正以后颠倒的线是 0（体检把它当错误），但维持线还在：两样合起来不为 0，说明这个对照不是空的。
+      expect(inverted + maintenance).toBeGreaterThan(0);
       expect(resist).toBeGreaterThan(0);
       // 「按主干显示」的旧线是骨架线的一部分。
       const trunk = count(d.edgeFlags, EDGE_FLAG.trunkLike);
@@ -200,10 +211,13 @@ describe('真实数据', () => {
           if (pb) expect(pb.edges.length).toBeLessThanOrEqual(p.edges.length);
           const s = summarizePath(m, p);
           expect(s.steps).toBe(p.edges.length);
+          // 连向持续型节点的维持线不算年份倒退
           const inv = p.edges.filter((k) => {
             const ya = nodes.year[edges.from[k]!];
             const yb = nodes.year[edges.to[k]!];
-            return ya != null && yb != null && yb < ya;
+            const rel = edges.relation[k];
+            const maintenance = (rel === '促进' || rel === '抑制') && persistentIds.has(nodes.id[edges.to[k]!]!);
+            return ya != null && yb != null && yb < ya && !maintenance;
           });
           expect(s.inverted).toHaveLength(inv.length);
           checked++;

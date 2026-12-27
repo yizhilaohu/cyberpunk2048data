@@ -59,7 +59,14 @@ describe('路径追踪', () => {
   it('路上的年份颠倒和跨方向', () => {
     const p = shortestPath(m, at('N1'), 0, { avoid: new Set([at('N2')]) })!;
     expect(ids(p.nodes)).toEqual(['N1', 'N3', 'N6']);
-    expect(summarizePath(m, p)).toEqual({ steps: 2, inverted: [1], directionChanges: 2, directions: ['D1', 'D2', 'D4'] });
+    expect(summarizePath(m, p)).toEqual({ steps: 2, inverted: [1], maintenance: [], directionChanges: 2, directions: ['D1', 'D2', 'D4'] });
+  });
+
+  it('终点是持续型节点时，起点更晚的那一步是维持线，不算年份颠倒', () => {
+    const nodes = PATH_GRAPH.nodes.map((n) => (n.id === 'N6' ? { ...n, note: '持续型（须保持到 2055 年底）' } : n));
+    const pm = buildModel(fixtureBundle({ ...PATH_GRAPH, nodes }).index);
+    const p = shortestPath(pm, pm.indexOf.get('N1')!, 0, { avoid: new Set([pm.indexOf.get('N2')!]) })!;
+    expect(summarizePath(pm, p)).toMatchObject({ inverted: [], maintenance: [1] });
   });
 
   it('走不到：没有能到的终局，最短路为 null', () => {

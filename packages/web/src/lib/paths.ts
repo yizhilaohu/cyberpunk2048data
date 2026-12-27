@@ -10,6 +10,7 @@
  * - 另一条路：不经过已给出的路上任何一个中间门槛的最短路，依次找，最多三条。已给出的路没有中间门槛时，避开它的全部中间节点；
  *   它是一步直达时，避开它到的那个终点节点。
  */
+import { EDGE_FLAG } from './derive.ts';
 import type { GraphModel } from './model.ts';
 import { FORWARD_RELATIONS, THRESHOLD_TYPE } from './vocab.ts';
 
@@ -163,8 +164,10 @@ export function alternativePaths(m: GraphModel, from: number, di: number, main: 
 
 export interface PathSummary {
   steps: number;
-  /** 年份颠倒（终点早于起点）的那几步，按 edges 的位置。 */
+  /** 年份颠倒（终点早于起点）的那几步，按 edges 的位置；连向持续型节点的维持线不算。 */
   inverted: number[];
+  /** 维持线的那几步（终点是持续型节点、起点更晚：作用在终点能否一直保持上），按 edges 的位置。 */
+  maintenance: number[];
   /** 主方向换了几次。 */
   directionChanges: number;
   /** 经过的主方向，按先后，相邻相同的合并。 */
@@ -174,7 +177,12 @@ export interface PathSummary {
 export function summarizePath(m: GraphModel, p: TracedPath): PathSummary {
   const b = m.bundle.nodes;
   const inverted: number[] = [];
+  const maintenance: number[] = [];
   for (let k = 0; k < p.edges.length; k++) {
+    if ((m.bundle.derived.edgeFlags[p.edges[k]!] ?? 0) & EDGE_FLAG.maintenance) {
+      maintenance.push(k);
+      continue;
+    }
     const ya = b.year[p.nodes[k]!];
     const yb = b.year[p.nodes[k + 1]!];
     if (ya !== null && ya !== undefined && yb !== null && yb !== undefined && yb < ya) inverted.push(k);
@@ -184,7 +192,7 @@ export function summarizePath(m: GraphModel, p: TracedPath): PathSummary {
     const d = b.direction[i] ?? '';
     if (directions[directions.length - 1] !== d) directions.push(d);
   }
-  return { steps: p.edges.length, inverted, directionChanges: Math.max(0, directions.length - 1), directions };
+  return { steps: p.edges.length, inverted, maintenance, directionChanges: Math.max(0, directions.length - 1), directions };
 }
 
 export interface Hindrance {

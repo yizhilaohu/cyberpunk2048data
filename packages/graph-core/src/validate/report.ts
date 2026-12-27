@@ -62,7 +62,8 @@ export function renderMarkdown(r: ValidationReport, opts: RenderOptions = {}): s
   out.push('| 级别 | 规则 | 条数 | 怎么判 |', '|---|---|---|---|');
   const groups = grouped(r);
   for (const rule of r.rules) {
-    out.push(`| ${LEVEL_NAME[rule.level]} | ${cell(rule.title)}（\`${rule.id}\`） | ${groups.get(rule.id)?.length ?? 0} | ${cell(rule.description)} |`);
+    const level = rule.defaultLevel === undefined ? LEVEL_NAME[rule.level] : `${LEVEL_NAME[rule.level]}（项目设置；默认${LEVEL_NAME[rule.defaultLevel]}）`;
+    out.push(`| ${level} | ${cell(rule.title)}（\`${rule.id}\`） | ${groups.get(rule.id)?.length ?? 0} | ${cell(rule.description)} |`);
   }
   out.push('');
 
