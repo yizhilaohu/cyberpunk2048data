@@ -46,3 +46,5 @@ export {
 export { canonicalJson, compareCodePoints, CanonicalJsonError } from './release/json.ts';
 export { findAliases, normalizeAliases, describeAliasUse, scanRecordAliases, aliasFields, type AliasUse } from './aliases.ts';
 export { sha256Hex } from './release/sha256.ts';
+export * from './changes/index.ts';
+export * from './draft-remove.ts';

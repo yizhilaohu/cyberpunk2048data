@@ -3,15 +3,20 @@
  *   - 版本列表（新的在前）：提交号、时间、提交说明、各类增删改的个数、动过的节点；
  *   - 每个版本一个 diff 文件（和上一个提交比，graph-core 的 diffGraphs），用到才取；
  *     文件里另带画局部图要的一点上下文（改动的记录、改动的线的两端和它们的一跳邻居，change-graph.ts）。
+ *   - 每个版本一份修改清单（graph-core 的 buildChangeList，审核台用；两边各用各自那个提交里的字段表、分类表读，体检口径和接入点一样），
+ *     算好一份就交给 onChanges 写出去，不攒在内存里；另回一个小索引（几张卡、指纹）。
  * 第一次导入的提交（eeb7343）是整张图从无到有，只列在表里，不算 diff。
  * 另给原始数据快照用：构建时 main 的完整提交号。
+ *
+ * 内存：只留最近两个提交的数据（每个版本的「改前」就是下一个更早版本的「改后」，按新到旧走一遍正好接得上），不再把每个版本的整份数据都留着。
  *
  * 读 git 的部分包在 GitReader 里（真的实现调 git 命令；测试可以换一个临时仓库）。
  */
 import { execFileSync } from 'node:child_process';
-import { diffGraphs, getId, getStr, readDataset, type Dataset, type FileMap, type GraphDiff, type Schema } from '@cyberpunk2048data/graph-core';
+import { buildChangeList, checkForChanges, diffGraphs, getId, getStr, loadSchema, loadTaxonomy, readDataset, type ChangeList, type Dataset, type FileMap, type GraphDiff, type Issue, type Schema, type TaxonomyIndex } from '@cyberpunk2048data/graph-core';
 import { buildGraphContext } from '../src/lib/change-graph.ts';
 import { INITIAL_IMPORT, VERSIONS_FORMAT, type EntityDiffJson, type VersionDiffFile, type VersionEntry, type VersionsFile } from '../src/lib/graph-edit.ts';
+import { CHANGES_INDEX_FORMAT, type ChangesIndex } from '../src/lib/review-paths.ts';
 
 export const VERSION_PATHS = ['data/graph', 'data/refs'] as const;
 
@@ -32,6 +37,8 @@ export interface GitReader {
   files(commit: string, paths: readonly string[]): Map<string, string>;
   /** 几个目录在某个提交里的树的编号（内容相同的提交编号相同，用来少读几次）。 */
   treeKey(commit: string, paths: readonly string[]): string;
+  /** 两个提交之间改过的文件（修改清单列「不是数据的文件」用；没有就不列）。 */
+  changedFiles?(a: string, b: string): string[];
 }
 
 const SEP = '\x1f';
@@ -75,7 +82,24 @@ export function gitReader(root: string): GitReader {
         }
       }).join('|');
     },
+    changedFiles(a, b) {
+      if (!ok) return [];
+      return git(['diff', '--name-only', '-z', a, b]).split('\0').filter(Boolean);
+    },
   };
+}
+
+/** 每个提交里的「表」：字段表、词表、分类表（修改清单两边各用各的读）。 */
+const TABLE_PATHS = ['schema', 'data/taxonomy'] as const;
+const TABLE_FILES = ['schema/fields.json', 'schema/vocab.json', 'data/taxonomy/taxonomy.json', 'schema/validate.json'] as const;
+const DATA_FILE = /^data\/(graph|refs)\//;
+
+interface Side {
+  ds: Dataset;
+  schema: Schema;
+  taxonomy: TaxonomyIndex | undefined;
+  tables: Map<string, string>;
+  issues?: Issue[];
 }
 
 function datasetOf(files: ReadonlyMap<string, string>, schema: Schema): Dataset {
@@ -90,20 +114,57 @@ const counts = (x: GraphDiff['nodes']) => ({ added: x.added.length, removed: x.r
 export interface VersionsOutput {
   index: VersionsFile;
   diffs: VersionDiffFile[];
+  /** 每个版本几张卡、指纹（审核列表用）。 */
+  changes: ChangesIndex;
 }
 
-/** 由 git 历史算出版本列表和每个版本的 diff。 */
-export function buildVersions(git: GitReader, schema: Schema): VersionsOutput {
+export interface VersionsOptions {
+  /** 每算好一个版本的修改清单就调一次（构建网站时直接写成文件）；不给就不算清单。 */
+  onChanges?: (commit: string, list: ChangeList) => void;
+}
+
+/** 由 git 历史算出版本列表和每个版本的 diff（给了 onChanges 时还有修改清单）。 */
+export function buildVersions(git: GitReader, schema: Schema, opts: VersionsOptions = {}): VersionsOutput {
   const log = git.log(VERSION_PATHS);
-  const cache = new Map<string, Dataset>();
-  const at = (commit: string): Dataset => {
-    const key = git.treeKey(commit, VERSION_PATHS);
-    let ds = cache.get(key);
-    if (!ds) cache.set(key, (ds = datasetOf(git.files(commit, VERSION_PATHS), schema)));
-    return ds;
+  // 只留最近两个：按新到旧走，这一版的「改前」就是下一版的「改后」。
+  const recent: { key: string; side: Side }[] = [];
+  const tableCache = new Map<string, { schema: Schema; taxonomy: TaxonomyIndex | undefined; tables: Map<string, string> }>();
+  const tablesAt = (commit: string) => {
+    const key = git.treeKey(commit, TABLE_PATHS);
+    let t = tableCache.get(key);
+    if (!t) {
+      const files = git.files(commit, TABLE_PATHS);
+      const tables = new Map<string, string>();
+      for (const f of TABLE_FILES) if (files.has(f)) tables.set(f, files.get(f)!);
+      const fields = tables.get('schema/fields.json');
+      const vocab = tables.get('schema/vocab.json');
+      const tax = tables.get('data/taxonomy/taxonomy.json');
+      let s = schema;
+      let taxonomy: TaxonomyIndex | undefined;
+      try {
+        if (fields && vocab) s = loadSchema(JSON.parse(fields), JSON.parse(vocab));
+        if (tax) taxonomy = loadTaxonomy(JSON.parse(tax));
+      } catch {
+        // 那个提交里的表读不了：用现在的
+      }
+      t = { schema: s, taxonomy, tables };
+      tableCache.set(key, t);
+    }
+    return t;
+  };
+  const at = (commit: string): Side => {
+    const key = `${git.treeKey(commit, VERSION_PATHS)}#${git.treeKey(commit, TABLE_PATHS)}`;
+    const hit = recent.find((x) => x.key === key);
+    if (hit) return hit.side;
+    const t = opts.onChanges ? tablesAt(commit) : { schema, taxonomy: undefined, tables: new Map<string, string>() };
+    const side: Side = { ds: datasetOf(git.files(commit, VERSION_PATHS), t.schema), schema: t.schema, taxonomy: t.taxonomy, tables: t.tables };
+    recent.unshift({ key, side });
+    recent.length = Math.min(recent.length, 2);
+    return side;
   };
   const versions: VersionEntry[] = [];
   const diffs: VersionDiffFile[] = [];
+  const changes: ChangesIndex = { format: CHANGES_INDEX_FORMAT, versions: {} };
   for (const c of log) {
     const initial = c.commit.startsWith(INITIAL_IMPORT) || !c.parents.length;
     const base = { commit: c.commit, short: c.commit.slice(0, 7), date: c.date, title: c.title, body: c.body, initial };
@@ -112,8 +173,10 @@ export function buildVersions(git: GitReader, schema: Schema): VersionsOutput {
       continue;
     }
     const parent = c.parents[0]!;
-    const before = at(parent);
-    const after = at(c.commit);
+    const afterSide = at(c.commit);
+    const beforeSide = at(parent);
+    const before = beforeSide.ds;
+    const after = afterSide.ds;
     const d = diffGraphs(before, after, schema);
     const names: Record<string, string> = {};
     const name = (r: Record<string, unknown>) => {
@@ -153,6 +216,24 @@ export function buildVersions(git: GitReader, schema: Schema): VersionsOutput {
     const changedEdges = [...d.edges.added.map(getId), ...d.edges.removed.map(getId), ...d.edges.modified.map((m) => m.id)];
     const graph = buildGraphContext(before, after, touched, changedEdges);
     diffs.push({ format: VERSIONS_FORMAT, commit: c.commit, parent, nodes: entityJson(d.nodes), edges: entityJson(d.edges), endings: entityJson(d.endings), tombstones: { added: d.tombstones.added }, names, ends, graph });
+    if (opts.onChanges) {
+      beforeSide.issues ??= checkForChanges(before, beforeSide.schema, { taxonomy: beforeSide.taxonomy });
+      afterSide.issues ??= checkForChanges(after, afterSide.schema, { taxonomy: afterSide.taxonomy });
+      const schemaChanged = TABLE_FILES.filter((f) => (beforeSide.tables.get(f) ?? '') !== (afterSide.tables.get(f) ?? '') && (beforeSide.tables.has(f) || afterSide.tables.has(f)));
+      const files = (git.changedFiles?.(parent, c.commit) ?? []).filter((f) => !DATA_FILE.test(f));
+      const list = buildChangeList({
+        before,
+        after,
+        schema: { before: beforeSide.schema, after: afterSide.schema },
+        source: { kind: 'version', ref: c.commit, title: c.title, ...(c.body ? { note: c.body } : {}), before: { label: parent.slice(0, 7), commit: parent }, after: { label: c.commit.slice(0, 7), commit: c.commit } },
+        generatedAt: c.date,
+        files,
+        schemaChanged,
+        issues: { before: beforeSide.issues, after: afterSide.issues },
+      });
+      changes.versions[c.commit] = { cards: list.cards.length, hinted: list.cards.filter((k) => k.hints.length).length, changed: list.changed, fps: list.cards.map((k) => k.fp) };
+      opts.onChanges(c.commit, list);
+    }
   }
-  return { index: { format: VERSIONS_FORMAT, versions }, diffs };
+  return { index: { format: VERSIONS_FORMAT, versions }, diffs, changes };
 }

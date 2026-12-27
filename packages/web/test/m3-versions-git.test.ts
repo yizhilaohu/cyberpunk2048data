@@ -7,8 +7,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { emptyDataset, loadSchema, writeDataset, type Dataset } from '@cyberpunk2048data/graph-core';
+import { emptyDataset, loadSchema, writeDataset, type ChangeList, type Dataset } from '@cyberpunk2048data/graph-core';
 import { buildVersions, gitReader } from '../scripts/versions.ts';
+import { versionRecords } from '../src/lib/versions.ts';
+import { lightChangeList } from '../src/review/light.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const schema = loadSchema(JSON.parse(readFileSync(join(root, 'schema/fields.json'), 'utf8')), JSON.parse(readFileSync(join(root, 'schema/vocab.json'), 'utf8')));
@@ -87,6 +89,48 @@ describe('由 git 历史算版本', () => {
     expect(Object.keys(last.graph!.nodes).sort()).toEqual(['N1', 'N2']);
     expect(last.graph!.nodes.N2![0]).toBe('节点N2');
     expect(last.graph!.edges).toEqual([['E1', 'N1', '促进', 'N2', 1]]);
+  });
+
+  it('每个版本另算一份修改清单（审核台用），算好一份交出去一份；小索引里有几张卡和卡片的指纹', () => {
+    const g = gitReader(dir);
+    const got: [string, ChangeList][] = [];
+    const v = buildVersions(g, schema, { onChanges: (commit, list) => got.push([commit, list]) });
+    expect(got.map(([c]) => c)).toEqual([commits[2], commits[1]]);
+    const [, removed] = got[0]!;
+    expect(removed.source).toMatchObject({ kind: 'version', ref: commits[2], title: 'Update graph: 1 node removed, 1 edge removed' });
+    expect(removed.source.before.commit).toBe(v.diffs[0]!.parent);
+    // 删掉的节点一张卡，连带删掉的线和墓碑都在这张卡里
+    expect(removed.cards.map((c) => [c.type, c.key, c.records.map((r) => `${r.kind}:${r.id}`)])).toEqual([['node-removed', 'N2', ['node:N2', 'edge:E1', 'tombstone:N2']]]);
+    expect(removed.counts.nodes).toMatchObject({ before: 3, after: 2, removed: 1 });
+    expect(removed.checked).toBe(true);
+    // 只改了文档的提交夹在中间：清单里的「非数据文件」不算它（只和上一个提交比）
+    expect(removed.files).toEqual([]);
+    const [, first] = got[1]!;
+    expect(first.cards.map((c) => [c.type, c.key]).sort()).toEqual([
+      ['node-added', 'N3'],
+      ['node-fields', 'N1'],
+    ]);
+    expect(first.source.note).toBe('管理员的说明');
+    expect(v.changes.versions[commits[1]!]).toEqual({ cards: 2, hinted: first.cards.filter((c) => c.hints.length).length, changed: 2, fps: first.cards.map((c) => c.fp) });
+    // 不要清单时不算（老的调用方式照旧）
+    expect(buildVersions(g, schema).changes.versions).toEqual({});
+    // 老网站只有差异文件：拼的轻量清单分卡一样，每处改动的指纹也一样（标记两边都认）
+    for (const [commit, full] of got) {
+      const diff = v.diffs.find((d) => d.commit === commit)!;
+      const KIND = { nodes: 'node', edges: 'edge', endings: 'ending' } as const;
+      const light = lightChangeList({
+        records: versionRecords(diff).map((r) => ({ ...r, kind: KIND[r.kind] })),
+        tombstones: diff.tombstones.added,
+        context: diff.graph,
+        names: diff.names,
+        ends: diff.ends ?? {},
+        source: full.source,
+      });
+      const fps = (l: ChangeList) => l.cards.flatMap((c) => c.records.map((r) => `${c.key}:${r.kind}:${r.id}:${r.fp}`)).sort();
+      expect(light.partial).toBe(true);
+      expect(fps(light)).toEqual(fps(full));
+      expect(light.cards.map((c) => c.fp).sort()).toEqual(full.cards.map((c) => c.fp).sort());
+    }
   });
 
   it('不是 git 仓库：没有提交号，也没有版本', () => {

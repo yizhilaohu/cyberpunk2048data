@@ -23,7 +23,7 @@ import type { VersionDiffFile, VersionEntry } from '../src/lib/graph-edit.ts';
 import { versionRecords } from '../src/lib/versions.ts';
 import { resetVersionCache } from '../src/pages/VersionsPage.tsx';
 import { act } from 'react';
-import { Providers, click, flush, getByText, render } from './dom.tsx';
+import { Providers, click, flush, getByText, render, waitFor } from './dom.tsx';
 
 /** SVG 元素没有 click()：发一个冒泡的点击事件。 */
 const press = (el: Element) => act(async () => void el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -209,9 +209,10 @@ const ids = (c: HTMLElement, sel: string) => [...wide(c).querySelectorAll(sel)].
 describe('差异页的局部图', () => {
   it('修改列表上方：新加绿、删除红、合并、修改黄、线改了的两端、相邻灰；连线按改动着色；图例写清楚', async () => {
     const { container } = await openApp(`#/version/${sha('a')}`);
+    await waitFor(container, '.rv-desk');
     const fig = container.querySelector('.change-graph')!;
     expect(fig).toBeTruthy();
-    expect(fig.compareDocumentPosition(container.querySelector('.draft-recs')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(fig.compareDocumentPosition(container.querySelector('.rv-desk')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ids(container, '.cg-node.is-added')).toEqual(['N9']);
     expect(ids(container, '.cg-node.is-merged')).toEqual(['N5']);
     expect(ids(container, '.cg-node.is-modified')).toEqual(['N2']);

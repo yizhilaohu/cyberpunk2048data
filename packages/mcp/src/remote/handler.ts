@@ -16,7 +16,8 @@ import { LIMITS, type CommentsApi } from '@cyberpunk2048data/web/comments/types.
 import { agentGuide, isAdminKey, isAnyKey, KEY_HEADER, KEY_PARAM, NICKNAME_PARAM } from '@cyberpunk2048data/web/lib/agent-remote.ts';
 import { robustFetch } from '@cyberpunk2048data/web/comments/supabase.ts';
 import { BaseLoader, SnapshotLoader } from '../admin/base.ts';
-import { adminKeys as adminKeysOf, DbError, keyDrafts, serviceRpc, type AdminKeys } from '../admin/db.ts';
+import { SourceLoader } from '../admin/review-source.ts';
+import { adminKeys as adminKeysOf, DbError, keyDrafts, keyReview, serviceRpc, type AdminKeys } from '../admin/db.ts';
 import { DEFAULT_REPO, GITHUB_API, githubApi } from '../admin/publish.ts';
 import { argsProblem, execute, TOOL_BY_NAME, toolsFor, type ToolDef } from '../catalog.ts';
 import { GraphData } from '../data.ts';
@@ -28,6 +29,7 @@ import { NAME, VERSION } from '../version.ts';
 import { needKey, remoteContext, type Caller, type RemoteDeps } from './context.ts';
 import type { AgentEnv } from './env.ts';
 import { adminRoute } from './admin-routes.ts';
+import { openPulls } from './github-read.ts';
 import { supabaseLedger, type Ledger } from './ledger.ts';
 import { sha256Hex } from './secure.ts';
 import { MAX_BODY_BYTES, MAX_QUERY_CHARS } from './limits.ts';
@@ -125,11 +127,11 @@ export function argsFromQuery(tool: ToolDef, q: URLSearchParams): Record<string,
 
 export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger; adminKeys?: AdminKeys } = {}): (req: Request) => Promise<Response> {
   const now = env.now ?? (() => Date.now());
-  // 只连两处：网站（取图谱数据）和本项目的评论服务；配了发布用的令牌时再加 GitHub 的接口。别的地址一律不连。
+  // 只连三处：网站（取图谱数据）、本项目的评论服务、GitHub 的接口（发布要令牌；审核台读 PR 不带令牌也行）。别的地址一律不连。
   const net = new Net(env.fetch);
   net.allow(env.site);
   net.allow(env.supabaseUrl);
-  if (env.githubToken) net.allow(GITHUB_API);
+  net.allow(GITHUB_API);
   const data = new GraphData(env.site, dataFetch(net), now, false);
   const frozen = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
   const readApi: CommentsApi = createSupabaseApi(env.supabaseUrl, env.publishableKey, { fetch: net.fetch, storage: frozen, noRealtime: true });
@@ -142,6 +144,8 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger; 
   const adminPage = `${env.site}#/admin`;
   const github = env.githubToken ? githubApi(env.githubToken, env.githubRepo ?? DEFAULT_REPO, robustFetch(net.fetch, 30_000), `${NAME}/${VERSION}`) : null;
   const bases = new BaseLoader(snapshot, github);
+  const githubRead = { fetch: robustFetch(net.fetch, 30_000), token: env.githubToken, repo: env.githubRepo ?? DEFAULT_REPO, userAgent: `${NAME}/${VERSION}` };
+  const sources = new SourceLoader({ site: env.site, fetch: robustFetch(net.fetch, 30_000), base: () => bases.load(), pulls: () => openPulls(githubRead) });
 
   /** 带的是管理员钥匙：现查一遍（没作废、主人还在 admins 里）；查不过就当没带钥匙。 */
   async function resolveAdmin(caller: Caller): Promise<Caller> {
@@ -156,7 +160,7 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger; 
       else throw e;
     }
     if (!owner) return { ...caller, key: null };
-    return { ...caller, admin: { userId: owner.userId, box: owner.box, keyHash, session: { drafts: keyDrafts(service, keyHash), base: () => bases.load(), adminPage } } };
+    return { ...caller, admin: { userId: owner.userId, box: owner.box, keyHash, session: { drafts: keyDrafts(service, keyHash), base: () => bases.load(), review: keyReview(service, keyHash), sources, adminPage } } };
   }
   const endpoint = env.endpoint.replace(/\/+$/, '');
   const sdkLogger = Object.fromEntries((['debug', 'info', 'warn', 'error'] as const).map((k) => [k, (...a: unknown[]) => log(`SDK ${k}:`, ...a.map((x) => (x instanceof Error ? x.message : x)))])) as unknown as Console;
@@ -243,7 +247,7 @@ export function createAgentHandler(env: AgentEnv, overrides: { ledger?: Ledger; 
       if (url.search.length > MAX_QUERY_CHARS) return fail('网址太长。', 414);
       const route = routeOf(url.pathname);
       if (route.startsWith('/admin/')) {
-        const r = await adminRoute({ site: env.site, supabaseUrl: env.supabaseUrl, publishableKey: env.publishableKey, fetch: net.fetch, bases, github }, req, route);
+        const r = await adminRoute({ site: env.site, supabaseUrl: env.supabaseUrl, publishableKey: env.publishableKey, fetch: net.fetch, bases, github, githubRead }, req, route);
         return jsonText(JSON.stringify(r.body), r.status);
       }
       const parsed = callerOf(req, url);

@@ -123,14 +123,23 @@ function main(): void {
   // 版本：git 历史里改过 data/graph/、data/refs/ 的提交。
   const schema = loadSchema(readJson(join(root, 'schema/fields.json')), readJson(join(root, 'schema/vocab.json')));
   let versions;
+  mkdirSync(join(outDir, 'versions'), { recursive: true });
+  let changesBytes = 0;
   try {
-    versions = buildVersions(git, schema);
+    // 每个版本的修改清单（审核台用）：算好一份写一份，不攒在内存里。
+    versions = buildVersions(git, schema, {
+      onChanges: (commit, list) => {
+        const text = JSON.stringify(list);
+        changesBytes += Buffer.byteLength(text);
+        writeFileSync(join(outDir, 'versions', `${commit}.changes.json`), text);
+      },
+    });
   } catch (e) {
     console.warn(`  版本没算出来（${(e as Error).message}），更新记录先空着。`);
-    versions = { index: { format: 1, versions: [] }, diffs: [] };
+    versions = { index: { format: 1, versions: [] }, diffs: [], changes: { format: 1, versions: {} } };
   }
-  mkdirSync(join(outDir, 'versions'), { recursive: true });
   writeFileSync(join(outDir, 'versions', 'index.json'), JSON.stringify(versions.index));
+  writeFileSync(join(outDir, 'versions', 'changes-index.json'), JSON.stringify(versions.changes));
   for (const d of versions.diffs) writeFileSync(join(outDir, 'versions', `${d.commit}.json`), JSON.stringify(d));
 
   const sum = (list: typeof sizes) => list.reduce((a, b) => ({ raw: a.raw + b.raw, gz: a.gz + b.gz }), { raw: 0, gz: 0 });
@@ -154,7 +163,7 @@ function main(): void {
   console.log(`  公开配置 site.json：评论服务${site.comments ? '已配置' : '没配置'}；MCP 接入工具${mcp ? ` ${mcp.version}，放在 ${MCP_FILE}` : '没打包（要放进网站先运行 pnpm mcp:build）'}；远程接入点${site.agent ? ` ${site.agent.url}` : '没配置（没设 SUPABASE_PROJECT_REF）'}`);
   console.log(`  全部数据：${kb(all.raw)}，gzip 后 ${kb(all.gz)}`);
   console.log(`  原始数据快照 raw/：${rawFiles.length} 个数据文件，共 ${kb(rawBytes)}；提交 ${manifest.commit ? manifest.commit.slice(0, 7) : '（取不到，本机）'}`);
-  console.log(`  版本 versions/：${versions.index.versions.length} 个（其中有 diff 的 ${versions.diffs.length} 个）`);
+  console.log(`  版本 versions/：${versions.index.versions.length} 个（其中有 diff 的 ${versions.diffs.length} 个）；修改清单共 ${kb(changesBytes)}（审核台用到才取）`);
   if (out.warnings.length) {
     console.log(`  提示 ${out.warnings.length} 条：`);
     for (const w of out.warnings.slice(0, 20)) console.log(`    ${w}`);

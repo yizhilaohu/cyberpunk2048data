@@ -2,12 +2,14 @@
  * 版本的三处页面（公开）：
  * - 更新记录（#/versions）：每个版本的时间、提交说明、增删改的个数；第一次导入只列不比。
  * - 版本差异（#/version/<提交号>）：上面是改动的局部图（components/ChangeGraph.tsx，和管理页的草稿审阅同一个部件），
- *   下面按记录列改前改后；?focus=N5104 只画这个节点和一跳邻居，列表里把它放在最前并标出来；
+ *   下面是审核台（review/，和管理页的草稿、PR、清单文件同一个部件），一处改动一张卡，管理员能逐条标；
+ *   卡片取这个版本的修改清单（构建网站时算好的 <提交号>.changes.json），老网站没有就由差异文件拼一份轻量的。
+ *   ?focus=N5104 只画这个节点和一跳邻居，审核台把含有它的卡放在最前并标出来；
  *   ?from=<更早的提交号> 比较两个版本（合成中间每个版本的改动）。管理员在这里能「撤销这个版本」：生成一份反向的草稿，照常审阅发布。
  * - 节点的版本线（节点页里）：动过这个节点的版本。
  * 版本列表和每个版本的 diff 都是网站构建时由 git 历史算好的静态文件（src/lib/graph-edit.ts），用到才取。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAdminClient } from '../admin/AdminGraph.tsx';
 import { AdminError } from '../admin/client.ts';
 import { ChangeGraph } from '../components/ChangeGraph.tsx';
@@ -20,7 +22,10 @@ import { useData } from '../data/DataContext.tsx';
 import { versionFile, VERSIONS_INDEX, type VersionDiffFile, type VersionEntry, type VersionsFile } from '../lib/graph-edit.ts';
 import { changeRecs, contextFromRecords, mergeContexts, toChangeGraph } from '../lib/change-graph.ts';
 import { composeRecords, countsText, nodeVersions, versionRecords, versionsBetween, type VersionKind, type VersionRecord } from '../lib/versions.ts';
-import { href, navigate, nodeHref, useRoute } from '../router.ts';
+import type { LightInput, LightRecord } from '../review/light.ts';
+import { ReviewDeskLazy } from '../review/lazy.tsx';
+import { versionChangesFile } from '../lib/review-paths.ts';
+import { href, navigate, useRoute } from '../router.ts';
 import { siteAddress } from './AgentPage.tsx';
 
 let indexCache: Promise<VersionsFile | null> | null = null;
@@ -51,10 +56,28 @@ export function loadVersionDiff(commit: string, fetcher: typeof fetch = fetch, s
   return p;
 }
 
+const changesCache = new Map<string, Promise<unknown>>();
+
+/** 这个版本的修改清单（没查过的 JSON；老网站没有这个文件就是 null）。 */
+export function loadVersionChanges(commit: string, fetcher: typeof fetch = fetch, site = siteAddress()): Promise<unknown> {
+  let p = changesCache.get(commit);
+  if (!p) {
+    p = fetcher(`${site}${versionChangesFile(commit)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
+      .catch(() => {
+        changesCache.delete(commit);
+        return null;
+      });
+    changesCache.set(commit, p);
+  }
+  return p;
+}
+
 /** 测试用：清掉缓存。 */
 export function resetVersionCache(): void {
   indexCache = null;
   diffCache.clear();
+  changesCache.clear();
 }
 
 function useVersions(): VersionsFile | null | 'loading' {
@@ -112,62 +135,27 @@ export function VersionsPage() {
   );
 }
 
-const KIND_TEXT: Record<VersionKind, string> = { nodes: '节点', edges: '连线', endings: '终局' };
-const STATE_TEXT = { added: '新加', removed: '删除', modified: '修改' } as const;
+const KIND: Record<VersionKind, LightRecord['kind']> = { nodes: 'node', edges: 'edge', endings: 'ending' };
 
-function show(v: unknown): string {
-  if (v === null || v === undefined || v === '') return '（空）';
-  if (Array.isArray(v)) return v.length ? v.join('、') : '（空）';
-  return String(v);
-}
-
-function VersionRecordCard({ r, focus, first = false }: { r: VersionRecord; focus: boolean; first?: boolean }) {
-  const { model } = useData();
-  const live = r.kind === 'nodes' && model.indexOf.has(r.id);
-  return (
-    <li className={`draft-rec is-${r.state}${focus ? ' is-focus' : ''}`} id={focus && first ? 'focus' : undefined}>
-      <div className="draft-rec-head">
-        <span className={`draft-tag is-${r.mergedInto ? 'merged' : r.state}`}>{r.mergedInto ? '合并' : STATE_TEXT[r.state]}</span>
-        <span className="muted small">{KIND_TEXT[r.kind]}</span>
-        <span className="mono">{r.id}</span>
-        {live ? <a href={nodeHref(r.id)}>{r.name}</a> : <span>{r.name}</span>}
-        {r.mergedInto ? (
-          <span className="muted small">
-            → 并进 <a href={nodeHref(r.mergedInto)} className="mono">{r.mergedInto}</a>
-          </span>
-        ) : null}
-      </div>
-      {r.state === 'modified' ? (
-        <table className="draft-fields">
-          <thead>
-            <tr>
-              <th>字段</th>
-              <th>改前</th>
-              <th>改后</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.fields.map((f) => (
-              <tr key={f.key}>
-                <th scope="row">{f.label}</th>
-                <td className="draft-before">{show(f.before)}</td>
-                <td className="draft-after">{show(f.after)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <dl className="draft-all">
-          {r.fields.map((f) => (
-            <div key={f.key}>
-              <dt>{f.label}</dt>
-              <dd>{show(r.state === 'added' ? f.after : f.before)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </li>
-  );
+/** 按记录列的改前改后 → 轻量清单的输入（老的差异文件、几个版本合成的比较）。 */
+function lightInput(records: readonly VersionRecord[], files: readonly VersionDiffFile[], entry: VersionEntry, from: string): LightInput {
+  const first = files[0];
+  return {
+    records: records.map((r) => ({ kind: KIND[r.kind], id: r.id, name: r.name, state: r.state, fields: r.fields, ...(r.from ? { from: r.from } : {}), ...(r.to ? { to: r.to } : {}), ...(r.mergedInto ? { mergedInto: r.mergedInto } : {}) })),
+    tombstones: files.flatMap((f) => f.tombstones?.added ?? []),
+    context: mergeContexts(files.map((f) => f.graph ?? contextFromRecords(changeRecs(versionRecords(f)), f.names, f.ends ?? {}))),
+    // files 是从早到晚：同一个编号取最晚的名字。
+    names: Object.assign({}, ...files.map((f) => f.names)) as Record<string, string>,
+    ends: Object.assign({}, ...files.map((f) => f.ends ?? {})) as Record<string, [string, string, string]>,
+    source: {
+      kind: 'version',
+      ref: from ? `${from}..${entry.commit}` : entry.commit,
+      title: from ? `${from.slice(0, 7)} → ${entry.short}` : entry.title,
+      ...(!from && entry.body ? { note: entry.body } : {}),
+      before: { label: from ? from.slice(0, 7) : '上一版', ...(first?.parent ? { commit: first.parent } : {}) },
+      after: { label: entry.short, commit: entry.commit },
+    },
+  };
 }
 
 export function VersionPage({ commit }: { commit: string }) {
@@ -175,7 +163,6 @@ export function VersionPage({ commit }: { commit: string }) {
   const focus = route.params.get('focus') ?? '';
   // 可以标出几个编号（逗号隔开；评论回复里的差异页链接就是这样）。
   const focusIds = useMemo(() => new Set(focus.split(',').map((x) => x.trim()).filter(Boolean)), [focus]);
-  const touches = useCallback((r: VersionRecord) => focusIds.has(r.id) || (!!r.from && focusIds.has(r.from)) || (!!r.to && focusIds.has(r.to)) || (!!r.mergedInto && focusIds.has(r.mergedInto)), [focusIds]);
   const from = route.params.get('from') ?? '';
   const v = useVersions();
   const { model } = useData();
@@ -183,6 +170,8 @@ export function VersionPage({ commit }: { commit: string }) {
   const admin = useAdminClient();
   const toast = useToast();
   const [files, setFiles] = useState<VersionDiffFile[] | null | 'failed'>(null);
+  // 这个版本的修改清单：undefined 还在取，null 老网站没有（用差异文件拼）。比较几个版本时不取。
+  const [changes, setChanges] = useState<unknown>(undefined);
   const list = v && v !== 'loading' ? v.versions : [];
   const entry = list.find((x) => x.commit === commit || x.short === commit);
   const range = useMemo(() => (entry ? versionsBetween(list, from, entry.commit) : []), [list, from, entry]);
@@ -195,26 +184,32 @@ export function VersionPage({ commit }: { commit: string }) {
       alive = false;
     };
   }, [range]);
+  useEffect(() => {
+    if (!entry || entry.initial || from) return setChanges(null);
+    let alive = true;
+    setChanges(undefined);
+    void loadVersionChanges(entry.commit).then((x) => alive && setChanges(x));
+    return () => {
+      alive = false;
+    };
+  }, [entry, from]);
   const labels = useMemo(() => {
     const f = model.bundle.fields;
     const of = (xs: { key: string; label: string }[]) => Object.fromEntries(xs.map((x) => [x.key, x.label]));
     return { nodes: of(f.node), edges: of(f.edge), endings: { name: '名称', family: '家族', nodes: '终点节点' } };
   }, [model]);
-  const records = useMemo(() => {
-    if (!files || files === 'failed') return [];
-    const all = composeRecords(files, labels);
-    if (!focusIds.size) return all;
-    return [...all.filter(touches), ...all.filter((r) => !touches(r))];
-  }, [files, labels, focusIds, touches]);
+  const records = useMemo(() => (!files || files === 'failed' ? [] : composeRecords(files, labels)), [files, labels]);
   // 局部图：每个版本的 diff 文件里带着画图要的上下文（老文件没有就用改动的记录拼一份）。
   const graph = useMemo(() => {
     if (!files || files === 'failed') return null;
     const ctx = mergeContexts(files.map((f) => f.graph ?? contextFromRecords(changeRecs(versionRecords(f)), f.names, f.ends ?? {})));
     return toChangeGraph(changeRecs(records), ctx);
   }, [files, records]);
-  useEffect(() => {
-    if (focus && records.length) document.getElementById('focus')?.scrollIntoView?.({ block: 'center' });
-  }, [focus, records]);
+  // 清单取不到、或者读不出来时用的轻量清单（拼的工作在审核台那块代码里，用到才做）。
+  const light = useMemo(() => (entry && files && files !== 'failed' ? lightInput(records, files, entry, from) : null), [entry, files, records, from]);
+
+  // 登录的管理员在这里能回应「这个版本动过、还待处理的评论」（PR 并入和直接推的改动，没有草稿替它回应）。
+  const respond = useMemo(() => (entry ? { commit: entry.commit, short: entry.short, date: entry.date, message: `${entry.title}\n${entry.body ?? ''}` } : undefined), [entry]);
 
   if (v === 'loading') return <div className="page"><p className="muted">正在读取……</p></div>;
   if (!entry && /^[0-9a-f]{40}$/.test(commit)) {
@@ -296,18 +291,14 @@ export function VersionPage({ commit }: { commit: string }) {
         <Empty icon="info" title="第一次导入不列改动">整张图从这一版开始。</Empty>
       ) : files === 'failed' ? (
         <Empty icon="info" title="这个版本的改动记录取不到">网站可能还在重新发布，过几分钟再来。</Empty>
-      ) : files === null ? (
+      ) : files === null || changes === undefined ? (
         <p className="muted">正在读取改动……</p>
-      ) : !records.length ? (
+      ) : !records.length && !changes ? (
         <Empty icon="info" title="没有图的改动" />
       ) : (
         <>
-          {graph ? <ChangeGraph graph={graph} focus={focusIds} /> : null}
-          <ul className="plain draft-recs">
-          {records.map((r, i) => (
-            <VersionRecordCard key={`${r.kind}:${r.id}`} r={r} focus={touches(r)} first={i === 0} />
-          ))}
-          </ul>
+          {graph && records.length ? <ChangeGraph graph={graph} focus={focusIds} /> : null}
+          <ReviewDeskLazy raw={changes ?? undefined} light={light} focus={focusIds} {...(from ? {} : { respond })} />
         </>
       )}
     </div>

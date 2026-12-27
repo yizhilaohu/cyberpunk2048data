@@ -351,7 +351,8 @@ describe('管理员', () => {
       { id: 'a', authorId: 'guest-0001', targetIds: ['N3'], targetDirections: ['D2'], type: '质疑', body: '要处理的评论', createdAt: '2026-12-01T00:00:00Z' },
       { id: 'b', authorId: 'guest-0002', targetIds: ['N5'], targetDirections: ['D3'], type: '其他', body: '广告内容', createdAt: '2026-12-02T00:00:00Z' },
     ]);
-    const { container } = await openApp('#/admin', api);
+    // 管理页不带 tab 是「审核」；评论管理在 tab=comments（页脚的「评论管理」就链到这里）
+    const { container } = await openApp('#/admin?tab=comments', api);
     expect(getByText(container, '管理员登录', 'h1')).toBeTruthy();
     const [email, password] = [...container.querySelectorAll<HTMLInputElement>('.admin-login input')];
     await fill(email, ADMIN.email);

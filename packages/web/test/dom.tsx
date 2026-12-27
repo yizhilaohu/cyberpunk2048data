@@ -50,6 +50,12 @@ export async function flush(): Promise<void> {
   });
 }
 
+/** 等某个元素出来（用到才载入的代码块，例如审核台；第一次载入要先转译，机器忙时会慢）。最多等 ms 毫秒。 */
+export async function waitFor(root: ParentNode, selector: string, ms = 10_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!root.querySelector(selector) && Date.now() < end) await flush();
+}
+
 /** 文字内容包含 text 的、最里层的元素。 */
 export function getByText(root: ParentNode, text: string, selector = '*'): HTMLElement {
   const all = [...root.querySelectorAll<HTMLElement>(selector)].filter((el) => el.textContent?.includes(text));

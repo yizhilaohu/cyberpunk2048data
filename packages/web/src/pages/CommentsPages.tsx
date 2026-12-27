@@ -4,7 +4,7 @@
  * - 评论篮（#/basket）：放进篮子的节点，2 个以上时对这一组写评论；带 ids 参数时看别人评论过的那一组。
  * - 管理（#/admin）：管理员登录；处理列表（筛选、改状态、隐藏、看隐藏的、导出 xlsx）；全站暂停开关。
  */
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { AdminKeysPanel, DraftPanel, useAdminClient } from '../admin/AdminGraph.tsx';
 import { PageHead } from '../components/Common.tsx';
 import { BasketToggle, CommentItem, CommentSection, CommentsOff, ListSkeleton, ReadFailed, TargetLink, useCommentList } from '../components/Comments.tsx';
@@ -21,6 +21,8 @@ import { COMMENT_STATUSES, COMMENT_TYPES, CommentsError, isAgentSource, type Com
 import { useData, useHistory } from '../data/DataContext.tsx';
 import { directionInfo, skillTitle, type GraphModel } from '../lib/model.ts';
 import { href, replaceParams, useRoute } from '../router.ts';
+import type { Progress } from '../review/in-progress.ts';
+import { ReviewListLazy } from '../review/lazy.tsx';
 
 function dirName(m: GraphModel, id: string): string {
   if (m.skillById.has(id)) return skillTitle(m, id);
@@ -236,18 +238,19 @@ export function AdminPage() {
   return session?.isAdmin ? <AdminTabs /> : <AdminLogin />;
 }
 
-type AdminTab = 'comments' | 'draft' | 'keys';
+type AdminTab = 'review' | 'comments' | 'draft' | 'keys';
 const ADMIN_TABS: readonly [AdminTab, string][] = [
+  ['review', '审核'],
   ['comments', '评论'],
   ['draft', '改图草稿'],
   ['keys', '管理员钥匙'],
 ];
 
-/** 管理页的三块：评论管理、改图草稿（审阅发布）、管理员钥匙。地址里的 tab 参数记着在哪一块。 */
+/** 管理页的四块：审核（各个来源的修改逐条审）、评论管理、改图草稿（审阅发布）、管理员钥匙。地址里的 tab 参数记着在哪一块，不带就是审核。 */
 function AdminTabs() {
   const route = useRoute();
   const t = route.params.get('tab');
-  const tab: AdminTab = t === 'draft' || t === 'keys' ? t : 'comments';
+  const tab: AdminTab = t === 'comments' || t === 'draft' || t === 'keys' ? t : 'review';
   const { api, session } = useComments();
   const admin = useAdminClient();
   const head = (title: string, lead?: string) => (
@@ -269,13 +272,22 @@ function AdminTabs() {
   const nav = (
     <nav className="admin-tabs" aria-label="管理">
       {ADMIN_TABS.map(([k, label]) => (
-        <a key={k} href={href('admin', k === 'comments' ? undefined : { tab: k })} className={k === tab ? 'is-on' : undefined} aria-current={k === tab ? 'page' : undefined}>
+        <a key={k} href={href('admin', k === 'review' ? undefined : { tab: k })} className={k === tab ? 'is-on' : undefined} aria-current={k === tab ? 'page' : undefined}>
           {label}
         </a>
       ))}
     </nav>
   );
   if (tab === 'comments') return <AdminConsole nav={nav} />;
+  if (tab === 'review') {
+    return (
+      <div className="page page-admin">
+        {head('审核', '不管数据是怎么改的（草稿、PR、直接推的版本、命令行的清单文件），都在这里一处一处地看、标记。标记跟着改动走：草稿里标过，发布以后还在。')}
+        {nav}
+        <ReviewListLazy />
+      </div>
+    );
+  }
   return (
     <div className="page page-admin">
       {head(tab === 'draft' ? '改图草稿' : '管理员钥匙', tab === 'draft' ? '你的 AI 助手经管理员钥匙改的草稿：在这里审阅，没问题就发布到 main。' : '给你自己的 AI 助手用的钥匙：带着它，助手能在草稿里改图，写的评论算你本人写的。')}
@@ -384,6 +396,28 @@ export function filterAdminRows(m: GraphModel, rows: readonly CommentRow[], f: A
   });
 }
 
+/** 还待处理的意见有没有人在改（草稿、PR）。用到的代码另成一块，读不到就不写。 */
+function useProgress(rows: CommentRow[] | null): ReadonlyMap<string, Progress[]> {
+  const { client, loading, endpoint } = useAdminClient();
+  const { api } = useComments();
+  const [map, setMap] = useState<ReadonlyMap<string, Progress[]>>(new Map());
+  // 只在待处理的评论变了时重算，改一条别的状态不用再读一遍草稿。
+  const key = useMemo(() => (rows ?? []).filter((r) => !r.parentId && !r.deleted && r.status === '待处理' && !r.local).map((r) => r.id).join(), [rows]);
+  useEffect(() => {
+    if (loading || !key || !rows || !api || api.demo) return;
+    let alive = true;
+    void import('../review/in-progress.ts')
+      .then((m) => m.commentProgress(rows, client, m.progressReader(endpoint, api)))
+      .then((x) => alive && setMap(x))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, client, loading, endpoint, api]);
+  return map;
+}
+
 function AdminConsole({ nav }: { nav?: ReactNode }) {
   const { model } = useData();
   const { api, session, settings, applySettings, stats, statsState } = useComments();
@@ -399,6 +433,7 @@ function AdminConsole({ nav }: { nav?: ReactNode }) {
   const dirs = useMemo(() => [...new Set((rows ?? []).flatMap((r) => r.targetDirections))].map((d) => ({ value: d, label: dirName(model, d) })).sort((a, b) => a.label.localeCompare(b.label, 'zh')), [rows, model]);
   const authors = useMemo(() => [...new Set((rows ?? []).flatMap((r) => r.authorDirections))].map((d) => ({ value: d, label: dirName(model, d) })).sort((a, b) => a.label.localeCompare(b.label, 'zh')), [rows, model]);
   const groups = useMemo(() => [...new Set(model.bundle.nodes.group.filter(Boolean))].sort().map((g) => ({ value: g, label: g })), [model]);
+  const progress = useProgress(rows);
   const pending = (rows ?? []).filter((r) => !r.parentId && r.status === '待处理' && !r.deleted).length;
 
   const exportNow = async () => {
@@ -533,7 +568,20 @@ function AdminConsole({ nav }: { nav?: ReactNode }) {
       ) : (
         <ol className="plain cm-list cm-recent">
           {shown.map((r) => (
-            <CommentItem key={r.id} row={r} showTarget={<RowTarget row={r} parent={r.parentId ? byId.get(r.parentId) : undefined} />} />
+            <CommentItem
+              key={r.id}
+              row={r}
+              showTarget={
+                <>
+                  <RowTarget row={r} parent={r.parentId ? byId.get(r.parentId) : undefined} />
+                  {(progress.get(r.id) ?? []).map((p) => (
+                    <a key={p.text} className="chip cm-progress" href={p.href}>
+                      {p.text}
+                    </a>
+                  ))}
+                </>
+              }
+            />
           ))}
         </ol>
       )}

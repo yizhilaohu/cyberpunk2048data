@@ -2,8 +2,9 @@
  * 网站管理页调的几个地址（都在 …/agent/admin/ 下）：凭管理员在网站上登录的令牌（Authorization: Bearer <令牌>），
  * 接入点拿这个令牌以管理员本人的身份调数据库函数——函数里先查 is_admin()，草稿表另有行级权限；不是管理员一律 403。
  *
- *   GET  admin/draft            审阅进行中的草稿（按记录分组的改前改后、校验、局部图），外加发布配没配好
+ *   GET  admin/draft            审阅进行中的草稿（按记录分组的改前改后、校验、局部图、修改清单 changes），外加发布配没配好
  *   POST admin/draft/undo       撤掉最后一步          { rev }
+ *   POST admin/draft/remove     从草稿里拿掉一处      { rev, targets: [{ kind, id }] }（第一条是主记录；别的步骤依赖它就不动，回是哪几步）
  *   POST admin/draft/discard    丢弃                  { rev }
  *   POST admin/draft/publish    发布到 main           { rev }   发布后算好每条关联评论的回应设置（含差异页标出的编号）存进草稿，
  *                                                              回给网站；改状态、发回复由网站以管理员登录的身份做（走行级权限）
@@ -13,16 +14,20 @@
  *   GET  admin/drafts           最近的草稿（进行中的和留档的）
  *   GET  admin/keys             自己的管理员钥匙       POST admin/keys { key_hash, session_box, label }
  *   POST admin/keys/revoke      作废一把               { id }
+ *   GET  admin/github/…         审核台读 PR 的只读转发（见 github-read.ts）
  *
  * 发布用服务器端的 GitHub 令牌（QIDIAN_GITHUB_TOKEN）；没配就回「发布还没配置」，别的照常。令牌不进日志、不进任何返回。
  */
-import { reverseOps, type GraphDiff } from '@cyberpunk2048data/graph-core';
+import { reverseOps, type GraphDiff, type RemoveTarget } from '@cyberpunk2048data/graph-core';
 import { versionFile, type VersionDiffFile } from '@cyberpunk2048data/web/lib/graph-edit.ts';
 import type { BaseLoader } from '../admin/base.ts';
 import { DEFAULT_REPLY, focusFor, type ResponseSetting } from '@cyberpunk2048data/web/lib/comment-loop.ts';
 import { DbError, asResponses, userCommentTargets, userDrafts, userRpc, type DraftRecord } from '../admin/db.ts';
 import { GitHubError, publishDraft, type GitHub } from '../admin/publish.ts';
 import { buildReview } from '../admin/review.ts';
+import { draftChanges } from '../admin/changes.ts';
+import { removeChange } from '../admin/review-tools.ts';
+import { githubReadRoute, type GitHubReadDeps } from './github-read.ts';
 import { log } from '../log.ts';
 import { ToolError } from '../tools.ts';
 
@@ -35,6 +40,8 @@ export interface AdminRouteDeps {
   bases: BaseLoader;
   /** 配了 GitHub 令牌才有。 */
   github: GitHub | null;
+  /** 审核台读 PR 的只读转发（令牌可以没有）。 */
+  githubRead?: GitHubReadDeps;
 }
 
 export const NOT_CONFIGURED = '发布还没配置：接入点没有 GitHub 令牌（Supabase 函数密钥 QIDIAN_GITHUB_TOKEN）。草稿照常能改、能审阅，配好令牌后再发布。';
@@ -62,6 +69,16 @@ const intOf = (v: unknown, what: string): number => {
   throw new ToolError(`缺 ${what}（整数）。`, 400);
 };
 
+/** 要拿掉的记录：种类和编号都查一遍。 */
+function removeTargets(v: unknown): RemoveTarget[] {
+  if (!Array.isArray(v) || !v.length || v.length > 500) throw new ToolError('缺 targets（要拿掉哪几条记录）。', 400);
+  return v.map((x) => {
+    const o = (x ?? {}) as { kind?: unknown; id?: unknown };
+    if ((o.kind !== 'node' && o.kind !== 'edge' && o.kind !== 'ending') || typeof o.id !== 'string' || !/^\+?[A-Z][0-9]{1,6}$/.test(o.id)) throw new ToolError('targets 里的记录格式不对。', 400);
+    return { kind: o.kind, id: o.id };
+  });
+}
+
 export async function adminRoute(d: AdminRouteDeps, req: Request, route: string): Promise<Reply> {
   const m = JWT.exec(req.headers.get('authorization') ?? '');
   if (!m) return bad(401, '要用网站管理员登录的令牌（Authorization: Bearer <令牌>）。请在网站的管理页登录。');
@@ -70,11 +87,19 @@ export async function adminRoute(d: AdminRouteDeps, req: Request, route: string)
   try {
     if (route === '/admin/draft' && req.method === 'GET') {
       const [base, draft] = await Promise.all([d.bases.load(), drafts.current()]);
-      const { applied: _applied, ...review } = buildReview(base, draft);
-      void _applied;
-      return ok({ ...review, publish: { configured: !!d.github, message: d.github ? '' : NOT_CONFIGURED } });
+      const { applied, fresh, ...review } = buildReview(base, draft);
+      // 修改清单（审核台用）：和版本、PR 同一个生成器。
+      const changes = draft && applied ? draftChanges(base, draft, applied, fresh) : null;
+      return ok({ ...review, changes, publish: { configured: !!d.github, message: d.github ? '' : NOT_CONFIGURED } });
     }
     if (route === '/admin/drafts' && req.method === 'GET') return ok({ drafts: await rpc('graph_draft_list', { p_limit: 20 }) });
+    if (route.startsWith('/admin/github/') && req.method === 'GET') {
+      if (!d.githubRead) return bad(503, '接入点没有配读 GitHub。');
+      // 先确认是管理员（数据库函数里查 is_admin()；不是就 403），再转发。
+      await rpc('graph_draft_list', { p_limit: 1 });
+      const r = await githubReadRoute(d.githubRead, route);
+      return { status: r.status, body: r.body };
+    }
     if (route === '/admin/keys' && req.method === 'GET') return ok({ keys: await rpc('admin_key_list', {}) });
     if (req.method !== 'POST') return bad(405, '这个地址只收 POST。');
     const body = await readJson(req, route === '/admin/draft/responses' ? 400_000 : 20_000);
@@ -94,6 +119,17 @@ export async function adminRoute(d: AdminRouteDeps, req: Request, route: string)
         if (!cur || !cur.ops.length) return bad(404, '草稿里没有可以撤的步骤。');
         const saved = await drafts.save({ base_commit: cur.base_commit, ops: cur.ops.slice(0, -1), note: cur.note, responds_to: cur.responds_to }, rev);
         return ok({ rev: saved.rev, steps: saved.ops.length });
+      }
+      case '/admin/draft/remove': {
+        const rev = intOf(body.rev, 'rev');
+        const targets = removeTargets(body.targets);
+        const [base, cur] = await Promise.all([d.bases.load(), drafts.current()]);
+        if (!cur) return bad(404, '没有进行中的草稿。');
+        if (cur.rev !== rev) return bad(409, '草稿刚被改过（可能是管理员的 AI 助手又改了一步），请刷新后再看一遍。');
+        const r = removeChange(base, cur, targets);
+        if (!r.ok) return bad(r.why === 'none' ? 404 : 409, r.message, { code: r.why, messages: r.steps });
+        const saved = await drafts.save({ base_commit: cur.base_commit, ops: r.ops, note: cur.note, responds_to: cur.responds_to }, rev);
+        return ok({ rev: saved.rev, steps: saved.ops.length, removed: r.removed });
       }
       case '/admin/draft/discard': {
         const saved = await drafts.discard(intOf(body.rev, 'rev'));

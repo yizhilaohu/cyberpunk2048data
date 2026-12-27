@@ -28,6 +28,7 @@ import {
 import { loadDataDir, loadEnv, loadSource, readDataDir, userPath, writeDataDir, type Env } from './io.ts';
 import { renderRoundtrip, runRoundtrip } from './roundtrip.ts';
 import { makeRelease, writeRelease } from './release.ts';
+import { cmdChanges } from './changes.ts';
 
 const HELP = `用法：pnpm cli <命令> [参数]
 
@@ -43,6 +44,11 @@ const HELP = `用法：pnpm cli <命令> [参数]
   diff <甲> <乙> [--json <文件>] [--exit-code]
       比较两个图状态，按编号、按字段列出新增、删除、修改。
       甲、乙可以是数据目录、xlsx 文件，或 git:<版本>（如 git:HEAD~1）。
+
+  changes <甲> <乙> --out <清单.json> [--hints <抽查意见文件>] [--title <标题>] [--note <说明>]
+      出一份修改清单（一处改动一张卡，带指纹和提示），在网站管理页「审核」里「打开清单文件」审。
+      甲、乙的写法和 diff 一样；两边各用各的字段表、词表、分类表。抽查意见文件是 JSON 数组或 JSONL，
+      每条 { "record": "E123", "grade": "invalid" 或 "weak", "reason": "一句理由" }。
 
   roundtrip <工作簿.xlsx> [--out <报告.md>]
       往返测试：导入→导出→再导入的数据文件是否逐字节相同；导出的 xlsx 与原表逐格比较。
@@ -272,6 +278,8 @@ export function main(argv: string[]): number {
       return cmdValidate(env, args);
     case 'diff':
       return cmdDiff(env, args);
+    case 'changes':
+      return cmdChanges(env, args.positional, (n) => flag(args, n));
     case 'roundtrip':
       return cmdRoundtrip(env, args);
     case 'fmt':

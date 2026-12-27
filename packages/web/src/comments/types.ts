@@ -316,6 +316,49 @@ export interface CommentsApi {
   /** 自己上次标记看过动静的时刻（没标过是 null）；标记看过（回记下的时刻）。MCP 用；网站按设备自己记。 */
   updatesSeen(): Promise<string | null>;
   markUpdatesSeen(at?: string): Promise<string>;
+  /**
+   * 审核台（第七份迁移）：读一批指纹上的全部标记和抽查意见（records 给了的话，另回我在这些记录上指纹对不上的旧标记）。
+   * 只有管理员能用。数据库还没升级时抛 CommentsError，code 为 'off'（审核台就只存本机）。
+   */
+  reviewGet?(fps: readonly string[], records: readonly string[]): Promise<ReviewState>;
+  /** 存一批自己的标记（不标也没说明的就是删掉）；库里那条更新的不盖。回存完以后这些指纹上我的标记。 */
+  reviewSave?(marks: readonly ReviewMarkRow[]): Promise<ReviewMarkRow[]>;
+}
+
+/** 审核台的一条标记（数据库里的样子）。 */
+export interface ReviewMarkRow {
+  fingerprint: string;
+  record: string;
+  scope: 'card' | 'record';
+  verdict: 'ok' | 'problem' | 'unsure' | null;
+  note: string;
+  source_kind: 'draft' | 'pr' | 'version' | 'file';
+  source_ref: string;
+  updated_at: string;
+  reviewer?: string;
+  reviewer_label?: string;
+  mine?: boolean;
+}
+
+/** 数据库里的抽查意见。 */
+export interface ReviewHintRow {
+  id: number;
+  fingerprint: string;
+  record: string;
+  grade: 'invalid' | 'weak';
+  reason: string;
+  issue: string;
+  source_kind: string;
+  source_ref: string;
+  created_at: string;
+}
+
+export interface ReviewState {
+  me: string;
+  marks: ReviewMarkRow[];
+  hints: ReviewHintRow[];
+  /** 我在这些记录上标过、指纹却对不上的（内容后来又改了）。 */
+  stale: ReviewMarkRow[];
 }
 
 /** 给读者看的几句话（和后端无关的部分）。 */
@@ -330,6 +373,7 @@ export const MSG = {
   nickReserved: '称呼里不能有「管理员」「官方」「admin」这类字样。',
   agentNotReady: '评论服务还没升级到能接收 AI 助手写的内容，请稍后再来。',
   loopNotReady: '评论服务还没升级到能确认回应（第六份迁移还没执行），请稍后再来。',
+  reviewNotReady: '数据库还没升级（第七份迁移还没执行）：审核标记先存在这台电脑上，升级以后第一次打开时自动传上去。',
 } as const;
 
 /** 称呼里有没有冒充管理员的字样（和数据库的 app_private.nickname_reserved 一样：先统一全角半角、去掉空白和点线，再不分大小写地找）。 */

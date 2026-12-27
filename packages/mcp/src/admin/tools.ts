@@ -27,13 +27,20 @@ import {
 import type { ToolAnnotations, ToolDef } from '../catalog.ts';
 import { ToolError, type ToolContext } from '../tools.ts';
 import type { BaseGraph } from './base.ts';
-import type { DraftAccess, DraftRecord } from './db.ts';
+import type { DraftAccess, DraftRecord, ReviewAccess } from './db.ts';
+import { ORDER_ISSUES, ORDER_RULE } from './order-rule.ts';
 import { buildReview, describeOp } from './review.ts';
+import { reviewTools } from './review-tools.ts';
+import type { SourceLoader } from './review-source.ts';
 
 /** 带管理员钥匙的请求里多出来的东西。 */
 export interface AdminSession {
   drafts: DraftAccess;
   base(): Promise<BaseGraph>;
+  /** 审核标记（只读）和抽查意见。 */
+  review: ReviewAccess;
+  /** 草稿、版本的卡片；PR 按来源编号读。 */
+  sources: Pick<SourceLoader, 'load' | 'prRefs'>;
   /** 网站管理页的网址（审阅、发布在那里做）。 */
   adminPage: string;
 }
@@ -154,6 +161,7 @@ async function addStep(ctx: ToolContext, build: (s: State) => DraftOp, extra: (s
 /** 草稿现在的样子：几步、能不能发布、新带来的问题（最多列 10 个错误）。 */
 function status(base: BaseGraph, draft: DraftRecord | null, admin: AdminSession) {
   const r = buildReview(base, draft);
+  const reversed = orderProblems(r.validation);
   return {
     draft: draft ? { rev: draft.rev, steps: draft.ops.length, note: draft.note, responds_to: draft.responds_to.length } : null,
     check: {
@@ -164,8 +172,15 @@ function status(base: BaseGraph, draft: DraftRecord | null, admin: AdminSession)
       warnings_total: r.validation.warnings.length,
       conflicts: r.conflicts.map((c) => `第 ${c.index + 1} 步：${c.message}`),
     },
+    ...(reversed ? { reversed } : {}),
     next: PUBLISH_HINT(admin.adminPage),
   };
+}
+
+/** 体检报出年份颠倒时跟着的一句：先挪年份、再换台阶、都不行才删。 */
+function orderProblems(v: { errors: readonly { rule: string; message: string }[]; warnings: readonly { rule: string; message: string }[] }) {
+  const hits = [...v.errors, ...v.warnings].filter((i) => ORDER_ISSUES.has(i.rule));
+  return hits.length ? { count: hits.length, issues: hits.slice(0, 10).map((i) => i.message), how: ORDER_RULE } : null;
 }
 
 async function saveMeta(ctx: ToolContext, change: (d: DraftRecord) => { note?: string; responds_to?: string[] }, emptyOk: boolean) {
@@ -195,17 +210,19 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
     async run(ctx, a: { detail?: 'summary' | 'full' }) {
       const s = await state(ctx);
       const r = buildReview(s.base, s.draft);
-      const { applied: _applied, graph: _graph, ...rest } = r;
+      const { applied: _applied, fresh: _fresh, graph: _graph, ...rest } = r;
       void _applied;
+      void _fresh;
       void _graph;
       const out = a.detail === 'full' ? rest : { ...rest, nodes: undefined, edges: undefined, endings: undefined, tombstones: undefined, records: { nodes: r.nodes.map((n) => `${n.state} ${n.id}${n.temp ? `（${n.temp}）` : ''} ${n.name}`), edges: r.edges.map((n) => `${n.state} ${n.id}${n.temp ? `（${n.temp}）` : ''} ${n.name}`), endings: r.endings.map((n) => `${n.state} ${n.id} ${n.name}`) } };
-      return { ...out, next: PUBLISH_HINT(s.admin.adminPage) };
+      const reversed = orderProblems(r.validation);
+      return { ...out, ...(reversed ? { reversed } : {}), next: PUBLISH_HINT(s.admin.adminPage) };
     },
   }),
   def({
     name: 'draft_set_node_fields',
     title: '改节点的字段（管理员）',
-    description: `在草稿里改一个节点的几个字段（set node fields）。只改草稿，不动网站上的图。草稿会记下每个字段改前的值：发布时如果 main 上同一个字段也被改过，会停下来报冲突。${PUBLISH_HINT('网站的管理页')}`,
+    description: `在草稿里改一个节点的几个字段（set node fields）。只改草稿，不动网站上的图。草稿会记下每个字段改前的值：发布时如果 main 上同一个字段也被改过，会停下来报冲突。${ORDER_RULE}${PUBLISH_HINT('网站的管理页')}`,
     input: z.object({ id: nodeId, fields: fields('要改的字段：') }),
     annotations: EDIT,
     run: (ctx, a: { id: string; fields: Record<string, unknown> }) =>
@@ -244,7 +261,7 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
   def({
     name: 'draft_delete_node',
     title: '删节点（管理员）',
-    description: `在草稿里删一个节点（delete node），要写理由。发布时连着它的线一并删掉，节点和线各追加一条墓碑记录（编号不再发）；终局的终点节点里会去掉它。要是和另一个节点是同一件事，用 draft_merge_node。${PUBLISH_HINT('网站的管理页')}`,
+    description: `在草稿里删一个节点（delete node），要写理由。发布时连着它的线一并删掉，节点和线各追加一条墓碑记录（编号不再发）；终局的终点节点里会去掉它。要是和另一个节点是同一件事，用 draft_merge_node。只因为年份不顺，先改「粗略年份」，不要删。${PUBLISH_HINT('网站的管理页')}`,
     input: z.object({ id: nodeId, reason: reason('为什么删（写进墓碑记录的改动记录）。') }),
     annotations: DROP,
     run: (ctx, a: { id: string; reason: string }) =>
@@ -270,7 +287,7 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
   def({
     name: 'draft_add_edge',
     title: '新加连线（管理员）',
-    description: `在草稿里新加一条连线（add edge）：起点、关系（前提、促进、抑制、互斥）、终点、一句理由；所属组不填就用起点节点的组；别的字段（依据、依据种类、反例……）放 fields。互斥没有方向，起点要写编号小的那个。先给临时编号（+E1），发布时给正式编号。${PUBLISH_HINT('网站的管理页')}`,
+    description: `在草稿里新加一条连线（add edge）：起点、关系（前提、促进、抑制、互斥）、终点、一句理由；所属组不填就用起点节点的组；别的字段（依据、依据种类、反例……）放 fields。互斥没有方向，起点要写编号小的那个。先给临时编号（+E1），发布时给正式编号。${ORDER_RULE}${PUBLISH_HINT('网站的管理页')}`,
     input: z.object({
       from: nodeId.describe('起点节点。'),
       relation: z.string().trim().min(1).max(10).describe('关系：前提、促进、抑制、互斥。'),
@@ -299,7 +316,7 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
   def({
     name: 'draft_set_edge_fields',
     title: '改连线的字段（管理员）',
-    description: `在草稿里改一条连线的几个字段（modify edge），例如关系、一句理由、依据、起点编号、终点编号。${PUBLISH_HINT('网站的管理页')}`,
+    description: `在草稿里改一条连线的几个字段（modify edge），例如关系、一句理由、依据、起点编号、终点编号。${ORDER_RULE}${PUBLISH_HINT('网站的管理页')}`,
     input: z.object({ id: edgeId, fields: fields('要改的字段：') }),
     annotations: EDIT,
     run: (ctx, a: { id: string; fields: Record<string, unknown> }) =>
@@ -317,7 +334,7 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
   def({
     name: 'draft_delete_edge',
     title: '删连线（管理员）',
-    description: `在草稿里删一条连线（delete edge），要写理由；发布时追加一条墓碑记录。${PUBLISH_HINT('网站的管理页')}`,
+    description: `在草稿里删一条连线（delete edge），要写理由；发布时追加一条墓碑记录。只因为年份倒着，不要直接删。${ORDER_RULE}${PUBLISH_HINT('网站的管理页')}`,
     input: z.object({ id: edgeId, reason: reason('为什么删（写进墓碑记录）。') }),
     annotations: DROP,
     run: (ctx, a: { id: string; reason: string }) =>
@@ -378,4 +395,5 @@ export const ADMIN_TOOLS: readonly ToolDef[] = [
       return { discarded: true, steps: s.ops.length, message: '草稿已丢弃。' };
     },
   }),
+  ...reviewTools(status, PUBLISH_HINT('网站的管理页')),
 ];

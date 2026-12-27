@@ -24,6 +24,7 @@ import {
   type RateKind,
   type ReactionDetail,
   type ReactionValue,
+  type ReviewMarkRow,
   type SegmentSnapshot,
   type Session,
   type Settings,
@@ -54,6 +55,8 @@ interface State {
   seq: number;
   /** 每个身份上次标记看过动静的时刻。 */
   seen?: Record<string, string>;
+  /** 审核台的标记（第七份迁移；演示时存在这里）。 */
+  reviewMarks?: (ReviewMarkRow & { reviewer: string })[];
 }
 
 export interface MemoryCommentsApi extends CommentsApi {
@@ -448,6 +451,41 @@ export function createMemoryApi(opts: MemoryOptions = {}): MemoryCommentsApi {
     async updatesSeen() {
       const s = me();
       return s ? (state.seen?.[s.userId] ?? null) : null;
+    },
+    async reviewGet(fps, records) {
+      const s = me();
+      if (!s?.isAdmin) throw new CommentsError('forbidden', '只有管理员能做这件事。');
+      const want = new Set(fps);
+      const recs = new Set(records);
+      const all = state.reviewMarks ?? [];
+      const label = (r: string) => (r === s.userId ? '我' : `管理员 ${r.slice(0, 4)}`);
+      return {
+        me: s.userId,
+        marks: all.filter((m) => want.has(m.fingerprint)).map((m) => ({ ...m, reviewer_label: label(m.reviewer), mine: m.reviewer === s.userId })),
+        hints: [],
+        stale: all.filter((m) => m.reviewer === s.userId && recs.has(m.record) && !want.has(m.fingerprint)),
+      };
+    },
+    async reviewSave(marks) {
+      const s = me();
+      if (!s?.isAdmin) throw new CommentsError('forbidden', '只有管理员能做这件事。');
+      const all = (state.reviewMarks ??= []);
+      const nowIso = iso();
+      for (const m of marks) {
+        const at = m.updated_at && m.updated_at < nowIso ? m.updated_at : nowIso;
+        const i = all.findIndex((x) => x.reviewer === s.userId && x.fingerprint === m.fingerprint);
+        if (i >= 0 && all[i]!.updated_at > at) continue;
+        if (!m.verdict && !m.note) {
+          if (i >= 0) all.splice(i, 1);
+          continue;
+        }
+        const row = { ...m, note: m.note.slice(0, 500), updated_at: at, reviewer: s.userId };
+        if (i >= 0) all[i] = row;
+        else all.push(row);
+      }
+      save();
+      const fps = new Set(marks.map((m) => m.fingerprint));
+      return all.filter((x) => x.reviewer === s.userId && fps.has(x.fingerprint)).map(({ reviewer: _r, ...x }) => (void _r, x));
     },
     async markUpdatesSeen(at) {
       const s = me();

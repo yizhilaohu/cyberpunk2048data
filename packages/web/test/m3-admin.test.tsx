@@ -5,14 +5,15 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App.tsx';
-import { AdminKeysPanel, DraftPanel, groupByNode } from '../src/admin/AdminGraph.tsx';
+import { AdminKeysPanel, DraftPanel, draftLight } from '../src/admin/AdminGraph.tsx';
+import { lightChangeList } from '../src/review/light.ts';
 import { AdminError, type AdminClient, type AdminKeyRow, type ReviewReply } from '../src/admin/client.ts';
 import { createMemoryApi } from '../src/comments/memory.ts';
 import type { CommentsApi } from '../src/comments/types.ts';
 import type { ReviewGraphNode } from '../src/lib/graph-edit.ts';
 import { CG_SIDE_MAX, layoutChangeGraph, pickChangeGraph, reviewChangeGraph } from '../src/lib/change-graph.ts';
 import { ToastProvider } from '../src/components/Toast.tsx';
-import { Providers, click, flush, getByText, queryByText, render, typeInto } from './dom.tsx';
+import { Providers, click, flush, getByText, queryByText, render, typeInto, waitFor } from './dom.tsx';
 
 let mounted: { unmount(): Promise<void> } | null = null;
 afterEach(async () => {
@@ -25,6 +26,9 @@ afterEach(async () => {
 async function settle(n = 6) {
   for (let k = 0; k < n; k++) await flush();
 }
+
+/** 审核台是用到才载入的一块代码：等它出来。 */
+const deskReady = (c: HTMLElement) => waitFor(c, '.rv-desk');
 
 const ADMIN = { email: 'admin@example.com', password: 'demo-password' };
 
@@ -52,6 +56,7 @@ function fakeClient(over: Partial<AdminClient> = {}): AdminClient & { calls: str
     drafts: async () => [{ id: 3, status: 'published', note: '上一份', op_count: 2, created_at: '2026-12-16T10:00:00Z', updated_at: '2026-12-16T10:00:00Z', closed_at: '2026-12-16T11:00:00Z', published_commit: 'abc1234def' }],
     undo: async (rev) => void calls.push(`undo ${rev}`),
     discard: async (rev) => void calls.push(`discard ${rev}`),
+    removeChange: async (rev, targets) => (calls.push(`remove ${rev} ${targets.map((t) => t.id).join('+')}`), { rev: rev + 1, removed: [] }),
     publish: async (rev) => {
       calls.push(`publish ${rev}`);
       return { published: true, commit: 'f'.repeat(40), title: 'Update graph', files: [], ids: {}, marked: true, message: '已发布到 main。' };
@@ -164,13 +169,24 @@ describe('改图草稿', () => {
     const { container } = await mount(<DraftPanel client={fakeClient()} />, await adminApi());
     const text = container.textContent ?? '';
     for (const s of ['草稿 #7', '节点：新加 1，删除 1，修改 1', '说明：合并重复的台阶', '发布后回应这些评论（1 条）', '警告：节点 N21 新的门槛：没有去路', '2 条线改连到 N2', '把节点 N4 并进 N2：同一件事', '已发布（abc1234）']) expect(text).toContain(s);
-    // 新加的边跟着起点 N1 分在一组
-    const groups = [...container.querySelectorAll('.draft-group')];
-    expect(groups[0]!.textContent).toContain('N1 促进 N21');
-    expect(getByText(container, '（草稿里是 +N1，编号发布时给）')).toBeTruthy();
-    expect(container.querySelector('.draft-rec.is-merged')!.textContent).toContain('并进 N2');
-    expect(container.querySelector('.draft-before')!.textContent).toBe('（空）');
-    expect(container.querySelector('.draft-after')!.textContent).toBe('加的');
+    // 审核台（老接入点没给清单，由按记录的改前改后拼）：一处改动一张卡。新加的线跟着新节点在一张卡里，写明临时编号；
+    // 合并写明并进谁和理由；改过的字段列改前改后。
+    await deskReady(container);
+    const cards = [...container.querySelectorAll('.draft-desk .rv-stack-item')];
+    expect(cards).toHaveLength(3);
+    const added = cards.find((c) => c.textContent!.includes('N21'))!;
+    expect(added.textContent).toContain('+E1');
+    expect(added.textContent).toContain('草稿里的临时编号 +N1');
+    expect(added.textContent).toContain('没问题 = 同意加这个节点和 1 条新线');
+    const merged = cards.find((c) => c.textContent!.includes('N4'))!;
+    expect(merged.textContent).toContain('并进 N2');
+    expect(merged.textContent).toContain('同一件事');
+    expect(merged.textContent).toContain('没问题 = 同意把这个节点并进 N2');
+    const changed = cards.find((c) => c.textContent!.includes('改了注意'))!;
+    expect(changed.textContent).toContain('（空）');
+    expect(changed.textContent).toContain('加的');
+    // 局部图在审核台上面
+    expect(container.querySelector('.change-graph')!.compareDocumentPosition(container.querySelector('.draft-desk')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // 局部图是和版本差异页同一个部件（老接入点没有 context，用 nodes、edges 拼）
     expect(container.querySelector('.change-graph')).toBeTruthy();
     expect(container.querySelectorAll('.cg-wide .cg-node.is-added')).toHaveLength(1);
@@ -240,17 +256,24 @@ describe('局部图和分组', () => {
     expect(l.pos.has(`N${100 + CG_SIDE_MAX + 2}`)).toBe(false);
   });
 
-  it('线按起点（起点没改动就按终点）分到节点下；两头都没改动的线自成一组', () => {
-    const g = groupByNode({ nodes: [REVIEW.nodes[0]!], edges: [{ ...REVIEW.edges[0]!, from: 'N9', to: 'N1' }, { ...REVIEW.edges[0]!, id: 'E99', from: 'N8', to: 'N9' }] });
-    expect(g.map((x) => [x.id, x.edges.map((e) => e.id)])).toEqual([
-      ['N1', ['E20']],
-      ['edge:E99', ['E99']],
+  it('老接入点没给清单：拼的清单里线跟着新节点、删掉的节点那张卡；两头都没改动的线自成一张', () => {
+    const r = { ...REVIEW, edges: [...REVIEW.edges, { id: 'E99', name: 'N8 促进 N9', state: 'added' as const, from: 'N8', to: 'N9', fields: [field('relation', '关系', null, '促进')] }] };
+    const list = lightChangeList(draftLight(r)!);
+    expect(list.partial).toBe(true);
+    expect(list.cards.map((c) => [c.type, c.key, c.records.map((x) => x.id)])).toEqual([
+      ['node-fields', 'N1', ['N1']],
+      ['node-removed', 'N4', ['N4', 'N4']],
+      ['node-added', 'N21', ['N21', 'E20']],
+      ['edge-added', 'E99', ['E99']],
     ]);
+    expect(list.source).toMatchObject({ kind: 'draft', ref: '7', title: '合并重复的台阶' });
+    expect(draftLight({ ...REVIEW, draft: null })).toBeNull();
   });
+
 });
 
 describe('管理页的分块', () => {
-  it('登录后有三块；演示模式下改图和钥匙两块说明要在正式网站上用', async () => {
+  it('登录后有四块，审核放第一个；演示模式下改图和钥匙两块说明要在正式网站上用', async () => {
     localStorage.setItem('qidian.onboarded.v1', '1');
     const api = createMemoryApi({ demo: true, admins: [ADMIN] });
     await api.signInAdmin(ADMIN.email, ADMIN.password);
@@ -264,7 +287,7 @@ describe('管理页的分块', () => {
     await settle(10);
     const c = (mounted as unknown as { container: HTMLElement }).container;
     const tabs = [...c.querySelectorAll('.admin-tabs a')].map((a) => a.textContent);
-    expect(tabs).toEqual(['评论', '改图草稿', '管理员钥匙']);
+    expect(tabs).toEqual(['审核', '评论', '改图草稿', '管理员钥匙']);
     expect(c.querySelector('.admin-tabs a.is-on')!.textContent).toBe('改图草稿');
     expect(c.textContent).toContain('演示模式没有接入点');
   });

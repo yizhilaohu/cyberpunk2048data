@@ -101,7 +101,8 @@ export function diffEntity(entity: EntityDef, before: readonly Rec[], after: rea
     const ra = a.get(id);
     if (rb === undefined) added.push(ra!);
     else if (ra === undefined) removed.push(rb);
-    else {
+    // 草稿重放后没改的记录就是原来那个对象：不用逐字段比（几万条里只有几条不同）。
+    else if (ra !== rb) {
       const changes = diffRecord(entity, rb, ra);
       if (changes.length > 0) modified.push({ id, changes });
     }

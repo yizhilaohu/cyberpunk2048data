@@ -107,7 +107,7 @@ function localGraph(base: BaseGraph, applied: ApplyResult, nodes: ReviewRecord[]
   for (const e of edges) edgeState.set(e.id, e.state === 'merged' ? 'removed' : e.state);
   const endpoints = (r: Rec | undefined): [string, string] | [] => (r ? [getStr(r, 'from') ?? '', getStr(r, 'to') ?? ''] : []);
   for (const e of edges) for (const id of [...endpoints(beforeEdges.get(e.id)), ...endpoints(afterEdges.get(e.id))]) if (id && !state.has(id)) state.set(id, 'context');
-  const focus = [...state.keys()];
+  const focus = new Set(state.keys());
   // 近邻：改后的图里和改动的节点直接相连的（删掉的节点按改前的图）。
   let truncated = false;
   const addNeighbours = (list: Iterable<Rec>) => {
@@ -117,7 +117,7 @@ function localGraph(base: BaseGraph, applied: ApplyResult, nodes: ReviewRecord[]
         [a, b],
         [b, a],
       ] as const) {
-        if (!x || !y || !focus.includes(x) || state.has(y)) continue;
+        if (!x || !y || !focus.has(x) || state.has(y)) continue;
         if (state.size >= max) {
           truncated = true;
           continue;
@@ -156,8 +156,8 @@ function localGraph(base: BaseGraph, applied: ApplyResult, nodes: ReviewRecord[]
 
 const EMPTY_COUNTS = { added: 0, removed: 0, modified: 0 };
 
-/** 审阅一份草稿（没有草稿时给一份空的）。 */
-export function buildReview(base: BaseGraph, draft: DraftRecord | null): DraftReview & { applied: ApplyResult | null } {
+/** 审阅一份草稿（没有草稿时给一份空的）。applied、fresh（草稿新带来的全部体检问题，含提示级的）给出修改清单用，不往外回。 */
+export function buildReview(base: BaseGraph, draft: DraftRecord | null): DraftReview & { applied: ApplyResult | null; fresh: Issue[] } {
   if (!draft) {
     return {
       draft: null,
@@ -176,6 +176,7 @@ export function buildReview(base: BaseGraph, draft: DraftRecord | null): DraftRe
       publishable: false,
       blockers: ['没有进行中的草稿。'],
       applied: null,
+      fresh: [],
     };
   }
   const applied = applyDraft(base.ds, draft.ops, base.schema);
@@ -210,5 +211,6 @@ export function buildReview(base: BaseGraph, draft: DraftRecord | null): DraftRe
     publishable: blockers.length === 0,
     blockers,
     applied,
+    fresh,
   };
 }

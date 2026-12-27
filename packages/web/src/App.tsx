@@ -16,6 +16,7 @@ import { MapPage } from './pages/MapPage.tsx';
 import { AdminPage, BasketPage, CommentsPage } from './pages/CommentsPages.tsx';
 import { AgentPage } from './pages/AgentPage.tsx';
 import { VersionPage, VersionsPage } from './pages/VersionsPage.tsx';
+import { ReviewRouteLazy } from './review/lazy.tsx';
 import { BasketBar } from './components/Comments.tsx';
 import { useComments } from './comments/CommentsContext.tsx';
 import { MinePage } from './pages/MinePage.tsx';
@@ -94,6 +95,8 @@ function Page({ route, starter }: { route: Route; starter: boolean }) {
       return <VersionsPage />;
     case 'version':
       return <VersionPage commit={b} />;
+    case 'review':
+      return <ReviewRouteLazy path={route.path} />;
     default:
       return <NotFound what="这个页面" />;
   }
@@ -123,7 +126,7 @@ function Footer() {
           <a href={href('agent')}>接入你的 AI 助手</a>
           <a href={href('versions')}>更新记录</a>
           <a href={href('start')}>重新看起步页</a>
-          <a href={href('admin')}>{comments.session?.isAdmin ? '评论管理' : '管理员登录'}</a>
+          <a href={comments.session?.isAdmin ? href('admin', { tab: 'comments' }) : href('admin')}>{comments.session?.isAdmin ? '评论管理' : '管理员登录'}</a>
         </p>
         {comments.api?.demo ? (
           <p className="footer-demo">

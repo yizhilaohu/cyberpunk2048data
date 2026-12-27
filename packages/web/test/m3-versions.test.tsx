@@ -8,7 +8,7 @@ import { App } from '../src/App.tsx';
 import type { VersionDiffFile, VersionEntry, VersionsFile } from '../src/lib/graph-edit.ts';
 import { composeRecords, countsText, nodeVersions, versionRecords, versionsBetween } from '../src/lib/versions.ts';
 import { resetVersionCache } from '../src/pages/VersionsPage.tsx';
-import { Providers, flush, getByText, queryByText, render } from './dom.tsx';
+import { Providers, flush, getByText, queryByText, render, waitFor } from './dom.tsx';
 
 const Z = { added: 0, removed: 0, modified: 0 };
 const C = { nodes: Z, edges: Z, endings: Z, tombstones: 0 };
@@ -133,12 +133,16 @@ describe('页面', () => {
     });
     files[`data/versions/${sha('b')}.json`] = file('b', { nodes: { added: [], removed: [], modified: [{ id: 'N3', changes: [{ field: 'year', label: '粗略年份', before: 2030, after: 2031 }] }] }, names: { N3: '台阶二' } });
     const one = await openApp(`#/version/${sha('a')}?focus=N3`);
-    const recs = [...one.container.querySelectorAll('.draft-rec')];
-    expect(recs[0]!.textContent).toContain('N3 前提 N1');
+    await waitFor(one.container, '.rv-stack-item');
+    // 审核台（改动少，一张张铺在一页上）：含有 N3 的卡（一头是 N3 的线 E2）放在最前并标出来。
+    const recs = [...one.container.querySelectorAll('.rv-stack-item')];
+    expect(recs[0]!.textContent).toContain('E2');
+    expect(recs[0]!.textContent).toContain('前提');
     expect(recs[0]!.classList.contains('is-focus')).toBe(true);
     expect(recs[1]!.textContent).toContain('门槛甲');
     await mounted!.unmount();
     const both = await openApp(`#/version/${sha('b')}?from=${sha('e')}`);
+    await waitFor(both.container, '.rv-desk');
     const text = both.container.textContent ?? '';
     expect(text).toContain('合成了 2 个版本的改动');
     expect(text).toContain('台阶二');

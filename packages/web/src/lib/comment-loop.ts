@@ -32,6 +32,21 @@ export function targetIdsOf(c: Pick<CommentRow, 'targetKind' | 'targetIds'> & { 
   }
 }
 
+/** 动过的记录里碰到这些对象的：编号就是对象里的；连线的一端是对象里的；合并的节点并进了对象里的。 */
+export function touching<T extends ChangedRecord>(target: ReadonlySet<string>, changed: readonly T[]): T[] {
+  return changed.filter((r) => target.has(r.id) || (r.from !== undefined && target.has(r.from)) || (r.to !== undefined && target.has(r.to)) || (r.mergedInto !== undefined && target.has(r.mergedInto)));
+}
+
+/** 说明里写着「评论：<编号>」的那些编号（可以连着写几个，用顿号、逗号或空格分开）。PR 说明和提交说明都可能是外人写的，只认格式对的编号。 */
+export function commentIdsIn(text: string | undefined): string[] {
+  const out = new Set<string>();
+  const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+  for (const m of (text ?? '').matchAll(new RegExp(`评论\\s*[:：]\\s*(${id}(?:[\\s、,，]+${id})*)`, 'gi'))) {
+    for (const x of m[1]!.matchAll(new RegExp(id, 'gi'))) out.add(x[0].toLowerCase());
+  }
+  return [...out].slice(0, 200);
+}
+
 /** 差异页最多标出几个编号（和数据库的上限一致）。 */
 export const FOCUS_MAX = 300;
 
@@ -45,7 +60,7 @@ export const FOCUS_MAX = 300;
 export function focusFor(c: Parameters<typeof targetIdsOf>[0], changed: readonly ChangedRecord[]): string[] {
   const target = targetIdsOf(c);
   const t = new Set(target);
-  const hits = changed.filter((r) => t.has(r.id) || (r.from !== undefined && t.has(r.from)) || (r.to !== undefined && t.has(r.to)) || (r.mergedInto !== undefined && t.has(r.mergedInto)));
+  const hits = touching(t, changed);
   const picked = hits.length ? hits : changed;
   const out: string[] = [...target];
   const changedIds = new Set(changed.map((r) => r.id));

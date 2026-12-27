@@ -145,6 +145,8 @@ export async function startFakeSupabase(port = 0) {
   /** 管理员钥匙（app_private.admin_keys）和草稿（public.graph_drafts），照第五份迁移的语义。 */
   const adminKeys: { id: number; key_hash: string; user_id: string; label: string; session_box: string; created_at: string; last_used_at: string | null; revoked_at: string | null }[] = [];
   const drafts: Row[] = [];
+  /** 审核标记和抽查意见（第七份迁移）；marks 由测试直接放。migration7 关掉就当还没执行。 */
+  const review = { migration7: true, marks: [] as Row[], hints: [] as Row[] };
   let draftSeq = 0;
   const keyOwner = (hash: string) => {
     const k = adminKeys.find((x) => x.key_hash === hash && !x.revoked_at);
@@ -246,6 +248,26 @@ export async function startFakeSupabase(port = 0) {
         if (cur.user_id === b.p_user_id) cur.session_box = b.p_session_box!;
         return json(res, 200, [{ ...cur, created: false }]);
       }
+    }
+    // ---- 第七份迁移：审核意见（接入点用的三个函数）
+    if (p === '/rest/v1/rpc/admin_review_get' || p === '/rest/v1/rpc/admin_review_by_source' || p === '/rest/v1/rpc/admin_review_hints_add') {
+      if (!review.migration7) return json(res, 404, { code: 'PGRST202', message: 'Could not find the function' });
+      if (!secret) return json(res, 401, { code: '42501', message: 'permission denied for function' });
+      const b7 = (body ?? {}) as Record<string, any>;
+      const owner = keyOwner(String(b7.p_key_hash ?? ''));
+      if (!owner) return raise(res, 'admin_key_invalid: 管理员钥匙无效（作废了，或主人已不是管理员）。', '42501');
+      if (p.endsWith('_get')) {
+        const fps = new Set(b7.p_fps as string[]);
+        return json(res, 200, { me: owner.user_id, marks: review.marks.filter((m) => fps.has(String(m.fingerprint))), hints: review.hints.filter((h) => fps.has(String(h.fingerprint))) });
+      }
+      if (p.endsWith('_by_source')) {
+        const here = (x: Row) => x.source_kind === b7.p_kind && (b7.p_refs as string[]).includes(String(x.source_ref));
+        const marks = review.marks.filter((m) => here(m) && (m.verdict !== 'ok' || m.note));
+        const hints = review.hints.filter(here);
+        return json(res, 200, { me: owner.user_id, marks, hints, marks_total: marks.length, hints_total: hints.length });
+      }
+      for (const h of b7.p_hints as Row[]) review.hints.push({ id: review.hints.length + 1, issue: '', created_at: new Date().toISOString(), ...h, author: owner.user_id });
+      return json(res, 200, (b7.p_hints as Row[]).length);
     }
     // ---- 第五份迁移：管理员钥匙和草稿
     const caller = users.get(String(req.headers.authorization ?? '').replace(/^Bearer /, ''));
@@ -440,6 +462,7 @@ export async function startFakeSupabase(port = 0) {
     admins,
     adminKeys,
     drafts,
+    review,
     counts: () => ({ signups, refreshes: refreshCount }),
     close: () => new Promise<void>((ok) => server.close(() => ok())),
   };

@@ -3,6 +3,7 @@
  * 生成管理员钥匙也在这里：钥匙在浏览器里生成（qa_ 开头，256 位随机），只显示一次；交给接入点的只有钥匙的散列，
  * 和用钥匙加密过的一份独立会话（管理员再输一次密码另登录得到的，接入点拿它以管理员身份写评论）。
  */
+import type { RemoveTarget } from '@cyberpunk2048data/graph-core';
 import type { ChangedRecord, ResponseSetting } from '../lib/comment-loop.ts';
 import type { DraftReview } from '../lib/graph-edit.ts';
 import { makeAdminKey } from '../lib/agent-remote.ts';
@@ -30,7 +31,8 @@ export interface DraftListItem {
   responses?: Record<string, ResponseSetting>;
 }
 
-export type ReviewReply = DraftReview & { publish: { configured: boolean; message: string } };
+/** changes：修改清单（审核台用，网站自己查格式）；老接入点没有，网站就由按记录的改前改后拼一份。 */
+export type ReviewReply = DraftReview & { publish: { configured: boolean; message: string }; changes?: unknown };
 
 export interface PublishReply {
   published: true;
@@ -66,6 +68,8 @@ export interface AdminClient {
   drafts(): Promise<DraftListItem[]>;
   undo(rev: number): Promise<void>;
   discard(rev: number): Promise<void>;
+  /** 从草稿里拿掉一处（第一条是主记录）；别的步骤依赖它时抛 AdminError，messages 里是哪几步。 */
+  removeChange(rev: number, targets: readonly RemoveTarget[]): Promise<{ rev: number; removed: string[] }>;
   publish(rev: number): Promise<PublishReply>;
   /** 存回应设置（状态、回复文字），回新的 rev。 */
   setResponses(rev: number, responses: Record<string, ResponseSetting>): Promise<number>;
@@ -112,6 +116,7 @@ export function createAdminClient(o: AdminClientOptions): AdminClient {
     review: () => call<ReviewReply>('GET', '/draft'),
     drafts: async () => (await call<{ drafts: DraftListItem[] }>('GET', '/drafts')).drafts ?? [],
     undo: async (rev) => void (await call('POST', '/draft/undo', { rev })),
+    removeChange: (rev, targets) => call<{ rev: number; removed: string[] }>('POST', '/draft/remove', { rev, targets }),
     discard: async (rev) => void (await call('POST', '/draft/discard', { rev })),
     publish: (rev) => call<PublishReply>('POST', '/draft/publish', { rev }),
     setResponses: async (rev, responses) => (await call<{ rev: number }>('POST', '/draft/responses', { rev, responses })).rev,

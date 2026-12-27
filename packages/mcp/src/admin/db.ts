@@ -8,6 +8,7 @@
  */
 import type { DraftMeta } from '@cyberpunk2048data/web/lib/graph-edit.ts';
 import type { ResponseSetting } from '@cyberpunk2048data/web/lib/comment-loop.ts';
+import type { ReviewHintRow, ReviewMarkRow } from '@cyberpunk2048data/web/comments/types.ts';
 import { parseOps, type DraftOp } from '@cyberpunk2048data/graph-core';
 import { log } from '../log.ts';
 import { ToolError } from '../tools.ts';
@@ -192,6 +193,66 @@ export function userDrafts(rpc: Rpc): DraftAccess & { markPublished(rev: number,
     save: async (d, rev) => mustDraft(await rpc('graph_draft_save', saveArgs(d, rev))),
     discard: async (rev) => mustDraft(await rpc('graph_draft_close', { p_status: 'discarded', p_expected_rev: rev, p_commit: null })),
     markPublished: async (rev, commit) => mustDraft(await rpc('graph_draft_close', { p_status: 'published', p_expected_rev: rev, p_commit: commit })),
+  };
+}
+
+/** 审核意见（第七份迁移）：读一批指纹上的标记和抽查意见，加抽查意见。没有写标记的函数：AI 可以提意见，不能替人审。 */
+export interface ReviewAccess {
+  get(fps: readonly string[]): Promise<{ marks: ReviewMarkRow[]; hints: ReviewHintRow[] }>;
+  /** 按标记时记下的来源读：有问题、拿不准、只写了说明的，和给这些来源附的抽查意见（各最多 2000 条，另有总数）。 */
+  bySource(kind: 'pr', refs: readonly string[]): Promise<SourceMarks>;
+  addHints(hints: readonly NewReviewHint[]): Promise<number>;
+}
+
+export interface SourceMarks {
+  marks: ReviewMarkRow[];
+  hints: ReviewHintRow[];
+  marks_total: number;
+  hints_total: number;
+}
+
+export interface NewReviewHint {
+  fingerprint: string;
+  record: string;
+  grade: 'invalid' | 'weak';
+  reason: string;
+  issue?: string;
+  source_kind: 'draft' | 'pr' | 'version';
+  source_ref: string;
+}
+
+/** 一次最多读多少个指纹（数据库函数的上限）。 */
+const REVIEW_FPS_MAX = 20_000;
+
+export function keyReview(rpc: Rpc, keyHash: string): ReviewAccess {
+  const seventh = async <T>(run: () => Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (e) {
+      if (e instanceof DbError && e.code === 'not_ready') throw new DbError('数据库还没升级（第七份迁移还没执行）：审核标记还只存在审核员自己的电脑上，这里读不到，也加不了抽查意见。请用户在审核台「导出意见」，把文字发给你。', 503, 'not_ready');
+      throw e;
+    }
+  };
+  return {
+    get: (fps) =>
+      seventh(async () => {
+        const marks: ReviewMarkRow[] = [];
+        const hints: ReviewHintRow[] = [];
+        for (let i = 0; i < fps.length; i += REVIEW_FPS_MAX) {
+          const r = (await rpc('admin_review_get', { p_key_hash: keyHash, p_fps: fps.slice(i, i + REVIEW_FPS_MAX) })) as { marks?: ReviewMarkRow[]; hints?: ReviewHintRow[] } | null;
+          marks.push(...(r?.marks ?? []));
+          hints.push(...(r?.hints ?? []));
+        }
+        return { marks, hints };
+      }),
+    bySource: (kind, refs) =>
+      seventh(async () => {
+        const r = (await rpc('admin_review_by_source', { p_key_hash: keyHash, p_kind: kind, p_refs: refs })) as Partial<SourceMarks> | null;
+        const marks = r?.marks ?? [];
+        const hints = r?.hints ?? [];
+        return { marks, hints, marks_total: r?.marks_total ?? marks.length, hints_total: r?.hints_total ?? hints.length };
+      }),
+    addHints: (hints) => seventh(async () => Number(await rpc('admin_review_hints_add', { p_key_hash: keyHash, p_hints: hints }))),
   };
 }
 

@@ -32,6 +32,8 @@ import {
   type ReactionDetail,
   type ReactionValue,
   type ReactMeta,
+  type ReviewMarkRow,
+  type ReviewState,
   type Session,
   type Stats,
   type TargetKind,
@@ -605,6 +607,23 @@ export function createSupabaseApi(url: string, anonKey: string, opts: SupabaseAp
         throw toCommentsError(error, undefined, status);
       }
       return String(data);
+    },
+    async reviewGet(fps, records) {
+      const { data, error, status } = await sb.rpc('review_get', { p_fps: [...fps], p_records: [...records] });
+      if (error) {
+        if (missingFunction(error)) throw new CommentsError('off', MSG.reviewNotReady);
+        throw toCommentsError(error, undefined, status);
+      }
+      const d = (data ?? {}) as Partial<ReviewState>;
+      return { me: String(d.me ?? ''), marks: d.marks ?? [], hints: d.hints ?? [], stale: d.stale ?? [] };
+    },
+    async reviewSave(marks) {
+      const { data, error, status } = await sb.rpc('review_marks_save', { p_marks: marks.map((m) => ({ fingerprint: m.fingerprint, record: m.record, scope: m.scope, verdict: m.verdict, note: m.note, source_kind: m.source_kind, source_ref: m.source_ref, updated_at: m.updated_at })) });
+      if (error) {
+        if (missingFunction(error)) throw new CommentsError('off', MSG.reviewNotReady);
+        throw toCommentsError(error, undefined, status);
+      }
+      return (data ?? []) as ReviewMarkRow[];
     },
   };
 }

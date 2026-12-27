@@ -1,30 +1,35 @@
 /**
  * 管理页里改图的两块（管理员用 Supabase 账号登录后才看得到）：
- * - 「改图草稿」：审阅进行中的草稿——每一步、按节点分组的改前改后、按新加/删除/修改上色的局部图、校验、说明、回应的评论；
+ * - 「改图草稿」：审阅进行中的草稿——每一步、按新加/删除/修改上色的局部图、审核台（review/，一处改动一张卡，逐条标）、校验、说明、回应的评论；
  *   撤掉一步、丢弃、发布（发布由接入点用服务器端的 GitHub 令牌写成 main 上的一个提交）。草稿由管理员的 AI 助手经管理员钥匙去改，
  *   这里不做手动改字段。
  * - 「管理员钥匙」：生成（再输一次密码，另登录一份独立的会话）、只显示一次、看最后使用时间、作废。
  * 两块都调接入点的管理地址；网站没配置接入点时说明一句，不出现点不动的按钮。
  */
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import type { RemoveTarget } from '@cyberpunk2048data/graph-core';
 import { Icon } from '../components/Icon.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { Empty } from '../components/ui.tsx';
 import { useComments } from '../comments/CommentsContext.tsx';
 import { agentPrompt } from '../lib/agent-remote.ts';
-import type { ChangeState, DraftReview, ReviewRecord } from '../lib/graph-edit.ts';
+import type { DraftReview } from '../lib/graph-edit.ts';
 import { reviewChangeGraph } from '../lib/change-graph.ts';
 import { ChangeGraph } from '../components/ChangeGraph.tsx';
 import { parseSiteFile, SITE_FILE } from '../lib/site.ts';
 import { CopyBlock, siteAddress } from '../pages/AgentPage.tsx';
-import { nodeHref } from '../router.ts';
+import type { DeskExtras } from '../review/CardView.tsx';
+import type { DeskStatus } from '../review/Host.tsx';
+import type { LightInput } from '../review/light.ts';
+import { ReviewDeskLazy } from '../review/lazy.tsx';
 import { LinkedComments, ResponsesPanel, type ResponseJob } from './DraftResponses.tsx';
 import { AdminError, createAdminClient, type AdminClient, type AdminKeyRow, type DraftListItem, type ReviewReply } from './client.ts';
 
-/** 接入点的网址（从网站的公开配置读）。 */
-export function useAgentEndpoint(): { endpoint: string; loading: boolean } {
-  const [info, setInfo] = useState<string | null>(null);
+/** 接入点的网址（从网站的公开配置读）。skip 为真时不读（调用方已经有了要用的东西）。 */
+export function useAgentEndpoint(skip = false): { endpoint: string; loading: boolean } {
+  const [info, setInfo] = useState<string | null>(skip ? '' : null);
   useEffect(() => {
+    if (skip) return;
     let alive = true;
     fetch(`${siteAddress()}${SITE_FILE}`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
@@ -33,7 +38,7 @@ export function useAgentEndpoint(): { endpoint: string; loading: boolean } {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [skip]);
   return { endpoint: info ?? '', loading: info === null };
 }
 
@@ -192,79 +197,48 @@ export function AdminKeysPanel({ client, endpoint }: { client: AdminClient | nul
 
 // ---------------------------------------------------------------- 草稿
 
-const STATE_TEXT: Record<ChangeState | 'context', string> = { added: '新加', removed: '删除', modified: '修改', merged: '合并', context: '相邻' };
-
-function show(v: unknown): string {
-  if (v === null || v === undefined || v === '') return '（空）';
-  if (Array.isArray(v)) return v.length ? v.join('、') : '（空）';
-  return String(v);
-}
-
-function RecordCard({ r, kind }: { r: ReviewRecord; kind: 'node' | 'edge' | 'ending' }) {
-  const live = kind === 'node' && r.state !== 'removed' && r.state !== 'merged' && !r.temp;
-  return (
-    <li className={`draft-rec is-${r.state}`}>
-      <div className="draft-rec-head">
-        <span className={`draft-tag is-${r.state}`}>{STATE_TEXT[r.state]}</span>
-        <span className="mono">{r.id}</span>
-        {r.temp ? <span className="muted small">（草稿里是 {r.temp}，编号发布时给）</span> : null}
-        {live ? <a href={nodeHref(r.id)}>{r.name}</a> : <span>{r.name}</span>}
-        {r.mergedInto ? (
-          <span className="muted small">
-            → 并进 <span className="mono">{r.mergedInto}</span>
-          </span>
-        ) : null}
-      </div>
-      {r.reason ? <p className="draft-reason">理由：{r.reason}</p> : null}
-      {r.state === 'modified' ? (
-        <table className="draft-fields">
-          <thead>
-            <tr>
-              <th>字段</th>
-              <th>改前</th>
-              <th>改后</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.fields.map((f) => (
-              <tr key={f.key}>
-                <th scope="row">{f.label}</th>
-                <td className="draft-before">{show(f.before)}</td>
-                <td className="draft-after">{show(f.after)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : r.state === 'added' ? (
-        <dl className="draft-all">
-          {r.fields.map((f) => (
-            <div key={f.key}>
-              <dt>{f.label}</dt>
-              <dd>{show(f.after)}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-    </li>
-  );
-}
-
 /** 草稿的局部图：和版本差异页同一个部件（components/ChangeGraph.tsx）。 */
 function DraftGraph({ review }: { review: DraftReview }) {
   const graph = useMemo(() => reviewChangeGraph(review), [review]);
   return <ChangeGraph graph={graph} />;
 }
 
-/** 按节点分组：改动的节点，和起点（起点没改动就终点）是它的线；两头都没改动的线各自一组。 */
-export function groupByNode(r: Pick<DraftReview, 'nodes' | 'edges'>): { node: ReviewRecord | null; id: string; edges: ReviewRecord[] }[] {
-  const groups = new Map<string, { node: ReviewRecord | null; id: string; edges: ReviewRecord[] }>();
-  for (const n of r.nodes) groups.set(n.id, { node: n, id: n.id, edges: [] });
-  for (const e of r.edges) {
-    const g = groups.get(e.from ?? '') ?? groups.get(e.to ?? '');
-    if (g) g.edges.push(e);
-    else groups.set(`edge:${e.id}`, { node: null, id: `edge:${e.id}`, edges: [e] });
-  }
-  return [...groups.values()];
+/** 老接入点没给修改清单时：由按记录的改前改后拼一份轻量的（拼的工作在审核台那块代码里做）。 */
+export function draftLight(r: DraftReview): LightInput | null {
+  if (!r.draft) return null;
+  const d = r.draft;
+  return {
+    records: [...r.nodes.map((x) => ({ ...x, kind: 'node' as const })), ...r.edges.map((x) => ({ ...x, kind: 'edge' as const })), ...r.endings.map((x) => ({ ...x, kind: 'ending' as const }))],
+    tombstones: r.tombstones,
+    context: r.graph.context,
+    names: Object.fromEntries(r.graph.nodes.map((n) => [n.id, n.name])),
+    ends: Object.fromEntries(r.graph.edges.map((e) => [e.id, [e.from, e.relation, e.to] as [string, string, string]])),
+    source: {
+      kind: 'draft',
+      ref: String(d.id),
+      title: d.note ? d.note.split('\n')[0]!.slice(0, 200) : `改图草稿 #${d.id}`,
+      ...(d.note ? { note: d.note } : {}),
+      before: { label: r.snapshot ? `底图 ${r.snapshot.slice(0, 7)}` : '底图', ...(r.snapshot ? { commit: r.snapshot } : {}) },
+      after: { label: `草稿 #${d.id} 第 ${d.rev} 版` },
+    },
+  };
+}
+
+/** 发布前要再确认的话：标着有问题的逐条列出来。 */
+export function problemsText(s: DeskStatus): string {
+  const line = (p: DeskStatus['problems'][number]) => `· ${p.id}「${p.title.slice(0, 40)}」${p.by ? `（${p.by}标的）` : ''}${p.note ? `：${p.note.slice(0, 80)}` : ''}`;
+  const more = s.problems.length > 10 ? `\n……还有 ${s.problems.length - 10} 处` : '';
+  return `这份草稿里有 ${s.problems.length} 处标着「有问题」：\n${s.problems.slice(0, 10).map(line).join('\n')}${more}\n\n可以先在卡片上点「从草稿里拿掉这一处」。还是要照这样发布吗？`;
+}
+
+/** 草稿的审核台：接入点给的修改清单，老接入点没有就拼一份。 */
+function DraftDesk({ review, onStatus, remove }: { review: ReviewReply; onStatus(s: DeskStatus): void; remove: DeskExtras['remove'] }) {
+  const light = useMemo(() => draftLight(review), [review]);
+  return (
+    <section className="draft-desk" aria-label="逐条审改动">
+      <ReviewDeskLazy raw={review.changes ?? undefined} light={light} linked={review.draft?.responds_to} onStatus={onStatus} remove={remove} />
+    </section>
+  );
 }
 
 export function DraftPanel({ client }: { client: AdminClient | null }) {
@@ -276,6 +250,9 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
   const [history, setHistory] = useState<DraftListItem[] | null>(null);
   const [dirty, setDirty] = useState(false);
   const [just, setJust] = useState<ResponseJob | null>(null);
+  // 审核台上标了什么（发布前核对）：标记一变就更新，不用重画这一页。
+  const desk = useRef<DeskStatus | null>(null);
+  const onStatus = useCallback((s: DeskStatus) => void (desk.current = s), []);
 
   const load = useCallback(async () => {
     if (!client) return;
@@ -289,6 +266,29 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
     }
   }, [client]);
   useEffect(() => void load(), [load]);
+  const rev = r?.draft?.rev;
+  const removeOne = useCallback(
+    async (targets: RemoveTarget[], what: string) => {
+      if (!client || rev === undefined) return;
+      if (!confirm(`从草稿里拿掉 ${what}？别的改动留着。`)) return;
+      setBusy('remove');
+      setProblems(null);
+      try {
+        await client.removeChange(rev, targets);
+        toast('拿掉了，剩下的已经重新算过。');
+      } catch (e) {
+        if (e instanceof AdminError && e.messages.length) {
+          setProblems({ title: e.message, messages: e.messages });
+          toast('没有拿掉：有别的步骤和它连着，写在这一页上面。', 'warn');
+        } else toast(errText(e), 'warn');
+      } finally {
+        setBusy(null);
+        await load();
+      }
+    },
+    [client, rev, toast, load],
+  );
+  const remove = useMemo(() => ({ busy: busy !== null, run: (t: RemoveTarget[], what: string) => void removeOne(t, what) }), [busy, removeOne]);
 
   if (!client) return <Unavailable />;
   if (error && !r) {
@@ -322,7 +322,12 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
   const d = r.draft;
   const publish = async () => {
     if (!d) return;
-    if (!confirm(`发布到 main？会生成一个提交：${r.summary.nodes.added + r.summary.nodes.removed + r.summary.nodes.modified} 个节点、${r.summary.edges.added + r.summary.edges.removed + r.summary.edges.modified} 条线有改动。网站随后自动重新发布。`)) return;
+    const s = desk.current;
+    if (s?.syncing) return toast('正在读审核标记，读完再点一次发布。', 'warn');
+    if (s?.problems.length && !confirm(problemsText(s))) return;
+    // 没看完只提醒、不拦；全铺在一页上的小草稿不为没标记提醒。
+    const left = s && !s.compact && s.hintedLeft ? `\n\n还有 ${s.hintedLeft} 张带提示的卡没标。` : '';
+    if (!confirm(`发布到 main？会生成一个提交：${r.summary.nodes.added + r.summary.nodes.removed + r.summary.nodes.modified} 个节点、${r.summary.edges.added + r.summary.edges.removed + r.summary.edges.modified} 条线有改动。网站随后自动重新发布。${left}`)) return;
     setBusy('publish');
     setProblems(null);
     try {
@@ -339,7 +344,6 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
     }
   };
 
-  const groups = groupByNode(r);
   return (
     <div className="draft-panel">
       <ResponsesPanel just={just} history={history} onDone={() => void load()} />
@@ -439,24 +443,7 @@ export function DraftPanel({ client }: { client: AdminClient | null }) {
 
           <DraftGraph review={r} />
 
-          <section className="draft-groups">
-            <h3>按节点看</h3>
-            <ul className="plain draft-recs">
-              {groups.map((g) => (
-                <li key={g.id} className="draft-group">
-                  <ul className="plain">
-                    {g.node ? <RecordCard r={g.node} kind="node" /> : null}
-                    {g.edges.map((e) => (
-                      <RecordCard key={e.id} r={e} kind="edge" />
-                    ))}
-                  </ul>
-                </li>
-              ))}
-              {r.endings.map((e) => (
-                <RecordCard key={e.id} r={e} kind="ending" />
-              ))}
-            </ul>
-          </section>
+          <DraftDesk review={r} onStatus={onStatus} remove={remove} />
 
           {r.effects.length ? (
             <section className="card">

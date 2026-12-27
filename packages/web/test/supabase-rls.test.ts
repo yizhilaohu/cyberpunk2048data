@@ -143,8 +143,8 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     }
   });
 
-  it('有六份迁移：前五份是线上已经执行过的，第六份是追加的', () => {
-    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql', '20261218000000_comment_loop.sql']);
+  it('有七份迁移：前六份是线上已经执行过的，第七份是追加的', () => {
+    expect(FILES).toEqual(['20261213000000_comments.sql', '20261214000000_segments_admin_badge_versions.sql', '20261215000000_agent_source_references.sql', '20261216000000_agent_remote_identities.sql', '20261217000000_admin_keys_graph_drafts.sql', '20261218000000_comment_loop.sql', '20261226000000_review_marks_hints.sql']);
   });
 
   it('线上的情况：只跑过第一份、库里已经有评论和表态时，再跑第二份能跑通，老数据一点不变；第二份重复执行也不报错', () => {
@@ -1039,5 +1039,144 @@ describe.skipIf(!BIN)('数据库权限（本机临时 Postgres；找不到 Postg
     const next2 = String(Number(next) + 1);
     expect(as(ADMIN, `select count(*) from public.graph_draft_list() x where x ? 'responses';`).out).not.toBe('0');
     expect(as(ADMIN, `select (public.graph_draft_close('discarded', ${next2})) ->> 'status';`).out).toBe('discarded');
+  });
+
+  // ---------------------------------------------------------------- 第七份迁移：审核台的标记和抽查意见
+
+  const ADMIN2 = '12121212-1212-4121-8121-121212121212';
+  const fp = (c: string) => c.repeat(22).slice(0, 22);
+  const save = (who: string | null, marks: unknown[]) => as(who, `select public.review_marks_save('${JSON.stringify(marks)}'::jsonb);`);
+  const get = (who: string | null, fps: string[], records: string[] = []) => as(who, `select public.review_get('{${fps.join(',')}}', '{${records.join(',')}}');`);
+  const mark = (f: string, verdict: string | null, extra: Record<string, unknown> = {}) => ({ fingerprint: f, record: 'N9', scope: 'card', verdict, note: '', source_kind: 'draft', source_ref: '7', ...extra });
+
+  it('第七份迁移：在前六份之上执行、重复执行都不报错；已有的评论、草稿、钥匙一点不变；空库一到七依次跑也行', () => {
+    const snap = () =>
+      psql(`select count(*) || '|' || string_agg(id::text || status || body || author_ack, ',' order by id) from public.comments;
+            select string_agg(id || status || rev || note, ',' order by id) from public.graph_drafts;
+            select string_agg(key_hash || coalesce(revoked_at::text, ''), ',' order by id) from app_private.admin_keys;`).out;
+    const before = snap();
+    expect(runFile(FILES[6]!).err).toBe('');
+    expect(runFile(FILES[6]!).err).toBe('');
+    expect(snap()).toBe(before);
+    expect(psql(`create database fresh7;`).err).toBe('');
+    expect(psql(STUB, 'fresh7').err).toBe('');
+    expect(runMigrations('fresh7').err).toBe('');
+    expect(runFile(FILES[6]!, 'fresh7').err).toBe('');
+    expect(psql(`select count(*) from pg_tables where schemaname = 'public' and tablename in ('review_marks', 'review_hints');`, 'fresh7').out).toBe('2');
+    expect(psql(`select count(*) from pg_proc where proname in ('review_get', 'review_marks_save', 'review_hint_delete', 'admin_review_get', 'admin_review_by_source', 'admin_review_hints_add');`, 'fresh7').out).toBe('6');
+    psql(`insert into auth.users (id, email) values ('${ADMIN2}', 'second@example.org'); insert into public.admins (user_id, note) values ('${ADMIN2}', '第二位审核员');`);
+  });
+
+  it('第七份的表和函数：没登录的、登录的非管理员读不到、写不进、调不了；服务端密钥直接碰表也不行，只能经三个凭钥匙的函数', () => {
+    for (const t of ['review_marks', 'review_hints']) {
+      expect(as(null, `select count(*) from public.${t};`).err, `没登录读 ${t}`).toMatch(/permission denied/);
+      expect(as(GUEST, `select count(*) from public.${t};`).out, `游客读 ${t}`).toBe('0');
+      expect(asService(`select count(*) from public.${t};`).err, `服务端读 ${t}`).toMatch(/permission denied/);
+    }
+    expect(as(GUEST, `insert into public.review_marks (fingerprint, verdict, source_kind) values ('${fp('a')}', 'ok', 'draft');`).err).toMatch(/row-level security/);
+    expect(as(GUEST, `insert into public.review_hints (fingerprint, record, grade, reason, source_kind) values ('${fp('a')}', 'E1', 'weak', '弱', 'draft');`).err).toMatch(/permission denied/);
+    expect(as(ADMIN, `insert into public.review_hints (fingerprint, record, grade, reason, source_kind) values ('${fp('a')}', 'E1', 'weak', '弱', 'draft');`).err).toMatch(/permission denied/);
+    for (const f of [`public.review_get('{}')`, `public.review_marks_save('[]'::jsonb)`, `public.review_hint_delete(1)`]) {
+      expect(as(GUEST, `select ${f};`).err, `游客调 ${f}`).toMatch(/not_admin/);
+      expect(as(null, `select ${f};`).err, `没登录调 ${f}`).toMatch(/permission denied/);
+    }
+    for (const who of [null, GUEST, ADMIN]) {
+      for (const f of [`public.admin_review_get('${AK}', '{}')`, `public.admin_review_by_source('${AK}', 'pr', '{10}')`, `public.admin_review_hints_add('${AK}', '[]'::jsonb)`]) {
+        expect(as(who, `select ${f};`).err, `${who} 调 ${f}`).toMatch(/permission denied/);
+      }
+    }
+  });
+
+  it('标记：管理员经 review_marks_save 存自己的（新建、改主意就更新、不标也没说明就删掉）；一个人对一个指纹只有一条；库里更新的不被旧的盖', () => {
+    const r = save(ADMIN, [mark(fp('a'), 'ok'), mark(fp('b'), 'problem', { note: '年份不对', scope: 'record', record: 'E5' }), mark(fp('c'), null, { note: '只写了说明' })]);
+    expect(r.err).toBe('');
+    expect(JSON.parse(r.out)).toHaveLength(3);
+    expect(save(ADMIN, [mark(fp('a'), 'unsure')]).err).toBe(''); // 改主意
+    expect(psql(`select count(*) || '|' || string_agg(verdict, ',') from public.review_marks where fingerprint = '${fp('a')}';`).out).toBe('1|unsure');
+    // 本机先存着的旧标记传上来：库里那条更新，不盖
+    expect(save(ADMIN, [mark(fp('a'), 'ok', { updated_at: '2020-01-01T00:00:00Z' })]).err).toBe('');
+    expect(psql(`select verdict from public.review_marks where fingerprint = '${fp('a')}';`).out).toBe('unsure');
+    // 不标、也没说明：删掉
+    expect(save(ADMIN, [mark(fp('c'), null)]).err).toBe('');
+    expect(psql(`select count(*) from public.review_marks where fingerprint = '${fp('c')}';`).out).toBe('0');
+    // 格式不对被拒：指纹、标记、说明太长、来源
+    expect(save(ADMIN, [mark('not-a-fingerprint', 'ok')]).ok).toBe(false);
+    expect(save(ADMIN, [mark(fp('d'), 'great')]).ok).toBe(false);
+    expect(save(ADMIN, [mark(fp('d'), 'ok', { note: '字'.repeat(501) })]).ok).toBe(false);
+    expect(save(ADMIN, [mark(fp('d'), 'ok', { source_kind: 'email' })]).ok).toBe(false);
+    expect(as(ADMIN, `select public.review_marks_save('{"x":1}'::jsonb);`).err).toContain('review_bad_marks');
+  });
+
+  it('标记：几个管理员各标各的，review_get 看得到别人标了什么；谁也改不了、删不了别人的（经函数、直接改表都不行）', () => {
+    expect(save(ADMIN2, [mark(fp('a'), 'problem', { note: '我觉得不对' })]).err).toBe('');
+    const seen = JSON.parse(get(ADMIN, [fp('a'), fp('b')]).out) as { me: string; marks: { reviewer: string; verdict: string; mine: boolean; reviewer_label: string }[]; hints: unknown[] };
+    expect(seen.me).toBe(ADMIN);
+    expect(seen.marks.map((m) => [m.verdict, m.mine, m.reviewer_label]).sort()).toEqual([
+      ['problem', false, '第二位审核员'],
+      ['problem', true, '测试管理员'],
+      ['unsure', true, '测试管理员'],
+    ]);
+    // ADMIN2 的 review_marks_save 只会写到 ADMIN2 自己名下：ADMIN 的那条不变
+    expect(psql(`select verdict from public.review_marks where reviewer = '${ADMIN}' and fingerprint = '${fp('a')}';`).out).toBe('unsure');
+    // 直接改表、删表：行级权限只放自己的
+    expect(as(ADMIN2, `update public.review_marks set verdict = 'ok' where reviewer = '${ADMIN}' returning id;`).out).toBe('');
+    expect(as(ADMIN2, `delete from public.review_marks where reviewer = '${ADMIN}' returning id;`).out).toBe('');
+    expect(as(ADMIN2, `insert into public.review_marks (reviewer, fingerprint, verdict, source_kind) values ('${ADMIN}', '${fp('e')}', 'ok', 'pr');`).err).toMatch(/row-level security/);
+    expect(as(ADMIN2, `update public.review_marks set reviewer = '${ADMIN}' where reviewer = '${ADMIN2}';`).err).toMatch(/row-level security/);
+    expect(psql(`select count(*) from public.review_marks where reviewer = '${ADMIN}';`).out).toBe('2');
+    // 被移出 admins 的：标记还在，标成「已不是管理员」，自己再也读写不了
+    psql(`delete from public.admins where user_id = '${ADMIN2}';`);
+    expect(save(ADMIN2, [mark(fp('a'), 'ok')]).err).toContain('not_admin');
+    expect((JSON.parse(get(ADMIN, [fp('a')]).out) as { marks: { reviewer_label: string }[] }).marks.map((m) => m.reviewer_label)).toContain('（已不是管理员）');
+    psql(`insert into public.admins (user_id, note) values ('${ADMIN2}', '第二位审核员');`);
+  });
+
+  it('按来源读（助手读 PR 的意见）：只回有问题、拿不准、只写了说明的；几个编号一起读；写明谁标的；作废的钥匙、不认识的来源、编号给太多都不行', () => {
+    const pr = (f: string, verdict: string | null, ref: string, extra = {}) => mark(f, verdict, { source_kind: 'pr', source_ref: ref, record: `E${ref}`, ...extra });
+    expect(save(ADMIN, [pr(fp('1'), 'problem', '10', { note: '不成立' }), pr(fp('2'), 'ok', '10'), pr(fp('3'), 'ok', '10', { note: '没问题，但要记一句' }), pr(fp('4'), null, '9', { note: '只写了说明' }), pr(fp('5'), 'unsure', '8')]).err).toBe('');
+    expect(save(ADMIN2, [pr(fp('1'), 'unsure', '10')]).err).toBe('');
+    const add = [{ fingerprint: fp('1'), record: 'E10', grade: 'weak', reason: '弱', source_kind: 'pr', source_ref: '10' }];
+    expect(asService(`select public.admin_review_hints_add('${AK}', '${JSON.stringify(add)}'::jsonb);`).out).toBe('1');
+    const by = (kind: string, refs: string) => asService(`select public.admin_review_by_source('${AK}', '${kind}', '{${refs}}');`);
+    type R = { me: string; marks: { fingerprint: string; verdict: string | null; reviewer_label: string; mine: boolean }[]; hints: { record: string }[]; marks_total: number; hints_total: number };
+    const r = JSON.parse(by('pr', '10,9').out) as R;
+    expect(r.marks.map((m) => `${m.fingerprint[0]} ${m.verdict} ${m.reviewer_label} ${m.mine}`).sort()).toEqual(['1 problem 测试管理员 true', '1 unsure 第二位审核员 false', '3 ok 测试管理员 true', '4 null 测试管理员 true']);
+    expect([r.me, r.marks_total, r.hints_total, r.hints.map((h) => h.record)]).toEqual([ADMIN, 4, 1, ['E10']]);
+    expect((JSON.parse(by('version', '10').out) as R).marks).toEqual([]);
+    expect(asService(`select public.admin_review_by_source('${AK2}', 'pr', '{10}');`).err).toContain('admin_key_invalid');
+    expect(by('email', '10').err).toContain('review_bad_source');
+    expect(by('pr', '').err).toContain('review_too_many');
+    expect(by('pr', Array.from({ length: 201 }, (_, i) => i).join(',')).err).toContain('review_too_many');
+    // 收拾掉，后面的测试按原来的条数数
+    psql(`delete from public.review_marks where source_kind = 'pr'; delete from public.review_hints;`);
+  });
+
+  it('标记按指纹认：内容改过（指纹变了）就回到没审，review_get 另回「你以前标过，后来又改了」的旧标记', () => {
+    const r = JSON.parse(get(ADMIN, [fp('z')], ['N9', 'E5']).out) as { marks: unknown[]; stale: { record: string; verdict: string }[] };
+    expect(r.marks).toEqual([]);
+    expect(r.stale.map((x) => `${x.record}:${x.verdict}`).sort()).toEqual(['E5:problem', 'N9:unsure']);
+    // 指纹还在这批里的不算旧的
+    const r2 = JSON.parse(get(ADMIN, [fp('a'), fp('b')], ['N9', 'E5']).out) as { stale: unknown[] };
+    expect(r2.stale).toEqual([]);
+  });
+
+  it('抽查意见：只有接入点凭有效的管理员钥匙能加（AI 可以提意见，没有写标记的函数）；作废的钥匙不行；管理员能读、能删', () => {
+    const hints = [{ fingerprint: fp('b'), record: 'E5', grade: 'invalid', reason: '前提说不通', issue: '方向反了', source_kind: 'draft', source_ref: '7' }];
+    expect(asService(`select public.admin_review_hints_add('${AK}', '${JSON.stringify(hints)}'::jsonb);`).out).toBe('1');
+    expect(asService(`select public.admin_review_hints_add('${AK2}', '${JSON.stringify(hints)}'::jsonb);`).err).toContain('admin_key_invalid');
+    expect(asService(`select public.admin_review_hints_add('${AK}', '${JSON.stringify([{ ...hints[0], grade: 'maybe' }])}'::jsonb);`).ok).toBe(false);
+    expect(asService(`select public.admin_review_hints_add('${AK}', '${JSON.stringify([{ ...hints[0], reason: '' }])}'::jsonb);`).ok).toBe(false);
+    const viaKey = JSON.parse(asService(`select public.admin_review_get('${AK}', '{${fp('a')},${fp('b')}}');`).out) as { me: string; marks: unknown[]; hints: { record: string; grade: string }[] };
+    expect(viaKey.me).toBe(ADMIN);
+    expect(viaKey.marks).toHaveLength(3);
+    expect(viaKey.hints.map((h) => `${h.record}:${h.grade}`)).toEqual(['E5:invalid']);
+    expect(asService(`select public.admin_review_get('${AK2}', '{}');`).err).toContain('admin_key_invalid');
+    expect(psql(`select author from public.review_hints;`).out).toBe(ADMIN);
+    // 接入点能调的函数里没有写标记的
+    expect(psql(`select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'admin\\_review%' and p.prosrc ~* 'insert into public.review_marks|update public.review_marks';`).out).toBe('0');
+    const id = psql(`select id from public.review_hints limit 1;`).out;
+    expect(as(GUEST, `select public.review_hint_delete(${id});`).err).toContain('not_admin');
+    expect(as(ADMIN2, `select public.review_hint_delete(${id});`).out).toBe('t');
+    expect(psql(`select count(*) from public.review_hints;`).out).toBe('0');
   });
 });
