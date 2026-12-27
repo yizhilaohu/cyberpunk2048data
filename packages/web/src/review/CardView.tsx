@@ -4,7 +4,7 @@
  * 改过的字段逐字对比。清单里的文字都可能是外人写的：一律当纯文字显示（React 自己转义），链接只认 http、https。
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { safeUrl, textDiff, type Card, type ChangeList, type EdgeLite, type Hint, type RemoveTarget, type SourceKind } from '@cyberpunk2048data/graph-core';
+import { removedOverOrder, safeUrl, textDiff, type Card, type ChangeList, type EdgeLite, type Hint, type RemoveTarget, type SourceKind } from '@cyberpunk2048data/graph-core';
 import { Icon } from '../components/Icon.tsx';
 import { RelTag } from '../components/ui.tsx';
 import { relationKey } from '../lib/vocab.ts';
@@ -250,18 +250,18 @@ function Facts({ card, list }: { card: Card; list: ChangeList }) {
   );
 }
 
-function WhyView({ card, list }: { card: Card; list: ChangeList }) {
+function WhyView({ card, list, title = '为什么这样改' }: { card: Card; list: ChangeList; title?: string }) {
   const w = card.why;
   if (!w) return null;
   if (w.note) {
     return list.source.note ? (
-      <Sec title="为什么这样改（来源的说明）" soft>
+      <Sec title={`${title}（来源的说明）`} soft>
         <p className="rv-pre">{list.source.note.length > 600 ? `${list.source.note.slice(0, 600)}……` : list.source.note}</p>
       </Sec>
     ) : null;
   }
   return (
-    <Sec title={`为什么这样改${w.stage ? `（${w.stage}）` : ''}`}>
+    <Sec title={`${title}${w.stage ? `（${w.stage}）` : ''}`}>
       {w.text ? <Para text={w.text} list={list} /> : null}
       {w.ai ? (
         <p>
@@ -271,6 +271,13 @@ function WhyView({ card, list }: { card: Card; list: ChangeList }) {
       ) : null}
     </Sec>
   );
+}
+
+/** 删除记录里「原依据（……）：……」抄的是原线的依据，卡片下面本来就写着，不重复一遍。 */
+function withoutCopy(card: Card, basis: string | undefined): Card {
+  const at = card.why?.text?.indexOf('原依据（') ?? -1;
+  if (at < 0 || !basis || !card.why!.text!.slice(at).includes(basis.slice(0, 30))) return card;
+  return { ...card, why: { ...card.why, text: card.why!.text!.slice(0, at).replace(/[；;\s]+$/, '') } };
 }
 
 function FieldDiffs({ card, list, skip = [] }: { card: Card; list: ChangeList; skip?: string[] }) {
@@ -400,19 +407,21 @@ function Arrow({ s, st, down }: { s: EdgeSide; st: 0 | 1 | 2 | 3; down?: boolean
   );
 }
 
-export function EdgeView({ id, list }: { id: string; list: ChangeList }) {
+/** aside：这条线年份倒着，但删它另有理由：不标红，只用小字说一句，免得看成是为了年份删的。 */
+export function EdgeView({ id, list, aside }: { id: string; list: ChangeList; aside?: boolean }) {
   const e = list.edges[id];
   if (!e) return <p className="muted">{id}</p>;
   const side = e.st === 3 ? 'before' : 'after';
   const s = edgeSide(e, list, side);
+  const by = aside && s.order === 'late';
   return (
     <div>
       <div className="rv-edge">
         <EndBox id={s.from} list={list} {...(e.st === 3 ? { side } : {})} />
-        <Arrow s={s} st={e.st} />
+        <Arrow s={by ? { ...s, order: 'none' } : s} st={e.st} />
         <EndBox id={s.to} list={list} {...(e.st === 3 ? { side } : {})} />
       </div>
-      {s.order === 'ok' ? null : <OrderLine s={s} />}
+      {by ? <p className="rv-order num">{`年份原来也倒着（${s.fromYear} → ${s.toYear}），删它是因为上面的理由，不是因为年份。`}</p> : s.order === 'ok' ? null : <OrderLine s={s} />}
     </div>
   );
 }
@@ -1103,10 +1112,11 @@ function Body({ m }: { m: MarkCtx }) {
     case 'edge-removed':
       return (
         <>
+          {/* 先说为什么删：手机上一屏只放得下两头的节点，写在下面就看不到了 */}
           <div className="rv-body">
-            <EdgeView id={card.anchor} list={list} />
+            <WhyView card={withoutCopy(card, e?.basis)} list={list} title="为什么删" />
+            <EdgeView id={card.anchor} list={list} aside={!removedOverOrder(card.why)} />
             <EdgeFacts e={e} label="原来的理由" list={list} />
-            <WhyView card={card} list={list} />
           </div>
           {card.replaced?.length ? (
             <div className="rv-body">

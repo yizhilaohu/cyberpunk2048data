@@ -245,7 +245,7 @@ export function lightChangeList(input: LightInput): ChangeList {
   // 删之前年份倒着的线：删除理由说的是别的事的不提示；看不出终点是不是持续型的也不提示。
   const tombLog = (id: string) => String(tombs.filter((t) => t.kind === '连线' && t.id === id).at(-1)?.change_log ?? '');
   for (const r of edgeRecs.filter((x) => x.state === 'removed' || x.state === 'merged')) {
-    if (!removedOverOrder(r.reason ?? tombLog(r.id))) continue;
+    if (!removedOverOrder(parseChangeLog(r.reason ?? tombLog(r.id)))) continue;
     const s = edgeSide(edges[r.id]!, { nodes, partial: true }, 'before');
     if (s.order !== 'late') continue;
     for (const c of cards.filter((k) => k.records.some((x) => x.id === r.id && x.kind === 'edge'))) c.hints.push({ by: 'rule', code: 'removed-for-order', ...(c.anchor !== r.id ? { ref: r.id } : {}), text: removedForOrderText(c.anchor !== r.id ? r.id : '', s.fromYear!, s.toYear!) });

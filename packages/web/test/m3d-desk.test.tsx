@@ -173,6 +173,30 @@ describe('提示和标记是两回事', () => {
     expect([...e7.querySelectorAll('.rv-ins')].map((x) => x.textContent)).toEqual(['N8']);
   });
 
+  it('删线卡先说为什么删；年份倒着但删它另有理由的，不标红、写明不是因为年份', async () => {
+    const a = before();
+    a.nodes.push(node('N7', { name: '晚来的事', year: 2041 }), node('N8', { name: '早先的事', year: 2030 }));
+    a.edges.push(edge('E7', 'N7', 'N8', { relation: '抑制', basis_type: '历史先例', basis: '某报告说 2019 年有过一次' }), edge('E8', 'N7', 'N8'));
+    const b = clone(a);
+    b.edges = b.edges.filter((e) => !['E7', 'E8'].includes(String(e.id)));
+    const gone = (id: string, change_log: string) => ({ kind: '连线', id, content: 'N7 抑制 N8', action: '删除', change_log, source: '逐条复核' });
+    b.tombstones.push(gone('E7', '逐条复核（2026-12-26）：和 E1 说的是同一件事；未经独立复核；原依据（历史先例）：某报告说 2019 年有过一次'), gone('E8', '逐条复核（2026-12-26）：年份颠倒，删去'));
+    const c = await mount(buildChangeList({ before: a, after: b, schema, source: DRAFT }));
+    const e7 = cardEl(c, 'E7');
+    expect(e7.querySelector('.rv-body')!.firstElementChild!.textContent).toBe('为什么删（逐条复核）和 E1 说的是同一件事');
+    expect(e7.textContent!.split('某报告说 2019 年有过一次')).toHaveLength(2); // 依据只写一遍
+    const line = e7.querySelector('.rv-order')!;
+    expect([line.className, line.textContent]).toEqual(['rv-order num', '年份原来也倒着（2041 → 2030），删它是因为上面的理由，不是因为年份。']);
+    expect(e7.querySelector('.rv-arrow small')).toBeNull();
+    expect(e7.querySelector('.rv-hints')!.textContent).not.toContain('先看能不能挪年份');
+    // 就是为了年份删的：照旧标红、提醒
+    const e8 = cardEl(c, 'E8');
+    expect(e8.querySelector('.rv-body')!.firstElementChild!.textContent).toBe('为什么删（逐条复核）年份颠倒，删去');
+    expect(e8.querySelector('.rv-order.is-late')!.textContent).toMatch(/^倒着的：起点 2041 年/);
+    expect(e8.querySelector('.rv-arrow small.is-late')!.textContent).toBe('年份倒着');
+    expect(e8.querySelector('.rv-hints')!.textContent).toContain('先看能不能挪年份');
+  });
+
   it('按住 J 连翻：浏览器把换地址的请求丢了，卡片照样往前走；地址缓过来以后补上', async () => {
     const a = before();
     for (let i = 10; i < 40; i++) a.nodes.push(node(`N${i}`, { name: `旧节点${i}` }));
