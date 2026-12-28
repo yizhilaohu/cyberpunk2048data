@@ -18,9 +18,11 @@ https://creativecommons.org/licenses/by-nc/4.0/legalcode
 Third-party material
 --------------------
 
-The files under sources/timeline/, and the upstream part of
+The files under sources/timeline/, the upstream part of
 data/taxonomy/taxonomy.json (disciplines, skills, industry sectors, technical
-directions and the governance vocabulary), come from cyberpunk2048
+directions and the governance vocabulary), and the records of type 时间线事件
+in data/refs/sources.jsonl (event titles, actors, dates and first-source
+titles and links copied from the timeline), come from cyberpunk2048
 (https://github.com/ShuKK777/cyberpunk2048),
 Copyright (c) 2026 Yike Wang, licensed under CC BY-NC 4.0.
 
