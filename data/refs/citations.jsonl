@@ -137,9 +137,6 @@
 {"id":"CIT0137","source":"S1041","target":"N5464","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0138","source":"S1005","target":"N5467","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0139","source":"S0702","target":"N5471","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
-{"id":"CIT0140","source":"S1129","target":"N5478","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
-{"id":"CIT0141","source":"S1131","target":"N5478","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
-{"id":"CIT0142","source":"S1138","target":"N5478","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0143","source":"S0914","target":"N5490","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0144","source":"S1168","target":"N5490","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0145","source":"S0950","target":"N5493","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
@@ -197,8 +194,7 @@
 {"id":"CIT0197","source":"S0768","target":"N5960","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0198","source":"S0839","target":"N5960","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0199","source":"S1180","target":"N5975","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
-{"id":"CIT0200","source":"S0914","target":"N5990","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
-{"id":"CIT0201","source":"S0617","target":"N5990","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
+{"id":"CIT0201","source":"S0617","target":"N5490","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0202","source":"S0569","target":"N5995","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0203","source":"S0664","target":"N5995","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
 {"id":"CIT0204","source":"S0835","target":"N5995","use":"现状证据","locator":"现状的依据里写明的年表编号","status":"待核实","added_by":"Claude（按“现状的依据”里写明的年表编号生成；未经独立复核）"}
